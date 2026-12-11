@@ -1098,6 +1098,53 @@
         <div id="ops-status-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
 
+      <!-- 실시간 WIND 비교과 공고 (Supabase wind_programs + 실시간 D-day 자동 계산) -->
+      <section
+        id="wind-live-section"
+        aria-label="실시간 WIND 비교과 공고"
+        class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-4 scroll-mt-6"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold">🌱</span>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">실시간 WIND 비교과 공고</h2>
+              <span id="wind-live-count-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-gachon-50 text-gachon-700 border border-gachon-200">0건</span>
+            </div>
+            <p class="text-xs text-slate-500">
+              가천대 WIND 비교과 목록을 매일 오전 9시(KST) 자동 수집하며, 마감일 기준 <strong>D-day를 실시간 계산</strong>합니다.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="wind-live-updated-at" class="text-[11px] font-semibold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full">
+              업데이트 확인 중...
+            </span>
+            <button
+              id="wind-live-refresh-btn"
+              type="button"
+              class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition"
+            >
+              새로고침
+            </button>
+          </div>
+        </div>
+
+        <div id="wind-live-filters" class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-wind-filter="all" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-gachon-700 text-white transition">전체</button>
+          <button type="button" data-wind-filter="open" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">모집중</button>
+          <button type="button" data-wind-filter="urgent" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">마감 임박 (D-7)</button>
+          <button type="button" data-wind-filter="closed" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">마감</button>
+        </div>
+
+        <div
+          id="wind-live-error"
+          role="alert"
+          class="hidden rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900"
+        ></div>
+
+        <div id="wind-live-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </section>
+
       <!-- 편입생 전용 핵심 안내 카드 (편입생 선택 시 자동 표시) -->
       <div
         id="transfer-notice-card"
@@ -7986,5 +8033,6 @@
     })();
   </script>
   <script src="./lab-notes.js"></script>
+  <script src="./wind-programs.js"></script>
 </body>
 </html>
