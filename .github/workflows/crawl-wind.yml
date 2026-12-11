@@ -1,0 +1,50 @@
+name: Daily Gachon WIND Crawler
+
+on:
+  schedule:
+    # 매일 한국시간(KST) 오전 9시 = UTC 00:00
+    - cron: '0 0 * * *'
+  # GitHub Actions 탭에서 수동으로 즉시 실행 테스트 가능
+  workflow_dispatch:
+
+jobs:
+  crawl-wind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Resolve scripts directory
+        id: paths
+        run: |
+          if [ -d "career-test/scripts" ]; then
+            echo "dir=career-test/scripts" >> $GITHUB_OUTPUT
+          elif [ -d "scripts" ]; then
+            echo "dir=scripts" >> $GITHUB_OUTPUT
+          else
+            echo "::error::scripts 디렉토리를 찾을 수 없습니다."
+            exit 1
+          fi
+
+      - name: Install crawler dependencies
+        working-directory: ${{ steps.paths.outputs.dir }}
+        run: npm install
+
+      - name: Install Playwright Chromium
+        working-directory: ${{ steps.paths.outputs.dir }}
+        run: npx playwright install --with-deps chromium
+
+      - name: Crawl WIND and upsert into Supabase
+        working-directory: ${{ steps.paths.outputs.dir }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          WIND_MAX_PAGES: '3'
+        run: npm run crawl
