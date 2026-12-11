@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>가천대 행정학과 「학년별 진로 경로 시스템」</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23004494'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='16' font-family='sans-serif' font-weight='700'%3E행%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script>
@@ -32,6 +33,34 @@
     body {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
       background-color: #f8fafc;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+    /* 모바일 Q&A 바텀시트 오버레이 */
+    @media (max-width: 1023px) {
+      #qna-sidebar.is-mobile-sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        width: 100%;
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      #qna-sidebar.is-mobile-sheet > div {
+        width: 100%;
+        max-width: 480px;
+        max-height: 85vh;
+        display: flex;
+        flex-direction: column;
+      }
     }
     @keyframes fadeSlideIn {
       from {
@@ -218,6 +247,172 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    /* 우측 중앙 플로팅 스크롤 네비게이션 (Scrollspy) */
+    #floating-scrollspy {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      width: 44px;
+      padding: 10px 6px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid transparent;
+      box-shadow: none;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      overflow: hidden;
+      transition:
+        width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.28s ease;
+    }
+    #floating-scrollspy:hover,
+    #floating-scrollspy:focus-within {
+      width: 208px;
+      padding: 12px 10px;
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(226, 232, 240, 0.95);
+      box-shadow: 0 12px 32px -6px rgba(0, 37, 84, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .scrollspy-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 0;
+      opacity: 0;
+      margin-bottom: 0;
+      padding: 0 6px;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #475569;
+      transition: height 0.22s ease, opacity 0.22s ease, margin-bottom 0.22s ease;
+    }
+    #floating-scrollspy:hover .scrollspy-header,
+    #floating-scrollspy:focus-within .scrollspy-header {
+      height: 20px;
+      opacity: 1;
+      margin-bottom: 6px;
+      justify-content: flex-start;
+    }
+    .scrollspy-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .scrollspy-link {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0;
+      width: 100%;
+      padding: 6px 3px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.18s ease, padding 0.24s ease, gap 0.24s ease;
+    }
+    #floating-scrollspy:hover .scrollspy-link,
+    #floating-scrollspy:focus-within .scrollspy-link {
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+    }
+    #floating-scrollspy:hover .scrollspy-link:hover,
+    #floating-scrollspy:focus-within .scrollspy-link:hover {
+      background-color: #f1f5f9;
+    }
+    #floating-scrollspy:hover .scrollspy-link.is-active,
+    #floating-scrollspy:focus-within .scrollspy-link.is-active {
+      background-color: #eff6ff;
+    }
+    .scrollspy-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #475569;
+      white-space: nowrap;
+      opacity: 0;
+      max-width: 0;
+      overflow: hidden;
+      transform: translateX(6px);
+      transition:
+        opacity 0.2s ease,
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        max-width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.18s ease;
+    }
+    #floating-scrollspy:hover .scrollspy-label,
+    #floating-scrollspy:focus-within .scrollspy-label {
+      opacity: 1;
+      max-width: 150px;
+      transform: translateX(0);
+    }
+    .scrollspy-link:hover .scrollspy-label {
+      color: #0f172a;
+    }
+    .scrollspy-link.is-active .scrollspy-label {
+      font-weight: 700;
+      color: #004494;
+    }
+    .scrollspy-indicator {
+      flex-shrink: 0;
+      width: 10px;
+      height: 4px;
+      border-radius: 9999px;
+      background-color: #cbd5e1;
+      transition:
+        width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+    .scrollspy-link:hover .scrollspy-indicator {
+      background-color: #94a3b8;
+      width: 14px;
+    }
+    .scrollspy-link.is-active .scrollspy-indicator {
+      width: 20px;
+      height: 5px;
+      background-color: #0056b3;
+      box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.16);
+    }
+    #floating-scrollspy:hover .scrollspy-indicator,
+    #floating-scrollspy:focus-within .scrollspy-indicator {
+      width: 6px;
+      height: 6px;
+    }
+    #floating-scrollspy:hover .scrollspy-link.is-active .scrollspy-indicator,
+    #floating-scrollspy:focus-within .scrollspy-link.is-active .scrollspy-indicator {
+      width: 8px;
+      height: 8px;
+      background-color: #0056b3;
+      box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.18);
+    }
+    @media (max-width: 1023px) {
+      #floating-scrollspy {
+        display: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #floating-scrollspy,
+      #floating-scrollspy * {
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen">
@@ -394,7 +589,7 @@
       <div class="flex-1 min-w-0">
 
     <!-- 나만의 학년별 진로 로드맵 (커스텀 드래그 앤 드롭 보드) -->
-    <section id="my-roadmap-section" aria-label="나만의 학년별 진로 로드맵" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden mb-6">
+    <section id="my-roadmap-section" aria-label="나만의 학년별 진로 로드맵" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden mb-6 scroll-mt-6">
       <!-- 접이식 통합 헤더 (참고표와 통일된 디자인) -->
       <button
         id="my-roadmap-toggle-btn"
@@ -414,7 +609,7 @@
             0개 배치됨
           </span>
           <span id="my-roadmap-preset-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-gachon-700 border border-blue-200"></span>
-          <span id="my-roadmap-account-hint" class="inline-flex items-center text-[11px] font-medium text-slate-400">
+          <span id="my-roadmap-account-hint" class="inline-flex items-center text-[11px] font-medium text-slate-600">
             로그인 시 계정별 저장 가능
           </span>
         </div>
@@ -449,7 +644,7 @@
             >
               <span aria-hidden="true">📂</span>
               <span>저장 목록</span>
-              <span id="my-roadmap-saved-count-badge" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold bg-gachon-600 text-white leading-none">0</span>
+              <span id="my-roadmap-saved-count-badge" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-extrabold bg-gachon-600 text-white leading-none">0</span>
             </button>
             <div id="my-roadmap-recommend-wrap" class="relative">
               <button
@@ -485,7 +680,7 @@
                     <span aria-hidden="true">🏛️</span>
                     <span>공무원 트랙</span>
                   </span>
-                  <span class="text-[11px] font-medium text-slate-400">10개</span>
+                  <span class="text-[11px] font-medium text-slate-600">10개</span>
                 </button>
                 <button
                   type="button"
@@ -497,7 +692,7 @@
                     <span aria-hidden="true">🏢</span>
                     <span>공기업 트랙</span>
                   </span>
-                  <span class="text-[11px] font-medium text-slate-400">13개</span>
+                  <span class="text-[11px] font-medium text-slate-600">13개</span>
                 </button>
                 <button
                   type="button"
@@ -509,7 +704,7 @@
                     <span aria-hidden="true">💼</span>
                     <span>사기업 트랙</span>
                   </span>
-                  <span class="text-[11px] font-medium text-slate-400">9개</span>
+                  <span class="text-[11px] font-medium text-slate-600">9개</span>
                 </button>
                 <button
                   type="button"
@@ -521,7 +716,7 @@
                     <span aria-hidden="true">🎓</span>
                     <span>대학원 트랙</span>
                   </span>
-                  <span class="text-[11px] font-medium text-slate-400">6개</span>
+                  <span class="text-[11px] font-medium text-slate-600">6개</span>
                 </button>
               </div>
             </div>
@@ -551,7 +746,7 @@
                 </svg>
                 항목 보관함
               </span>
-              <span class="text-[11px] text-slate-400">카드를 끌어 위 학년 칸에 놓으세요</span>
+              <span class="text-[11px] text-slate-600">카드를 끌어 위 학년 칸에 놓으세요</span>
             </div>
             <!-- 보관함 카테고리 필터 탭 -->
             <div id="my-roadmap-tray-filters" class="flex flex-wrap gap-1.5" role="tablist" aria-label="항목 보관함 필터"></div>
@@ -587,6 +782,9 @@
         </span>
       </button>
       <div id="career-dev-roadmap-body" class="hidden border-t border-slate-100 px-4 sm:px-5 py-4 space-y-4 bg-slate-50/40">
+        <p class="text-xs text-slate-600 bg-white border border-slate-200/90 rounded-xl px-3.5 py-2.5">
+          ※ 아래 표는 학과 공식 참고표 이미지(원본) 구성을 옮긴 참고 자료입니다. 실제 수강·진로 탐색 시 각 열의 <strong>세부 직무·전공과목·자격증·관련기관</strong> 내용을 기준으로 확인해 주세요.
+        </p>
         <p class="text-xs text-slate-500">
           좌우로 스크롤하여 진로분야별 직무·추천 교과목·비교과 프로그램·자격증·관련 기관을 한눈에 확인할 수 있습니다.
         </p>
@@ -721,7 +919,7 @@
           <button
             id="open-career-roadmap-img-btn"
             type="button"
-            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-gachon-700 bg-white hover:bg-gachon-600 hover:text-white border border-gachon-200 hover:border-gachon-600 rounded-xl transition shadow-xs self-start sm:self-center shrink-0"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-gachon-700 bg-white hover:bg-gachon-600 hover:text-white border border-gachon-200 hover:border-gachon-600 rounded-xl transition shadow-sm self-start sm:self-center shrink-0"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35zM10.5 7.5v6m3-3h-6" />
@@ -733,7 +931,7 @@
     </section>
 
     <!-- 필터 영역 -->
-    <section aria-label="진로 필터" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 mb-6">
+    <section id="career-filter-section" aria-label="진로 필터" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 mb-6 scroll-mt-6">
       <div class="space-y-5">
         <!-- 학년 선택 -->
         <div>
@@ -745,7 +943,7 @@
               </svg>
               학년 선택
             </label>
-            <span class="text-xs text-slate-400">편입생 선택 시 전용 안내 카드가 표시됩니다</span>
+            <span class="text-xs text-slate-600">편입생 선택 시 전용 안내 카드가 표시됩니다</span>
           </div>
           <div id="grade-filters" class="flex flex-wrap gap-2"></div>
         </div>
@@ -759,7 +957,7 @@
               </svg>
               학적 상태
             </label>
-            <span class="text-xs text-slate-400">재학·복학·휴학 여부에 따라 맞춤 필터링됩니다</span>
+            <span class="text-xs text-slate-600">재학·복학·휴학 여부에 따라 맞춤 필터링됩니다</span>
           </div>
           <div id="status-filters" class="flex flex-wrap gap-2"></div>
         </div>
@@ -778,20 +976,21 @@
         <!-- 키워드 검색창 & 초기화 -->
         <div class="pt-1 flex flex-col sm:flex-row gap-3">
           <div class="relative flex-1">
-            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 text-slate-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
             </svg>
             <input
               id="search-input"
               type="text"
-              placeholder="과목명, 비교과(WIND·나이테), 자격증, 키워드로 검색하세요 (예: 행정법, NCS, 인턴, ADsP)"
-              class="w-full pl-11 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+              aria-label="과목명, 비교과, 자격증, 키워드 검색"
+              placeholder="과목명, WIND, 자격증 검색 (예: 행정법, NCS)"
+              class="w-full pl-11 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl placeholder:text-slate-500 focus:outline-none focus:bg-white focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
             />
             <button
               id="clear-search-btn"
               type="button"
               title="검색어 지우기"
-              class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+              class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-600 p-0.5"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -836,26 +1035,6 @@
       </div>
     </section>
 
-    <!-- 시연용 가상 데이터 고지 · 권장 가이드 · 핵심 흐름 안내 바 -->
-    <div
-      id="roadmap-notice-bar"
-      class="mb-4 rounded-2xl border border-gachon-200/90 bg-gradient-to-r from-gachon-50 via-white to-blue-50/70 px-4 sm:px-5 py-3.5 shadow-xs space-y-2"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
-          <span aria-hidden="true">ℹ️</span>
-          <span>본 화면의 출처·최종검증일은 시연용 가상 데이터이며, 실제 신청은 각 공식 포털에서 진행합니다.</span>
-        </span>
-        <span class="text-xs font-semibold text-gachon-800 bg-white border border-gachon-200 px-2.5 py-1 rounded-full">
-          필수 코스가 아닌 '권장 가이드'
-        </span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 pt-1 border-t border-gachon-100/80">
-        <span class="font-extrabold text-gachon-700 shrink-0">이용 흐름</span>
-        <span class="font-semibold text-slate-700">학년·진로 선택 → 맞춤 조회 → 출처 확인 → 정보 갱신</span>
-      </div>
-    </div>
-
     <!-- 현재 선택 조건 요약 & 미선택 안내 배너 (PC·모바일 공통 표시) -->
     <div
       id="selection-status-banner"
@@ -865,10 +1044,13 @@
 
     <!-- 메인 탭 2개 -->
     <div class="flex items-center justify-between border-b border-slate-200 mb-6">
-      <nav class="flex gap-2" aria-label="메인 탭">
+      <nav class="flex gap-2" role="tablist" aria-label="메인 탭">
         <button
           id="tab-roadmap"
           type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-roadmap"
           class="tab-btn px-5 py-3 text-sm sm:text-base font-bold border-b-2 transition flex items-center gap-2"
         >
           <span>맞춤형 진로 로드맵</span>
@@ -877,6 +1059,9 @@
         <button
           id="tab-reviews"
           type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-reviews"
           class="tab-btn px-5 py-3 text-sm sm:text-base font-bold border-b-2 transition flex items-center gap-2"
         >
           <span>졸업생 익명 후기</span>
@@ -886,10 +1071,10 @@
     </div>
 
     <!-- 탭 1: 맞춤형 진로 로드맵 -->
-    <section id="panel-roadmap" class="space-y-8">
+    <section id="panel-roadmap" role="tabpanel" aria-labelledby="tab-roadmap" class="space-y-8">
 
       <!-- 운영현황 숫자 3카드 -->
-      <div id="ops-status-section" aria-label="운영현황" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+      <div id="ops-status-section" aria-label="운영현황" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 scroll-mt-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
           <div class="flex items-center gap-2">
             <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-gachon-50 text-gachon-700 border border-gachon-200 text-xs font-extrabold">📊</span>
@@ -1085,7 +1270,7 @@
         <div class="bg-white/90 rounded-xl p-4 border border-emerald-100 mb-4 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-emerald-800">① 학과 기초 전공 흐름 (1·2학년 공통 권장)</span>
-            <span class="text-[11px] text-slate-400">기존 M01~M04 교과 흐름 기준</span>
+            <span class="text-[11px] text-slate-600">기존 M01~M04 교과 흐름 기준</span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-700">
             <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200">1-1 행정학개론·정책학입문 (M01)</span>
@@ -1102,20 +1287,20 @@
         <div class="bg-white/90 rounded-xl p-4 border border-emerald-100 mb-4 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-emerald-800">② 적성 탐색 자기점검 체크</span>
-            <span class="text-[11px] text-slate-400">정적 안내 · 응답 저장·수집 없음</span>
+            <span class="text-[11px] text-slate-600">정적 안내 · 응답 저장·수집 없음</span>
           </div>
           <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
             <li class="flex items-start gap-2">
               <span class="text-emerald-600 font-bold shrink-0">□</span>
-              <span><strong>문항 1.</strong> 헌법·행정법·예산/재정 등 법령·제도 해석과 체계적인 필기시험 준비에 흥미가 있나요? <span class="text-slate-400">(공무원·공기업 참고)</span></span>
+              <span><strong>문항 1.</strong> 헌법·행정법·예산/재정 등 법령·제도 해석과 체계적인 필기시험 준비에 흥미가 있나요? <span class="text-slate-600">(공무원·공기업 참고)</span></span>
             </li>
             <li class="flex items-start gap-2">
               <span class="text-emerald-600 font-bold shrink-0">□</span>
-              <span><strong>문항 2.</strong> 조직관리·인사(HR)·데이터 분석(SPSS·R·Python)을 활용한 기획·실무 프로젝트가 잘 맞나요? <span class="text-slate-400">(사기업·공기업 참고)</span></span>
+              <span><strong>문항 2.</strong> 조직관리·인사(HR)·데이터 분석(SPSS·R·Python)을 활용한 기획·실무 프로젝트가 잘 맞나요? <span class="text-slate-600">(사기업·공기업 참고)</span></span>
             </li>
             <li class="flex items-start gap-2">
               <span class="text-emerald-600 font-bold shrink-0">□</span>
-              <span><strong>문항 3.</strong> 사회보장·공공데이터 등 정책 사례를 깊이 탐구하고 보고서·연구계획서를 작성하는 데 관심이 있나요? <span class="text-slate-400">(대학원 참고)</span></span>
+              <span><strong>문항 3.</strong> 사회보장·공공데이터 등 정책 사례를 깊이 탐구하고 보고서·연구계획서를 작성하는 데 관심이 있나요? <span class="text-slate-600">(대학원 참고)</span></span>
             </li>
           </ul>
         </div>
@@ -1124,7 +1309,7 @@
         <div class="bg-white/90 rounded-xl p-4 border border-emerald-100 mb-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-emerald-800">③ 4대 진로 트랙 한눈에 비교</span>
-            <span class="text-[11px] text-slate-400">행 우측 버튼으로 해당 트랙 필터 전환</span>
+            <span class="text-[11px] text-slate-600">행 우측 버튼으로 해당 트랙 필터 전환</span>
           </div>
           <div class="overflow-x-auto rounded-xl border border-slate-200/80">
             <table class="w-full text-left border-collapse min-w-[640px] text-xs">
@@ -1167,7 +1352,7 @@
       <!-- 휴학생 맞춤 한 줄 알림 띠 (학적 '휴학' 선택 시 자동 표시) -->
       <div
         id="leave-notice"
-        class="hidden animate-fade-slide bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-xs"
+        class="hidden animate-fade-slide bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm"
       ></div>
 
       <!-- 와이어프레임 준비 흐름 시각화 바 -->
@@ -1207,7 +1392,7 @@
               </svg>
             </span>
             <h2 class="text-sm sm:text-base font-extrabold text-slate-900">최근 업데이트 이력</h2>
-            <span class="text-[11px] font-semibold text-slate-400">최종검증일 기준</span>
+            <span class="text-[11px] font-semibold text-slate-600">최종검증일 기준</span>
           </div>
           <div id="recent-updates-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
@@ -1232,7 +1417,7 @@
             </svg>
             <span>깨진 링크 신고 · 정보 보완 요청</span>
           </button>
-          <p class="text-[11px] text-slate-400 text-center">개인정보 미수집 · 익명 처리</p>
+          <p class="text-[11px] text-slate-600 text-center">개인정보 미수집 · 익명 처리</p>
         </div>
       </div>
     </section>
@@ -1254,7 +1439,7 @@
               type="button"
               title="이용 안내 Q&A 닫기"
               aria-label="이용 안내 Q&A 닫기"
-              class="absolute top-3 right-3 w-8 h-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-white/90 border border-transparent hover:border-slate-200 flex items-center justify-center transition"
+              class="absolute top-3 right-3 w-8 h-8 rounded-full text-slate-600 hover:text-slate-700 hover:bg-white/90 border border-transparent hover:border-slate-200 flex items-center justify-center transition"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -1288,26 +1473,75 @@
     </div>
   </main>
 
-  <!-- Q&A 닫힘 상태 플로팅 로고 버튼 (qna-logo.png만 표시) -->
+  <!-- Q&A 닫힘 상태 플로팅 로고 버튼 (모바일 컴팩트 / 데스크톱 로고) -->
   <button
     id="qna-floating-btn"
     type="button"
     aria-label="이용 안내 Q&A 열기"
     aria-expanded="false"
     title="이용 안내 Q&A 열기"
-    class="fixed right-5 bottom-5 sm:right-7 sm:bottom-7 z-40 p-0 bg-transparent border-0 cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-gachon-200 rounded-2xl"
+    class="fixed right-4 bottom-4 sm:right-7 sm:bottom-7 z-40 p-1 sm:p-0 bg-white/95 sm:bg-transparent border border-slate-200 sm:border-0 shadow-lg sm:shadow-none cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-gachon-200 rounded-full sm:rounded-2xl"
   >
     <img
       src="./qna-logo.png"
       alt="이용 안내 Q&A 열기"
-      class="w-24 h-24 sm:w-28 sm:h-28 object-contain select-none drop-shadow-lg"
+      class="w-12 h-12 sm:w-24 sm:h-24 lg:w-28 lg:h-28 object-contain select-none drop-shadow-sm sm:drop-shadow-lg"
       style="object-fit: contain;"
     />
   </button>
 
+  <!-- 우측 중앙 플로팅 스크롤 네비게이션 (Scrollspy) -->
+  <nav id="floating-scrollspy" aria-label="섹션 빠른 이동">
+    <div class="scrollspy-header">바로가기</div>
+    <ul class="scrollspy-list">
+      <li>
+        <button type="button" class="scrollspy-link is-active" data-scrollspy-target="my-roadmap-section" aria-label="나만의 로드맵 섹션으로 이동">
+          <span class="scrollspy-label">나만의 로드맵</span>
+          <span class="scrollspy-indicator" aria-hidden="true"></span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="scrollspy-link" data-scrollspy-target="career-filter-section" aria-label="맞춤 필터 섹션으로 이동">
+          <span class="scrollspy-label">맞춤 필터</span>
+          <span class="scrollspy-indicator" aria-hidden="true"></span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="scrollspy-link" data-scrollspy-target="ops-status-section" data-requires-roadmap-tab="true" aria-label="운영현황 섹션으로 이동">
+          <span class="scrollspy-label">운영현황</span>
+          <span class="scrollspy-indicator" aria-hidden="true"></span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="scrollspy-link" data-scrollspy-target="section-0" data-requires-roadmap-tab="true" aria-label="STEP 01 전공과목 섹션으로 이동">
+          <span class="scrollspy-label">STEP 01 전공과목</span>
+          <span class="scrollspy-indicator" aria-hidden="true"></span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="scrollspy-link" data-scrollspy-target="section-1" data-requires-roadmap-tab="true" aria-label="STEP 02 비교과 섹션으로 이동">
+          <span class="scrollspy-label">STEP 02 비교과</span>
+          <span class="scrollspy-indicator" aria-hidden="true"></span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="scrollspy-link" data-scrollspy-target="section-2" data-requires-roadmap-tab="true" aria-label="STEP 03 자격증·실습 섹션으로 이동">
+          <span class="scrollspy-label">STEP 03 자격증·실습</span>
+          <span class="scrollspy-indicator" aria-hidden="true"></span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="scrollspy-link" data-scrollspy-target="recent-updates-section" aria-label="업데이트·제보 섹션으로 이동">
+          <span class="scrollspy-label">업데이트·제보</span>
+          <span class="scrollspy-indicator" aria-hidden="true"></span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+
   <!-- 푸터 -->
   <footer class="border-t border-slate-200 bg-white mt-12">
-    <div id="footer-inner" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 transition-[max-width] duration-300">
+    <div id="footer-inner" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600 transition-[max-width] duration-300">
       <span>가천대학교 행정학과 「학년별 진로 경로 시스템」 연습용 프로토타입</span>
       <span>본 화면은 개인정보를 수집·저장하지 않으며 가상 예시 데이터로 동작합니다.</span>
     </div>
@@ -1319,7 +1553,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="admin-auth-title"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
   >
     <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden animate-fade-slide">
       <div class="bg-gradient-to-r from-gachon-900 to-gachon-700 text-white px-6 py-4 flex items-center justify-between">
@@ -1379,7 +1613,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="roadmap-save-modal-title"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
   >
     <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden animate-fade-slide">
       <div class="bg-gradient-to-r from-gachon-900 to-gachon-700 text-white px-6 py-4 flex items-center justify-between">
@@ -1406,14 +1640,14 @@
             placeholder="예: 공기업 1안, 3학년 인턴 집중 플랜"
             class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
           />
-          <p class="mt-1.5 text-[11px] text-slate-400">같은 이름으로 저장하거나 아래 기존 항목을 클릭하면 덮어쓸 수 있습니다.</p>
+          <p class="mt-1.5 text-[11px] text-slate-600">같은 이름으로 저장하거나 아래 기존 항목을 클릭하면 덮어쓸 수 있습니다.</p>
         </div>
 
         <!-- 기존 저장된 로드맵 목록 (클릭 시 덮어쓰기) -->
         <div id="roadmap-save-existing-wrap" class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-600">기존 저장된 로드맵</span>
-            <span class="text-[11px] text-slate-400">클릭 시 현재 내용으로 덮어쓰기</span>
+            <span class="text-[11px] text-slate-600">클릭 시 현재 내용으로 덮어쓰기</span>
           </div>
           <div id="roadmap-save-existing-list" class="max-h-40 overflow-y-auto space-y-1.5 pr-0.5"></div>
         </div>
@@ -1444,7 +1678,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="roadmap-list-modal-title"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
   >
     <div class="w-full max-w-lg max-h-[85vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden animate-fade-slide">
       <div class="bg-gradient-to-r from-gachon-900 to-gachon-700 text-white px-6 py-4 flex items-center justify-between shrink-0">
@@ -1463,7 +1697,7 @@
       </div>
       <div id="roadmap-list-container" class="p-5 space-y-2.5 overflow-y-auto flex-1"></div>
       <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2 shrink-0">
-        <span class="text-[11px] text-slate-400">목록에서 클릭하면 현재 보드에 즉시 불러옵니다</span>
+        <span class="text-[11px] text-slate-600">목록에서 클릭하면 현재 보드에 즉시 불러옵니다</span>
         <button
           id="roadmap-list-footer-close-btn"
           type="button"
@@ -1481,7 +1715,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="admin-panel-title"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
   >
     <div class="w-full max-w-3xl max-h-[90vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden animate-fade-slide">
       <!-- 패널 헤더 -->
@@ -1528,7 +1762,7 @@
             <span>신고·보완 요청함</span>
             <span
               id="admin-reports-unread-badge"
-              class="hidden inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-extrabold text-white bg-rose-600 rounded-full leading-none shadow-xs"
+              class="hidden inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-extrabold text-white bg-rose-600 rounded-full leading-none shadow-sm"
             >0</span>
           </button>
           <button
@@ -1720,7 +1954,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label for="admin-field-tags" class="block text-xs font-bold text-slate-700 mb-1.5">
-                해시태그 <span class="text-slate-400 font-medium">(선택, 쉼표로 구분)</span>
+                해시태그 <span class="text-slate-600 font-medium">(선택, 쉼표로 구분)</span>
               </label>
               <input
                 id="admin-field-tags"
@@ -1731,7 +1965,7 @@
             </div>
             <div>
               <label for="admin-field-deadline" class="block text-xs font-bold text-slate-700 mb-1.5">
-                신청 마감일 <span class="text-slate-400 font-medium">(선택, YYYY.MM.DD)</span>
+                신청 마감일 <span class="text-slate-600 font-medium">(선택, YYYY.MM.DD)</span>
               </label>
               <input
                 id="admin-field-deadline"
@@ -1914,7 +2148,7 @@
             <p class="text-xs text-slate-500 mt-0.5">가입된 이용자 계정의 비밀번호 초기화, 로드맵 초기화, 계정 삭제를 관리합니다.</p>
           </div>
           <div class="relative w-full sm:w-56 shrink-0">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
             </svg>
             <input
@@ -1948,7 +2182,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="user-auth-title"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
   >
     <div class="w-full max-w-md max-h-[90vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden animate-fade-slide">
       <div class="bg-gradient-to-r from-gachon-900 to-gachon-700 text-white px-6 py-4 flex items-center justify-between shrink-0">
@@ -2105,7 +2339,7 @@
           </div>
         </div>
 
-        <p class="text-[11px] text-slate-400">
+        <p class="text-[11px] text-slate-600">
           ※ 회원 정보와 로드맵은 외부 서버로 전송되지 않으며, 현재 브라우저(localStorage)에만 저장됩니다.
         </p>
 
@@ -2130,108 +2364,6 @@
     </div>
   </div>
 
-  <!-- 로드맵 저장 이름 입력 모달 -->
-  <div
-    id="roadmap-save-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="roadmap-save-modal-title"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
-  >
-    <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden animate-fade-slide">
-      <div class="bg-gradient-to-r from-gachon-900 to-gachon-700 text-white px-6 py-4 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span aria-hidden="true">💾</span>
-          <h2 id="roadmap-save-modal-title" class="text-base font-extrabold">로드맵 저장 이름 입력</h2>
-        </div>
-        <button id="roadmap-save-close-btn" type="button" aria-label="닫기" class="text-blue-200 hover:text-white p-1 rounded-lg">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <form id="roadmap-save-form" class="p-6 space-y-4" novalidate>
-        <div id="roadmap-save-summary" class="text-xs text-slate-600 bg-gachon-50/70 border border-gachon-200/80 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2"></div>
-        <div>
-          <label for="roadmap-save-name-input" class="block text-xs font-bold text-slate-700 mb-1.5">
-            저장할 로드맵 이름 <span class="text-red-500">*</span>
-          </label>
-          <input
-            id="roadmap-save-name-input"
-            type="text"
-            maxlength="50"
-            placeholder="예: 공기업 1안, 3학년 인턴 집중 플랜"
-            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
-          />
-          <p class="mt-1.5 text-[11px] text-slate-400">같은 이름으로 저장하거나 아래 기존 항목을 클릭하면 덮어쓸 수 있습니다.</p>
-        </div>
-
-        <!-- 기존 저장된 로드맵 목록 (클릭 시 덮어쓰기) -->
-        <div id="roadmap-save-existing-wrap" class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600">기존 저장된 로드맵</span>
-            <span class="text-[11px] text-slate-400">클릭 시 현재 내용으로 덮어쓰기</span>
-          </div>
-          <div id="roadmap-save-existing-list" class="max-h-40 overflow-y-auto space-y-1.5 pr-0.5"></div>
-        </div>
-
-        <div id="roadmap-save-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button
-            id="roadmap-save-cancel-btn"
-            type="button"
-            class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
-          >
-            취소
-          </button>
-          <button
-            type="submit"
-            class="px-5 py-2 text-sm font-bold text-white bg-gachon-600 hover:bg-gachon-700 rounded-xl transition shadow-sm"
-          >
-            저장하기
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 저장된 로드맵 목록(불러오기) 모달 -->
-  <div
-    id="roadmap-list-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="roadmap-list-modal-title"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
-  >
-    <div class="w-full max-w-lg max-h-[85vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden animate-fade-slide">
-      <div class="bg-gradient-to-r from-gachon-900 to-gachon-700 text-white px-6 py-4 flex items-center justify-between shrink-0">
-        <div>
-          <div id="roadmap-list-modal-subtitle" class="text-[11px] font-semibold text-blue-200">내 계정에 저장된 로드맵</div>
-          <h2 id="roadmap-list-modal-title" class="text-base sm:text-lg font-extrabold flex items-center gap-1.5">
-            <span aria-hidden="true">📂</span>
-            <span>저장된 로드맵 목록</span>
-          </h2>
-        </div>
-        <button id="roadmap-list-close-btn" type="button" aria-label="닫기" class="text-blue-200 hover:text-white p-1 rounded-lg">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <div id="roadmap-list-container" class="p-5 space-y-2.5 overflow-y-auto flex-1"></div>
-      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2 shrink-0">
-        <span class="text-[11px] text-slate-400">목록에서 클릭하면 현재 보드에 즉시 불러옵니다</span>
-        <button
-          id="roadmap-list-footer-close-btn"
-          type="button"
-          class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition"
-        >
-          닫기
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- 하단 토스트 알림 -->
   <div
     id="app-toast"
@@ -2249,7 +2381,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="student-report-title"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
   >
     <div class="w-full max-w-lg max-h-[90vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden animate-fade-slide">
       <div class="bg-gradient-to-r from-gachon-900 to-gachon-700 text-white px-6 py-4 flex items-center justify-between shrink-0">
@@ -2327,7 +2459,7 @@
 
           <div>
             <label for="report-target-item" class="block text-xs font-bold text-slate-700 mb-1.5">
-              관련 로드맵 항목 <span class="text-slate-400 font-medium">(선택)</span>
+              관련 로드맵 항목 <span class="text-slate-600 font-medium">(선택)</span>
             </label>
             <select
               id="report-target-item"
@@ -2349,7 +2481,7 @@
 
           <div>
             <label for="report-ref-url" class="block text-xs font-bold text-slate-700 mb-1.5">
-              참고 공식 URL <span class="text-slate-400 font-medium">(선택)</span>
+              참고 공식 URL <span class="text-slate-600 font-medium">(선택)</span>
             </label>
             <input
               id="report-ref-url"
@@ -2381,7 +2513,7 @@
         <div id="report-history-box" class="hidden pt-3 border-t border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-slate-700">최근 접수 내역 (익명)</span>
-            <span id="report-history-count" class="text-[11px] font-semibold text-slate-400"></span>
+            <span id="report-history-count" class="text-[11px] font-semibold text-slate-600"></span>
           </div>
           <div id="report-history-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
         </div>
@@ -2395,7 +2527,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="career-roadmap-img-modal-title"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm"
   >
     <div class="w-full max-w-5xl max-h-[92vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden animate-fade-slide">
       <div class="bg-gradient-to-r from-gachon-900 to-gachon-700 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
@@ -2748,7 +2880,7 @@
           code: 'urgent',
           label: '마감 임박',
           badgeText,
-          badgeCls: 'bg-rose-600 text-white shadow-xs',
+          badgeCls: 'bg-rose-600 text-white shadow-sm',
           priority: 1,
           daysLeft,
           deadlineTime,
@@ -2839,7 +2971,7 @@
         <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-3 flex items-center justify-between gap-2">
           <div>
             <div class="text-xs font-bold text-slate-500">전체 항목</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">공개 승인 로드맵</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">공개 승인 로드맵</div>
           </div>
           <div class="text-xl font-extrabold text-gachon-800">${metrics.totalApproved}<span class="text-xs font-bold text-slate-500 ml-0.5">건</span></div>
         </div>
@@ -2853,7 +2985,7 @@
         <div class="rounded-xl border ${metrics.staleCount > 0 ? 'border-amber-200 bg-amber-50/60' : 'border-slate-200/90 bg-slate-50/70'} px-3.5 py-3 flex items-center justify-between gap-2">
           <div>
             <div class="text-xs font-bold ${metrics.staleCount > 0 ? 'text-amber-900' : 'text-slate-500'}">갱신 필요(${STALE_MONTHS}개월 경과)</div>
-            <div class="text-[11px] ${metrics.staleCount > 0 ? 'text-amber-700/80' : 'text-slate-400'} mt-0.5">최종검증일 초과</div>
+            <div class="text-[11px] ${metrics.staleCount > 0 ? 'text-amber-700/80' : 'text-slate-600'} mt-0.5">최종검증일 초과</div>
           </div>
           <div class="text-xl font-extrabold ${metrics.staleCount > 0 ? 'text-amber-800' : 'text-slate-700'}">${metrics.staleCount}<span class="text-xs font-bold text-slate-500 ml-0.5">건</span></div>
         </div>
@@ -2864,7 +2996,7 @@
           </div>
           <div class="text-right shrink-0">
             <span class="text-base sm:text-lg font-extrabold text-gachon-800">${metrics.totalReports}건</span>
-            <span class="text-xs font-semibold text-slate-400 mx-0.5">/</span>
+            <span class="text-xs font-semibold text-slate-600 mx-0.5">/</span>
             <span class="text-base sm:text-lg font-extrabold text-emerald-700">${metrics.doneReports}건</span>
           </div>
         </div>
@@ -3259,9 +3391,9 @@
           : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300';
 
         return `
-          <button type="button" data-grade="${g}" class="${baseCls} ${isActive ? activeCls : inactiveCls}">
+          <button type="button" data-grade="${g}" aria-pressed="${isActive ? 'true' : 'false'}" class="${baseCls} ${isActive ? activeCls : inactiveCls}">
             <span>${getGradeLabel(g)}</span>
-            ${isTransfer ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white' : 'bg-gachon-100 text-gachon-700'}">전용안내</span>` : ''}
+            ${isTransfer ? `<span class="text-[11px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white' : 'bg-gachon-100 text-gachon-800'}">전용안내</span>` : ''}
           </button>
         `;
       }).join('');
@@ -3273,7 +3405,7 @@
         const activeCls = 'bg-gachon-700 text-white border-gachon-700 shadow-sm';
         const inactiveCls = 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300';
         return `
-          <button type="button" data-status="${s}" class="${baseCls} ${isActive ? activeCls : inactiveCls}">
+          <button type="button" data-status="${s}" aria-pressed="${isActive ? 'true' : 'false'}" class="${baseCls} ${isActive ? activeCls : inactiveCls}">
             ${s}
           </button>
         `;
@@ -3286,7 +3418,7 @@
         const activeCls = 'bg-slate-900 text-white border-slate-900 shadow-sm';
         const inactiveCls = 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300';
         return `
-          <button type="button" data-track="${t}" class="${baseCls} ${isActive ? activeCls : inactiveCls}">
+          <button type="button" data-track="${t}" aria-pressed="${isActive ? 'true' : 'false'}" class="${baseCls} ${isActive ? activeCls : inactiveCls}">
             ${t}
           </button>
         `;
@@ -3371,19 +3503,23 @@
 
       if (state.activeTab === 'roadmap') {
         tabRoadmap.className = 'tab-btn px-5 py-3 text-sm sm:text-base font-bold border-b-2 border-gachon-600 text-gachon-700 transition flex items-center gap-2';
-        badgeRoadmap.className = 'text-xs px-2 py-0.5 rounded-full font-semibold bg-gachon-100 text-gachon-700';
+        tabRoadmap.setAttribute('aria-selected', 'true');
+        badgeRoadmap.className = 'text-xs px-2 py-0.5 rounded-full font-semibold bg-gachon-100 text-gachon-800';
 
-        tabReviews.className = 'tab-btn px-5 py-3 text-sm sm:text-base font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition flex items-center gap-2';
-        badgeReviews.className = 'text-xs px-2 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-500';
+        tabReviews.className = 'tab-btn px-5 py-3 text-sm sm:text-base font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-800 transition flex items-center gap-2';
+        tabReviews.setAttribute('aria-selected', 'false');
+        badgeReviews.className = 'text-xs px-2 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-600';
 
         panelRoadmap.classList.remove('hidden');
         panelReviews.classList.add('hidden');
       } else {
         tabReviews.className = 'tab-btn px-5 py-3 text-sm sm:text-base font-bold border-b-2 border-gachon-600 text-gachon-700 transition flex items-center gap-2';
-        badgeReviews.className = 'text-xs px-2 py-0.5 rounded-full font-semibold bg-gachon-100 text-gachon-700';
+        tabReviews.setAttribute('aria-selected', 'true');
+        badgeReviews.className = 'text-xs px-2 py-0.5 rounded-full font-semibold bg-gachon-100 text-gachon-800';
 
-        tabRoadmap.className = 'tab-btn px-5 py-3 text-sm sm:text-base font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition flex items-center gap-2';
-        badgeRoadmap.className = 'text-xs px-2 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-500';
+        tabRoadmap.className = 'tab-btn px-5 py-3 text-sm sm:text-base font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-800 transition flex items-center gap-2';
+        tabRoadmap.setAttribute('aria-selected', 'false');
+        badgeRoadmap.className = 'text-xs px-2 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-600';
 
         panelReviews.classList.remove('hidden');
         panelRoadmap.classList.add('hidden');
@@ -3401,7 +3537,7 @@
       const hasKeyword = Boolean(state.keyword.trim());
 
       if (!hasGrade && !hasStatus && !hasTrack && !hasUrgent && !hasKeyword) {
-        banner.className = 'mb-6 rounded-2xl border-2 border-gachon-200 bg-gachon-50/75 px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition shadow-xs';
+        banner.className = 'mb-6 rounded-2xl border-2 border-gachon-200 bg-gachon-50/75 px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition shadow-sm';
         banner.innerHTML = `
           <div class="flex items-start sm:items-center gap-2.5">
             <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-gachon-600 text-white shrink-0">
@@ -3556,7 +3692,7 @@
                 data-sort-mode="status"
                 aria-pressed="${!isSemesterSort ? 'true' : 'false'}"
                 onclick="state.sortMode = 'status'; renderAll();"
-                class="px-3 py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${!isSemesterSort ? 'bg-gachon-600 text-white border-gachon-600 shadow-xs' : 'bg-white text-slate-600 border-transparent hover:bg-slate-100'}"
+                class="px-3 py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${!isSemesterSort ? 'bg-gachon-600 text-white border-gachon-600 shadow-sm' : 'bg-white text-slate-600 border-transparent hover:bg-slate-100'}"
               >
                 모집상태 우선
               </button>
@@ -3565,7 +3701,7 @@
                 data-sort-mode="semester"
                 aria-pressed="${isSemesterSort ? 'true' : 'false'}"
                 onclick="state.sortMode = 'semester'; renderAll();"
-                class="px-3 py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${isSemesterSort ? 'bg-gachon-600 text-white border-gachon-600 shadow-xs' : 'bg-white text-slate-600 border-transparent hover:bg-slate-100'}"
+                class="px-3 py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${isSemesterSort ? 'bg-gachon-600 text-white border-gachon-600 shadow-sm' : 'bg-white text-slate-600 border-transparent hover:bg-slate-100'}"
               >
                 학기순
               </button>
@@ -3594,7 +3730,7 @@
                   ${idx + 1}
                 </span>
                 <div class="min-w-0">
-                  <div class="text-[11px] font-semibold text-slate-400">STEP 0${idx + 1}</div>
+                  <div class="text-[11px] font-semibold text-slate-600">STEP 0${idx + 1}</div>
                   <div class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${sec.title}</div>
                 </div>
               </div>
@@ -3619,7 +3755,7 @@
       if (items.length === 0) {
         container.innerHTML = `
           <div class="bg-white border border-slate-200 rounded-2xl p-10 text-center">
-            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-3">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
               </svg>
@@ -3657,7 +3793,7 @@
                 </span>
                 <div>
                   <div class="flex items-center gap-2">
-                    <span class="text-[11px] font-extrabold text-slate-400">STEP 0${secIdx + 1}</span>
+                    <span class="text-[11px] font-extrabold text-slate-600">STEP 0${secIdx + 1}</span>
                     <h2 class="text-lg font-extrabold text-slate-900">${sec.title}</h2>
                     <span class="text-xs font-bold px-2 py-0.5 rounded-full ${sec.badgeBg}">${secItems.length}건</span>
                   </div>
@@ -3667,7 +3803,7 @@
             </div>
 
             ${secItems.length === 0 ? `
-              <div class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-5 text-center text-sm ${excludedByLeave ? 'text-amber-800 bg-amber-50/50 border-amber-200' : 'text-slate-400'}">
+              <div class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-5 text-center text-sm ${excludedByLeave ? 'text-amber-800 bg-amber-50/50 border-amber-200' : 'text-slate-600'}">
                 ${excludedByLeave
                   ? "휴학 중에는 수강·신청이 어려워 표시되지 않습니다. 복학 후 학적을 '복학'으로 바꿔 확인해 보세요."
                   : `현재 필터 조건에 해당하는 <strong>${sec.title}</strong> 항목이 없습니다.`}
@@ -3695,17 +3831,11 @@
                   return `
                   <article data-item-id="${escapeHtml(item.id)}" data-apply-status="${isMajor ? 'none' : escapeHtml(applyStatus.code)}" class="${closedDimCls} rounded-2xl border ${cardAccentCls} shadow-sm hover:shadow-md transition flex flex-col justify-between p-5 relative">
                     <div>
-                      <!-- 학기 · 고유 코드 · 신청상태(5단계, 전공과목 제외) · 이번 학기 권장 · 갱신필요 배지 + 즐겨찾기 하트 -->
+                      <!-- 학기 · 신청상태(전공과목 제외) · 이번 학기 권장 · 갱신필요 배지 + 즐겨찾기 하트 -->
                       <div class="flex items-start justify-between gap-2 mb-3">
                         <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                          <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${item.semester === '상관없음' ? 'bg-slate-600 text-white' : 'bg-gachon-600 text-white'} tracking-tight">
+                          <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${item.semester === '상관없음' ? 'bg-slate-700 text-white' : 'bg-gachon-600 text-white'} tracking-tight">
                             ${escapeHtml(formatSemesterBadge(item.semester || '1-1'))}
-                          </span>
-                          <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-800 text-white tracking-tight">
-                            ${escapeHtml(item.id)}
-                          </span>
-                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${sec.categoryPill}">
-                            ${escapeHtml(item.category)}
                           </span>
                           ${!isMajor && applyStatus.badgeText ? `
                             <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-md ${applyStatus.badgeCls}">
@@ -3713,7 +3843,7 @@
                             </span>
                           ` : ''}
                           ${isCurrentSemRec ? `
-                            <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-600 text-white shadow-xs">
+                            <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-700 text-white shadow-sm">
                               이번 학기 권장
                             </span>
                           ` : ''}
@@ -3730,25 +3860,36 @@
                           aria-pressed="${isFavorited ? 'true' : 'false'}"
                           aria-label="${escapeHtml(item.title)} ${isFavorited ? '즐겨찾기 해제' : '즐겨찾기 추가'}"
                           title="${isFavorited ? '즐겨찾기 해제' : '즐겨찾기에 추가'}"
-                          class="favorite-toggle-btn shrink-0 w-8 h-8 -mt-1 -mr-1 rounded-full inline-flex items-center justify-center border transition ${
+                          class="favorite-toggle-btn shrink-0 w-10 h-10 -mt-1.5 -mr-1.5 rounded-full inline-flex items-center justify-center border transition ${
                             isFavorited
-                              ? 'bg-rose-50 border-rose-200 text-rose-500 hover:bg-rose-100'
-                              : 'bg-white border-slate-200/90 text-slate-400 hover:text-rose-500 hover:border-rose-200 hover:bg-rose-50/70'
+                              ? 'bg-rose-50 border-rose-200 text-rose-600 hover:bg-rose-100'
+                              : 'bg-white border-slate-200/90 text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/70'
                           }"
                         >
                           <span class="text-base leading-none">${isFavorited ? '♥' : '♡'}</span>
                         </button>
                       </div>
 
-                      <!-- 학년 · 학적 · 진로 6대 스키마 메타 -->
-                      <div class="space-y-1.5 mb-3 text-[11px]">
+                      <!-- 제목 & 핵심 안내 -->
+                      <h3 class="text-base font-bold text-slate-900 leading-snug mb-2">
+                        ${escapeHtml(item.title)}
+                      </h3>
+                      <div class="mb-3.5">
+                        ${(item.prep && String(item.prep).trim()) ? `<div class="text-[11px] font-bold text-slate-600 mb-1">준비사항</div>` : ''}
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                          ${escapeHtml((item.prep && String(item.prep).trim()) ? item.prep : item.summary)}
+                        </p>
+                      </div>
+
+                      <!-- 학년 · 학적 · 진로 요약 메타 -->
+                      <div class="space-y-1.5 mb-3.5 text-[11px] text-slate-600">
                         <div class="flex flex-wrap items-center gap-1">
-                          <span class="font-bold text-slate-400 mr-0.5">학년</span>
+                          <span class="font-bold text-slate-600 mr-0.5">대상</span>
                           ${(item.grades || []).map(g => {
                             const isSelectedGrade = state.grade !== '전체' && state.grade === g;
                             const cls = isSelectedGrade
-                              ? 'bg-gachon-600 text-white border border-gachon-700 ring-2 ring-gachon-100 font-bold'
-                              : (g === '편입생' ? 'bg-blue-50 text-gachon-700 border border-blue-200 font-semibold' : 'bg-slate-100 text-slate-600 font-semibold');
+                              ? 'bg-gachon-600 text-white border border-gachon-700 font-bold'
+                              : (g === '편입생' ? 'bg-blue-50 text-gachon-800 border border-blue-200 font-semibold' : 'bg-slate-100 text-slate-700 font-semibold');
                             return `
                               <span class="px-2 py-0.5 rounded-md ${cls}">
                                 ${escapeHtml(getGradeLabel(g))}
@@ -3756,74 +3897,72 @@
                             `;
                           }).join('')}
                           ${(item.statuses || []).length > 0 ? `
-                            <span class="font-bold text-slate-400 ml-1 mr-0.5">학적</span>
-                            <span class="font-semibold px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200">
+                            <span class="font-semibold px-2 py-0.5 rounded-md bg-teal-50 text-teal-900 border border-teal-200">
                               ${escapeHtml((item.statuses || []).join('·'))}
                             </span>
                           ` : ''}
                         </div>
                         <div class="flex flex-wrap items-center gap-1">
-                          <span class="font-bold text-slate-400 mr-0.5">진로</span>
+                          <span class="font-bold text-slate-600 mr-0.5">진로</span>
                           ${(item.tracks || []).map(t => `
-                            <span class="font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-100">
+                            <span class="font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200/80">
                               ${escapeHtml(t)}
                             </span>
                           `).join('')}
                         </div>
                       </div>
 
-                      <!-- 제목 & 준비사항 -->
-                      <h3 class="text-base font-bold text-slate-900 leading-snug mb-2">
-                        ${escapeHtml(item.title)}
-                      </h3>
-                      <div class="mb-4 rounded-xl bg-slate-50/70 border border-slate-100 px-3 py-2.5">
-                        <div class="text-[11px] font-bold text-slate-500 mb-1">준비사항</div>
-                        <p class="text-sm text-slate-600 leading-relaxed">
-                          ${escapeHtml((item.prep && String(item.prep).trim()) ? item.prep : item.summary)}
-                        </p>
-                      </div>
-
-                      <!-- 키워드 태그 -->
+                      <!-- 키워드 태그 (상위 3개) -->
                       <div class="flex flex-wrap gap-1.5 mb-4">
-                        ${visibleTags.map(tag => `
-                          <span class="text-xs text-slate-500 bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-full">
+                        ${visibleTags.slice(0, 3).map(tag => `
+                          <span class="text-xs text-slate-600 bg-slate-100/80 px-2 py-0.5 rounded-full">
                             #${escapeHtml(tag)}
                           </span>
                         `).join('')}
                       </div>
                     </div>
 
-                    <!-- 하단 출처·확인일·마감일·공식원문 버튼 -->
+                    <!-- 하단 출처·확인일·마감일·액션 버튼 -->
                     <div class="pt-3.5 border-t border-slate-100 space-y-2.5">
-                      <div class="text-xs text-slate-500 space-y-1">
+                      <div class="text-xs text-slate-600 space-y-1">
                         <div class="flex items-start gap-1.5">
-                          <span class="font-semibold text-slate-600 shrink-0">출처:</span>
+                          <span class="font-semibold text-slate-700 shrink-0">출처:</span>
                           <span class="truncate" title="${escapeHtml(item.source_name)}">${escapeHtml(item.source_name)}</span>
                         </div>
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                           <div class="flex items-center gap-1.5">
-                            <span class="font-semibold text-slate-600 shrink-0">최종검증일:</span>
-                            <span class="${needsRefresh ? 'text-amber-800 font-bold' : ''}">${escapeHtml(item.updated_at)}</span>
+                            <span class="font-semibold text-slate-700 shrink-0">최종검증일:</span>
+                            <span class="${needsRefresh ? 'text-amber-900 font-bold' : ''}">${escapeHtml(item.updated_at)}</span>
                           </div>
                           ${deadlineInfo.hasDeadline ? `
-                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold ${deadlineInfo.isUrgent ? 'text-rose-600' : 'text-slate-500'}">
+                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold ${deadlineInfo.isUrgent ? 'text-rose-700' : 'text-slate-600'}">
                               <span>마감일: ${escapeHtml(deadlineInfo.deadline)}</span>
-                              ${deadlineSortTag ? `<span class="px-1.5 py-0.5 rounded font-extrabold ${deadlineInfo.daysLeft >= 0 ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}">${escapeHtml(deadlineSortTag)}</span>` : ''}
+                              ${deadlineSortTag ? `<span class="px-1.5 py-0.5 rounded font-extrabold ${deadlineInfo.daysLeft >= 0 ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}">${escapeHtml(deadlineSortTag)}</span>` : ''}
                             </span>
                           ` : ''}
                         </div>
                       </div>
-                      <a
-                        href="${escapeHtml(item.source_url)}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold text-gachon-700 bg-gachon-50 hover:bg-gachon-600 hover:text-white border border-gachon-200 hover:border-gachon-600 rounded-xl transition"
-                      >
-                        공식 원문 바로가기
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
-                      </a>
+                      <div class="flex items-center gap-2">
+                        <a
+                          href="${escapeHtml(item.source_url)}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-gachon-700 bg-gachon-50 hover:bg-gachon-600 hover:text-white border border-gachon-200 hover:border-gachon-600 rounded-xl transition"
+                        >
+                          공식 원문
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                          </svg>
+                        </a>
+                        <button
+                          type="button"
+                          onclick="quickAddToMyRoadmap('${escapeHtml(item.id)}')"
+                          class="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition shrink-0"
+                          title="나만의 학년별 로드맵에 바로 담기"
+                        >
+                          <span>+ 내 로드맵</span>
+                        </button>
+                      </div>
                     </div>
                   </article>
                   `;
@@ -3884,7 +4023,7 @@
                   익명
                 </div>
                 <div class="min-w-0">
-                  <div class="text-[11px] font-medium text-slate-400">합격처 · 직무</div>
+                  <div class="text-[11px] font-medium text-slate-600">합격처 · 직무</div>
                   <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
                     ${escapeHtml(r.job_title)}
                   </h3>
@@ -3923,17 +4062,17 @@
         .slice(0, 4);
 
       if (recent.length === 0) {
-        container.innerHTML = '<div class="text-xs text-slate-400">표시할 업데이트 이력이 없습니다.</div>';
+        container.innerHTML = '<div class="text-xs text-slate-600">표시할 업데이트 이력이 없습니다.</div>';
         return;
       }
 
       container.innerHTML = recent.map(item => `
         <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-white shrink-0">${escapeHtml(item.id)}</span>
+            <span class="font-mono font-bold text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-white shrink-0">${escapeHtml(item.id)}</span>
             <span class="font-semibold text-slate-700 truncate" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</span>
           </div>
-          <span class="text-[11px] text-slate-400 font-medium shrink-0">${escapeHtml(item.updated_at)}</span>
+          <span class="text-[11px] text-slate-600 font-medium shrink-0">${escapeHtml(item.updated_at)}</span>
         </div>
       `).join('');
     }
@@ -3960,6 +4099,9 @@
       }
 
       writeStateToUrl();
+      if (typeof refreshFloatingScrollspy === 'function') {
+        refreshFloatingScrollspy();
+      }
     }
 
     function resetAllFilters() {
@@ -4024,46 +4166,59 @@
     const startBtn = document.getElementById('start-btn');
     let isIntroTransitioning = false;
 
+    const INTRO_SEEN_KEY = 'gachon_pa_intro_seen_v1';
+    function enterMainAppImmediately() {
+      introScreen.classList.add('hidden');
+      mainApp.classList.remove('hidden');
+      if (typeof refreshFloatingScrollspy === 'function') {
+        refreshFloatingScrollspy();
+      }
+    }
+    try {
+      const hasUrlQuery = Boolean(window.location.search && window.location.search.length > 1);
+      const hasSeenIntro = window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
+      if (hasUrlQuery || hasSeenIntro) {
+        enterMainAppImmediately();
+      }
+    } catch (e) {
+      // sessionStorage unavailable
+    }
+
     startBtn.addEventListener('click', () => {
       if (isIntroTransitioning) return;
       isIntroTransitioning = true;
       startBtn.disabled = true;
+      try {
+        window.sessionStorage.setItem(INTRO_SEEN_KEY, '1');
+      } catch (e) {
+        // ignore
+      }
 
-      // 1단계 (0s ~ 0.25s): 주변 요소 아래로 살짝 내려가며 페이드아웃
-      introScreen.classList.add('is-transitioning');
+      introScreen.classList.add('is-transitioning', 'fixed', 'inset-0', 'z-50', 'is-fading-out');
+      if (introLogoCard) {
+        introLogoCard.classList.remove('animate-fade-slide');
+        introLogoCard.classList.add('is-expanding');
+      }
+      if (introLightBurst) {
+        introLightBurst.classList.add('is-bursting');
+      }
 
-      // 2단계 (0.15s ~ 0.55s): 중앙 로고 카드 탄성 도약(0.95x -> 1.08x) + 화이트/블루 글로우
-      window.setTimeout(() => {
-        if (introLogoCard) {
-          introLogoCard.classList.remove('animate-fade-slide');
-          introLogoCard.classList.add('is-leaping');
-        }
-      }, 150);
-
-      // 3단계 (0.55s ~ 0.95s): 로고 카드 확대·페이드아웃 + 밝은 빛 확산 + 인트로 페이드아웃
-      window.setTimeout(() => {
-        introScreen.classList.add('fixed', 'inset-0', 'z-50', 'is-fading-out');
-        if (introLogoCard) {
-          introLogoCard.classList.remove('is-leaping');
-          introLogoCard.classList.add('is-expanding');
-        }
-        if (introLightBurst) {
-          introLightBurst.classList.add('is-bursting');
-        }
-      }, 550);
-
-      // 3-2단계 (0.66s): 다음 화면 아래에서 위로 자연스럽게 등장(fade-in & slide-up)
       window.setTimeout(() => {
         mainApp.classList.remove('hidden');
         mainApp.classList.add('animate-phase-in');
         window.scrollTo({ top: 0, behavior: 'instant' });
-      }, 660);
+        if (typeof refreshFloatingScrollspy === 'function') {
+          refreshFloatingScrollspy();
+        }
+      }, 160);
 
-      // 마무리 (1.02s): 인트로 DOM 숨김 및 transform 컨텍스트 정리
       window.setTimeout(() => {
         introScreen.classList.add('hidden');
         mainApp.classList.remove('animate-phase-in');
-      }, 1020);
+        if (typeof refreshFloatingScrollspy === 'function') {
+          refreshFloatingScrollspy();
+        }
+      }, 360);
     });
 
     function renderQnaAccordion() {
@@ -4087,7 +4242,7 @@
                   ${escapeHtml(item.q)}
                 </span>
               </span>
-              <svg class="qna-chevron w-4 h-4 text-slate-400 shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <svg class="qna-chevron w-4 h-4 text-slate-600 shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
@@ -4124,31 +4279,47 @@
     ];
 
     function setQnaOpen(isOpen) {
+      const scrollspyNav = document.getElementById('floating-scrollspy');
+      const isMobile = window.innerWidth < 1024;
       if (isOpen) {
-        layoutContainers.forEach(el => {
-          el.classList.remove('max-w-6xl');
-          el.classList.add('max-w-[1380px]');
-        });
+        if (!isMobile) {
+          layoutContainers.forEach(el => {
+            el.classList.remove('max-w-6xl');
+            el.classList.add('max-w-[1380px]');
+          });
+          qnaSidebar.classList.remove('is-mobile-sheet');
+          if (scrollspyNav) scrollspyNav.classList.add('hidden');
+        } else {
+          qnaSidebar.classList.add('is-mobile-sheet');
+          document.body.style.overflow = 'hidden';
+        }
         qnaSidebar.classList.remove('hidden');
         qnaFloatingBtn.classList.add('hidden');
         qnaFloatingBtn.setAttribute('aria-expanded', 'true');
-        if (window.innerWidth < 1024) {
-          qnaSidebar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        if (qnaCloseBtn) qnaCloseBtn.focus();
       } else {
         layoutContainers.forEach(el => {
           el.classList.remove('max-w-[1380px]');
           el.classList.add('max-w-6xl');
         });
         qnaSidebar.classList.add('hidden');
+        qnaSidebar.classList.remove('is-mobile-sheet');
+        document.body.style.overflow = '';
+        if (scrollspyNav) scrollspyNav.classList.remove('hidden');
         qnaFloatingBtn.classList.remove('hidden');
         qnaFloatingBtn.setAttribute('aria-expanded', 'false');
+        qnaFloatingBtn.focus();
       }
     }
 
     qnaFloatingBtn.addEventListener('click', () => setQnaOpen(true));
     qnaCloseBtn.addEventListener('click', () => setQnaOpen(false));
     qnaHeaderLogoBtn.addEventListener('click', () => setQnaOpen(false));
+    qnaSidebar.addEventListener('click', (e) => {
+      if (e.target === qnaSidebar && qnaSidebar.classList.contains('is-mobile-sheet')) {
+        setQnaOpen(false);
+      }
+    });
 
     // =========================================================
     // 7. 관리자 모드 인증 & 정보 갱신 패널 (시나리오 C)
@@ -4878,6 +5049,9 @@
     });
 
     adminRestoreBtn.addEventListener('click', () => {
+      if (!window.confirm('관리자 수정·추가 내역을 모두 초기화하고 초기 데이터로 복원할까요?')) {
+        return;
+      }
       const currentId = adminItemSelect.value;
       try {
         window.localStorage.removeItem(STORAGE_KEY);
@@ -5002,7 +5176,7 @@
 
       adminReportStatusFilters.innerHTML = filterOptions.map(opt => {
         const isActive = adminReportFilter === opt.key;
-        const activeCls = 'bg-gachon-600 text-white border-gachon-600 shadow-xs';
+        const activeCls = 'bg-gachon-600 text-white border-gachon-600 shadow-sm';
         const inactiveCls = 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300';
         return `
           <button
@@ -5011,7 +5185,7 @@
             class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition inline-flex items-center gap-1 cursor-pointer ${isActive ? activeCls : inactiveCls}"
           >
             <span>${opt.label}</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${opt.count}</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${opt.count}</span>
           </button>
         `;
       }).join('');
@@ -5033,7 +5207,7 @@
         adminReportsList.innerHTML = `
           <div class="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-8 text-center">
             <p class="text-sm font-bold text-slate-700 mb-1">표시할 신고·보완 요청이 없습니다</p>
-            <p class="text-xs text-slate-400">선택한 상태(${escapeHtml(adminReportFilter)})에 해당하는 접수 내역이 없습니다.</p>
+            <p class="text-xs text-slate-600">선택한 상태(${escapeHtml(adminReportFilter)})에 해당하는 접수 내역이 없습니다.</p>
           </div>
         `;
         return;
@@ -5056,11 +5230,11 @@
                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${statusBadgeCls}">
                   ${escapeHtml(r.status)}
                 </span>
-                <span class="font-mono text-[10px] font-semibold text-slate-400">
+                <span class="font-mono text-[11px] font-semibold text-slate-600">
                   ${escapeHtml(r.reportId)}
                 </span>
               </div>
-              <span class="text-[11px] font-medium text-slate-400">
+              <span class="text-[11px] font-medium text-slate-600">
                 접수일시: ${escapeHtml(r.submittedAt)}
               </span>
             </div>
@@ -5091,7 +5265,7 @@
                 class="px-3 py-1.5 text-xs font-bold rounded-lg transition cursor-pointer ${
                   isDone
                     ? 'text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-200'
-                    : 'text-white bg-gachon-600 hover:bg-gachon-700 shadow-xs'
+                    : 'text-white bg-gachon-600 hover:bg-gachon-700 shadow-sm'
                 }"
               >
                 ${isDone ? '미처리로 되돌리기' : '처리 완료로 변경'}
@@ -5154,14 +5328,14 @@
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded bg-gachon-700 text-white shrink-0">${escapeHtml(r.reportId)}</span>
+                <span class="font-mono font-bold text-[11px] px-1.5 py-0.5 rounded bg-gachon-700 text-white shrink-0">${escapeHtml(r.reportId)}</span>
                 <span class="font-bold text-slate-700 truncate">${escapeHtml(r.type)}</span>
               </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${r.status === '처리 완료' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} shrink-0">${escapeHtml(r.status || '미처리')}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${r.status === '처리 완료' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} shrink-0">${escapeHtml(r.status || '미처리')}</span>
             </div>
             ${r.itemLabel ? `<div class="text-[11px] text-gachon-700 font-semibold truncate">대상: ${escapeHtml(r.itemLabel)}</div>` : ''}
             <p class="text-slate-600 leading-relaxed break-words">${escapeHtml(r.detail)}</p>
-            <div class="text-[10px] text-slate-400">접수 시각: ${escapeHtml(r.submittedAt)} · 익명</div>
+            <div class="text-[11px] text-slate-600">접수 시각: ${escapeHtml(r.submittedAt)} · 익명</div>
           </div>
         `).join('');
       } else {
@@ -5641,7 +5815,7 @@
       } else {
         if (accountHintEl) {
           accountHintEl.textContent = '로그인 시 계정별 저장 가능';
-          accountHintEl.className = 'inline-flex items-center text-[11px] font-medium text-slate-400';
+          accountHintEl.className = 'inline-flex items-center text-[11px] font-medium text-slate-600';
         }
         if (savedCountBadgeEl) {
           savedCountBadgeEl.classList.add('hidden');
@@ -5731,7 +5905,7 @@
         btn.classList.toggle('hover:bg-rose-100', isFav);
         btn.classList.toggle('bg-white', !isFav);
         btn.classList.toggle('border-slate-200/90', !isFav);
-        btn.classList.toggle('text-slate-400', !isFav);
+        btn.classList.toggle('text-slate-600', !isFav);
         btn.classList.toggle('hover:text-rose-500', !isFav);
         btn.classList.toggle('hover:border-rose-200', !isFav);
         btn.classList.toggle('hover:bg-rose-50/70', !isFav);
@@ -5742,7 +5916,8 @@
 
     function toggleFavoriteItem(itemId) {
       if (!itemId) return;
-      if (myFavoriteIds.has(itemId)) {
+      const wasFav = myFavoriteIds.has(itemId);
+      if (wasFav) {
         myFavoriteIds.delete(itemId);
       } else {
         myFavoriteIds.add(itemId);
@@ -5750,6 +5925,32 @@
       saveMyFavorites(myFavoriteIds);
       syncFavoriteButtonsUi(itemId);
       renderMyRoadmap();
+      if (typeof showAppToast === 'function') {
+        showAppToast(
+          wasFav
+            ? '즐겨찾기에서 해제했습니다.'
+            : '즐겨찾기에 담았습니다. 상단 [나만의 로드맵 → 보관함 ♥]에서 바로 배치할 수 있어요.',
+          wasFav ? '✓' : '♥'
+        );
+      }
+    }
+
+    function quickAddToMyRoadmap(itemId) {
+      const item = getApprovedRoadmapItems().find(i => i.id === itemId);
+      if (!item) return;
+      const placedMap = getMyRoadmapPlacedMap();
+      const existingSlot = placedMap.get(itemId);
+      if (existingSlot) {
+        if (typeof showAppToast === 'function') {
+          showAppToast(`이미 ${formatSlotShortLabel(existingSlot)}에 배치된 항목입니다.`, '📌');
+        }
+        return;
+      }
+      const preferred = MY_ROADMAP_ALL_SLOT_KEYS.includes(item.semester) ? item.semester : '1-1';
+      placeItemInMyRoadmap(itemId, preferred, null);
+      if (typeof showAppToast === 'function') {
+        showAppToast(`'${item.title}'을(를) ${formatSlotShortLabel(preferred)}에 담았습니다.`, '✓');
+      }
     }
 
     function closeRecommendMenu() {
@@ -5855,9 +6056,11 @@
 
     function loadMyRoadmapCollapsed() {
       try {
-        return localStorage.getItem(MY_ROADMAP_COLLAPSED_KEY) === 'true';
+        const stored = localStorage.getItem(MY_ROADMAP_COLLAPSED_KEY);
+        if (stored === null) return true;
+        return stored === 'true';
       } catch (e) {
-        return false;
+        return true;
       }
     }
 
@@ -6095,11 +6298,15 @@
             ? 'border-amber-200/90 bg-amber-50/45'
             : (isWinter ? 'border-sky-200/90 bg-sky-50/45' : 'border-slate-300/90 bg-slate-50/60');
           const countTextCls = isSummer
-            ? 'text-amber-600/80'
-            : (isWinter ? 'text-sky-600/80' : 'text-slate-400');
+            ? 'text-amber-800'
+            : (isWinter ? 'text-sky-800' : 'text-slate-600');
           const emptyTextCls = isSummer
-            ? 'text-amber-500/80'
-            : (isWinter ? 'text-sky-500/80' : 'text-slate-400');
+            ? 'text-amber-800'
+            : (isWinter ? 'text-sky-800' : 'text-slate-600');
+
+          const slotOptionsHtml = MY_ROADMAP_ALL_SLOT_KEYS.map(k =>
+            `<option value="${escapeHtml(k)}" ${k === slot.key ? 'selected' : ''}>${escapeHtml(formatSlotShortLabel(k))}</option>`
+          ).join('');
 
           const cardsHtml = ids.length > 0
             ? ids.map(id => {
@@ -6108,43 +6315,52 @@
                 const catMeta = MY_ROADMAP_CATEGORY_META[item.category] || { short: item.category, badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' };
                 return `
                   <div
-                    class="my-roadmap-draggable group flex items-start justify-between gap-1.5 bg-white rounded-lg border border-slate-200/90 hover:border-blue-300 shadow-sm px-2 py-1.5 transition"
+                    class="my-roadmap-draggable group flex flex-col gap-1.5 bg-white rounded-lg border border-slate-200/90 hover:border-blue-300 shadow-sm px-2 py-1.5 transition"
                     draggable="true"
                     data-item-id="${escapeHtml(item.id)}"
                     data-from-slot="${escapeHtml(slot.key)}"
-                    title="${escapeHtml(item.title)} (드래그하여 다른 시기로 이동)"
+                    title="${escapeHtml(item.title)} (드래그하거나 아래 학기 선택으로 이동)"
                   >
-                    <div class="min-w-0 flex-1">
-                      <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold border leading-none mb-1 ${catMeta.badgeClass}">
-                        ${escapeHtml(catMeta.short)}
-                      </span>
-                      <p class="text-[11px] font-semibold text-slate-800 leading-snug my-roadmap-line-clamp-2">
-                        ${escapeHtml(item.title)}
-                      </p>
+                    <div class="flex items-start justify-between gap-1.5">
+                      <div class="min-w-0 flex-1">
+                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold border leading-none mb-1 ${catMeta.badgeClass}">
+                          ${escapeHtml(catMeta.short)}
+                        </span>
+                        <p class="text-xs font-semibold text-slate-800 leading-snug my-roadmap-line-clamp-2">
+                          ${escapeHtml(item.title)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        class="my-roadmap-remove-btn shrink-0 w-7 h-7 -mt-0.5 -mr-0.5 rounded-md inline-flex items-center justify-center text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition"
+                        data-item-id="${escapeHtml(item.id)}"
+                        aria-label="${escapeHtml(item.title)} 삭제"
+                        title="로드맵에서 삭제"
+                      >
+                        <span class="text-sm font-bold leading-none">&times;</span>
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      class="my-roadmap-remove-btn shrink-0 w-5 h-5 rounded-md inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                      data-item-id="${escapeHtml(item.id)}"
-                      aria-label="${escapeHtml(item.title)} 삭제"
-                      title="로드맵에서 삭제"
+                    <select
+                      aria-label="${escapeHtml(item.title)} 배치 학기 이동"
+                      onchange="placeItemInMyRoadmap('${escapeHtml(item.id)}', this.value, '${escapeHtml(slot.key)}')"
+                      class="w-full text-[11px] font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md px-1.5 py-1 focus:outline-none focus:border-gachon-600"
                     >
-                      <span class="text-sm font-bold leading-none">&times;</span>
-                    </button>
+                      ${slotOptionsHtml}
+                    </select>
                   </div>
                 `;
               }).join('')
-            : `<div class="flex-1 min-h-[34px] flex items-center justify-center text-[11px] ${emptyTextCls} text-center px-1.5 select-none pointer-events-none">항목을 끌어다 놓으세요</div>`;
+            : `<div class="flex-1 min-h-[34px] flex items-center justify-center text-[11px] ${emptyTextCls} text-center px-1.5 select-none pointer-events-none">드래그 또는 아래에서 배치</div>`;
 
           const borderRightCls = slotIdx < gradeObj.slots.length - 1 ? 'border-r border-slate-200/70' : '';
           return `
-            <div class="p-2 flex flex-col ${borderRightCls}">
+            <div class="p-2.5 flex flex-col ${borderRightCls}">
               <div
                 class="my-roadmap-dropzone flex-1 min-h-[76px] rounded-xl border border-dashed ${dropzoneStyleCls} p-2 flex flex-col gap-1.5"
                 data-slot="${escapeHtml(slot.key)}"
               >
                 <div class="flex items-center justify-end leading-none">
-                  <span class="text-[10px] font-semibold ${countTextCls}">${ids.length}개</span>
+                  <span class="text-[11px] font-semibold ${countTextCls}">${ids.length}개</span>
                 </div>
                 ${cardsHtml}
               </div>
@@ -6155,9 +6371,9 @@
         const borderBottomCls = rowIdx < MY_ROADMAP_GRADES.length - 1 ? 'border-b border-slate-200/80' : '';
         return `
           <div class="my-roadmap-grade-col grid grid-cols-[88px_repeat(4,minmax(0,1fr))] ${borderBottomCls} transition">
-            <div class="flex flex-col items-center justify-center gap-1.5 bg-gradient-to-b from-gachon-50/70 to-slate-50/50 border-r border-slate-200/80 px-2 py-3 text-center">
-              <span class="text-sm font-extrabold text-gachon-800 whitespace-nowrap">${escapeHtml(gradeObj.label)}</span>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${gradeItemCount > 0 ? 'bg-gachon-600 text-white' : 'bg-white text-slate-400 border border-slate-200'}">
+            <div class="sticky left-0 z-10 flex flex-col items-center justify-center gap-1.5 bg-gachon-50 border-r border-slate-200/80 px-2 py-3 text-center">
+              <span class="text-sm font-extrabold text-gachon-900 whitespace-nowrap">${escapeHtml(gradeObj.label)}</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${gradeItemCount > 0 ? 'bg-gachon-600 text-white' : 'bg-white text-slate-600 border border-slate-300'}">
                 ${gradeItemCount}개
               </span>
             </div>
@@ -6167,9 +6383,9 @@
       }).join('');
 
       boardEl.innerHTML = `
-        <div class="min-w-[780px]">
+        <div class="min-w-[800px] pr-1">
           <div class="grid grid-cols-[88px_repeat(4,minmax(0,1fr))] border-b border-slate-200/90">
-            <div class="py-2.5 px-2 text-center text-xs font-extrabold text-gachon-900 bg-gachon-50/80 border-r border-slate-200/90">
+            <div class="sticky left-0 z-10 py-2.5 px-2 text-center text-xs font-extrabold text-gachon-900 bg-gachon-50 border-r border-slate-200/90">
               학년
             </div>
             <div class="py-2.5 px-3 text-center text-xs font-bold text-slate-700 bg-slate-50/90 border-r border-slate-200/90">
@@ -6212,7 +6428,7 @@
               : 'bg-white text-slate-600 border-slate-200 hover:bg-gachon-50 hover:text-gachon-700 hover:border-gachon-200');
         const countCls = tab.isFavoriteTab
           ? (isActive ? 'text-rose-100' : 'text-rose-400')
-          : (isActive ? 'text-blue-100' : 'text-slate-400');
+          : (isActive ? 'text-blue-100' : 'text-slate-600');
 
         return `
           <button
@@ -6245,8 +6461,8 @@
 
       if (trayItems.length === 0) {
         trayEl.innerHTML = myRoadmapTrayCategory === '즐겨찾기'
-          ? '<div class="col-span-full py-6 text-center text-xs text-slate-400">아직 즐겨찾기한 항목이 없습니다. 하단 상세 카드의 <span class="text-rose-500 font-bold">♡</span> 버튼을 눌러 원하는 항목을 담아보세요.</div>'
-          : '<div class="col-span-full py-6 text-center text-xs text-slate-400">표시할 항목이 없습니다.</div>';
+          ? '<div class="col-span-full py-6 text-center text-xs text-slate-600">아직 즐겨찾기한 항목이 없습니다. 하단 상세 카드의 <span class="text-rose-500 font-bold">♡</span> 버튼을 눌러 원하는 항목을 담아보세요.</div>'
+          : '<div class="col-span-full py-6 text-center text-xs text-slate-600">표시할 항목이 없습니다.</div>';
       } else {
         trayEl.innerHTML = trayItems.map(item => {
           const placedSlot = placedMap.get(item.id);
@@ -6256,40 +6472,49 @@
           if (isPlaced) {
             return `
               <div
-                class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-dashed border-slate-200 bg-slate-100/70 opacity-55 cursor-not-allowed select-none"
+                class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-dashed border-slate-300 bg-slate-100/80 select-none"
                 draggable="false"
                 data-item-id="${escapeHtml(item.id)}"
                 title="이미 ${escapeHtml(formatSlotShortLabel(placedSlot))}에 배치된 항목입니다"
               >
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold border leading-none ${catMeta.badgeClass}">
+                  <span class="shrink-0 px-1.5 py-0.5 rounded text-[11px] font-bold border leading-none ${catMeta.badgeClass}">
                     ${escapeHtml(catMeta.short)}
                   </span>
-                  <span class="text-xs font-medium text-slate-500 truncate">${escapeHtml(item.title)}</span>
+                  <span class="text-xs font-medium text-slate-600 truncate">${escapeHtml(item.title)}</span>
                 </div>
-                <span class="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-gachon-50 text-gachon-700 border border-gachon-200">
+                <span class="shrink-0 px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-gachon-50 text-gachon-800 border border-gachon-200">
                   배치됨
                 </span>
               </div>
             `;
           }
 
+          const quickOptionsHtml = MY_ROADMAP_ALL_SLOT_KEYS.map(k =>
+            `<option value="${escapeHtml(k)}">${escapeHtml(formatSlotShortLabel(k))}</option>`
+          ).join('');
+
           return `
             <div
               class="my-roadmap-draggable flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/90 bg-white hover:border-gachon-600 hover:shadow-sm transition"
               draggable="true"
               data-item-id="${escapeHtml(item.id)}"
-              title="${escapeHtml(item.title)} (드래그하여 위 학년 칸에 배치)"
+              title="${escapeHtml(item.title)} (드래그하거나 우측 학기 선택으로 배치)"
             >
               <div class="flex items-center gap-2 min-w-0">
-                <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold border leading-none ${catMeta.badgeClass}">
+                <span class="shrink-0 px-1.5 py-0.5 rounded text-[11px] font-bold border leading-none ${catMeta.badgeClass}">
                   ${escapeHtml(catMeta.short)}
                 </span>
                 <span class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(item.title)}</span>
               </div>
-              <svg class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9h.01M8 15h.01M12 9h.01M12 15h.01M16 9h.01M16 15h.01" />
-              </svg>
+              <select
+                aria-label="${escapeHtml(item.title)} 학기 선택하여 배치"
+                onchange="if (this.value) { placeItemInMyRoadmap('${escapeHtml(item.id)}', this.value, null); this.value = ''; }"
+                class="shrink-0 text-[11px] font-semibold text-gachon-800 bg-gachon-50 border border-gachon-200 rounded-lg px-2 py-1 focus:outline-none focus:border-gachon-600 cursor-pointer"
+              >
+                <option value="">+ 배치</option>
+                ${quickOptionsHtml}
+              </select>
             </div>
           `;
         }).join('');
@@ -6489,7 +6714,7 @@
 
       if (filtered.length === 0) {
         adminUsersTableWrap.innerHTML = `
-          <div class="py-10 text-center text-xs text-slate-400">
+          <div class="py-10 text-center text-xs text-slate-600">
             ${keyword ? `'${escapeHtml(keyword)}'에 해당하는 회원 계정이 없습니다.` : '등록된 회원 계정이 없습니다.'}
           </div>
         `;
@@ -6519,7 +6744,7 @@
                   <td class="py-2.5 px-3 font-mono font-bold text-slate-800 whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
                       <span>${escapeHtml(u.id)}</span>
-                      ${isCurrent ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-sans font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">로그인 중</span>' : ''}
+                      ${isCurrent ? '<span class="px-1.5 py-0.5 rounded text-[11px] font-sans font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">로그인 중</span>' : ''}
                     </div>
                   </td>
                   <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(u.name)}</td>
@@ -6527,10 +6752,10 @@
                   <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(u.createdAt)}</td>
                   <td class="py-2.5 px-3 text-center whitespace-nowrap">
                     <div class="inline-flex flex-col items-center gap-0.5">
-                      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${itemCount > 0 ? 'bg-gachon-50 text-gachon-700 border border-gachon-200' : 'bg-slate-100 text-slate-400'}">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${itemCount > 0 ? 'bg-gachon-50 text-gachon-700 border border-gachon-200' : 'bg-slate-100 text-slate-600'}">
                         현재 ${itemCount}개
                       </span>
-                      <span class="text-[10px] font-medium text-slate-400">저장본 ${savedCount}개</span>
+                      <span class="text-[11px] font-medium text-slate-600">저장본 ${savedCount}개</span>
                     </div>
                   </td>
                   <td class="py-2.5 px-3 text-right whitespace-nowrap">
@@ -6625,7 +6850,7 @@
       if (!listEl || !user) return;
       const saved = Array.isArray(user.savedRoadmaps) ? user.savedRoadmaps : [];
       if (saved.length === 0) {
-        listEl.innerHTML = '<div class="text-xs text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-xl px-3 py-3 text-center">기존에 저장된 로드맵이 없습니다.</div>';
+        listEl.innerHTML = '<div class="text-xs text-slate-600 bg-slate-50 border border-dashed border-slate-200 rounded-xl px-3 py-3 text-center">기존에 저장된 로드맵이 없습니다.</div>';
         return;
       }
 
@@ -6637,9 +6862,9 @@
         >
           <div class="min-w-0 flex-1">
             <div class="text-xs font-bold text-slate-800 group-hover:text-gachon-800 truncate">${escapeHtml(entry.name)}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(entry.savedAt)} · <span class="font-semibold text-slate-500">${entry.itemCount}개 항목</span></div>
+            <div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(entry.savedAt)} · <span class="font-semibold text-slate-500">${entry.itemCount}개 항목</span></div>
           </div>
-          <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold text-gachon-700 bg-white border border-gachon-200 group-hover:bg-gachon-600 group-hover:text-white group-hover:border-gachon-600 transition">
+          <span class="shrink-0 px-2 py-0.5 rounded-md text-[11px] font-bold text-gachon-700 bg-white border border-gachon-200 group-hover:bg-gachon-600 group-hover:text-white group-hover:border-gachon-600 transition">
             덮어쓰기
           </span>
         </button>
@@ -6718,7 +6943,7 @@
           <div class="py-10 text-center space-y-2">
             <div class="text-2xl" aria-hidden="true">📂</div>
             <p class="text-sm font-semibold text-slate-600">저장된 로드맵이 없습니다. 먼저 로드맵을 저장해 보세요.</p>
-            <p class="text-xs text-slate-400">상단의 [💾 저장] 버튼을 눌러 이름별로 여러 로드맵을 보관할 수 있습니다.</p>
+            <p class="text-xs text-slate-600">상단의 [💾 저장] 버튼을 눌러 이름별로 여러 로드맵을 보관할 수 있습니다.</p>
           </div>
         `;
         return;
@@ -6734,7 +6959,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-sm font-bold text-slate-900 group-hover:text-gachon-800 truncate">${escapeHtml(entry.name)}</span>
-                ${presetMeta ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${presetMeta.badgeClass}">${presetMeta.icon} ${escapeHtml(presetMeta.id)}</span>` : ''}
+                ${presetMeta ? `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold border ${presetMeta.badgeClass}">${presetMeta.icon} ${escapeHtml(presetMeta.id)}</span>` : ''}
               </div>
               <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
                 <span>저장일시: ${escapeHtml(entry.savedAt)}</span>
@@ -6755,7 +6980,7 @@
                 data-delete-saved-id="${escapeHtml(entry.id)}"
                 aria-label="${escapeHtml(entry.name)} 삭제"
                 title="저장본 삭제"
-                class="saved-roadmap-delete-btn w-7 h-7 rounded-lg inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition"
+                class="saved-roadmap-delete-btn w-7 h-7 rounded-lg inline-flex items-center justify-center text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition"
               >
                 <span class="text-base font-bold leading-none">&times;</span>
               </button>
@@ -6925,6 +7150,9 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeRecommendMenu();
+        if (qnaSidebar && !qnaSidebar.classList.contains('hidden')) {
+          setQnaOpen(false);
+        }
         if (userAuthModal && !userAuthModal.classList.contains('hidden')) {
           closeUserAuthModal();
         }
@@ -6986,6 +7214,205 @@
       });
     }
 
+    // =========================================================
+    // 우측 중앙 플로팅 스크롤 네비게이션 (Scrollspy)
+    // =========================================================
+    const SCROLLSPY_IDS = [
+      'my-roadmap-section',
+      'career-filter-section',
+      'ops-status-section',
+      'section-0',
+      'section-1',
+      'section-2',
+      'recent-updates-section'
+    ];
+    const floatingScrollspyEl = document.getElementById('floating-scrollspy');
+    const scrollspyLinks = floatingScrollspyEl
+      ? Array.from(floatingScrollspyEl.querySelectorAll('.scrollspy-link'))
+      : [];
+    let scrollspyObserver = null;
+    let scrollspyRafId = null;
+    let scrollspyLockTarget = null;
+    let scrollspyLockTimer = null;
+
+    function setActiveScrollspy(targetId) {
+      if (!targetId) return;
+      scrollspyLinks.forEach((btn) => {
+        const isActive = btn.dataset.scrollspyTarget === targetId;
+        btn.classList.toggle('is-active', isActive);
+        if (isActive) {
+          btn.setAttribute('aria-current', 'true');
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function getVisibleScrollspyElements() {
+      return SCROLLSPY_IDS
+        .map((id) => ({ id, el: document.getElementById(id) }))
+        .filter(({ el }) => el && el.offsetParent !== null && el.getBoundingClientRect().height > 0);
+    }
+
+    function updateScrollspyActive() {
+      if (!floatingScrollspyEl || (mainApp && mainApp.classList.contains('hidden'))) return;
+      if (scrollspyLockTarget) return;
+
+      const visibleSections = getVisibleScrollspyElements();
+      if (visibleSections.length === 0) return;
+
+      // 페이지 최하단 근처에 도달하면 마지막 섹션 활성화
+      const scrollBottom = window.scrollY + window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+      if (docHeight - scrollBottom <= 40) {
+        setActiveScrollspy(visibleSections[visibleSections.length - 1].id);
+        return;
+      }
+
+      // 뷰포트 상단에서 약 30% 지점을 기준선으로 현재 보고 있는 섹션 판별
+      const triggerY = Math.min(260, Math.max(120, window.innerHeight * 0.28));
+      let activeId = visibleSections[0].id;
+      for (let i = 0; i < visibleSections.length; i += 1) {
+        const rect = visibleSections[i].el.getBoundingClientRect();
+        if (rect.top <= triggerY) {
+          activeId = visibleSections[i].id;
+        } else {
+          break;
+        }
+      }
+      setActiveScrollspy(activeId);
+    }
+
+    function scheduleScrollspyUpdate() {
+      if (scrollspyRafId !== null) return;
+      scrollspyRafId = window.requestAnimationFrame(() => {
+        scrollspyRafId = null;
+        updateScrollspyActive();
+      });
+    }
+
+    function refreshFloatingScrollspy() {
+      if (!floatingScrollspyEl) return;
+
+      if (scrollspyObserver) {
+        scrollspyObserver.disconnect();
+        scrollspyObserver = null;
+      }
+
+      if ('IntersectionObserver' in window) {
+        scrollspyObserver = new IntersectionObserver(
+          () => {
+            scheduleScrollspyUpdate();
+          },
+          {
+            root: null,
+            rootMargin: '-15% 0px -60% 0px',
+            threshold: [0, 0.1, 0.25, 0.5]
+          }
+        );
+
+        SCROLLSPY_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) scrollspyObserver.observe(el);
+        });
+      }
+
+      scheduleScrollspyUpdate();
+    }
+
+    scrollspyLinks.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.scrollspyTarget;
+        const requiresRoadmapTab = btn.dataset.requiresRoadmapTab === 'true';
+
+        if (requiresRoadmapTab && state.activeTab !== 'roadmap') {
+          state.activeTab = 'roadmap';
+          renderAll();
+        }
+
+        let targetEl = document.getElementById(targetId);
+        if (!targetEl && targetId.startsWith('section-')) {
+          targetEl = document.getElementById('roadmap-sections');
+        }
+        if (!targetEl) return;
+
+        setActiveScrollspy(targetId);
+        scrollspyLockTarget = targetId;
+        if (scrollspyLockTimer) window.clearTimeout(scrollspyLockTimer);
+        scrollspyLockTimer = window.setTimeout(() => {
+          scrollspyLockTarget = null;
+          updateScrollspyActive();
+        }, 700);
+
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    window.addEventListener('scroll', scheduleScrollspyUpdate, { passive: true });
+    window.addEventListener('resize', scheduleScrollspyUpdate, { passive: true });
+
+    // =========================================================
+    // 공통 모달 포커스 트랩 및 닫기 후 포커스 복원 (접근성)
+    // =========================================================
+    (function initModalFocusManagement() {
+      const dialogEls = Array.from(document.querySelectorAll('[role="dialog"]'));
+      if (dialogEls.length === 0) return;
+
+      const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      const returnFocusMap = new WeakMap();
+      let activeDialog = null;
+
+      function getFocusable(container) {
+        return Array.from(container.querySelectorAll(focusableSelector))
+          .filter(el => el.offsetParent !== null);
+      }
+
+      const observer = new MutationObserver((mutations) => {
+        mutations.forEach((m) => {
+          if (m.attributeName !== 'class') return;
+          const dialog = m.target;
+          const isHidden = dialog.classList.contains('hidden');
+          if (!isHidden) {
+            if (activeDialog !== dialog) {
+              returnFocusMap.set(dialog, document.activeElement);
+              activeDialog = dialog;
+              window.requestAnimationFrame(() => {
+                if (!dialog.contains(document.activeElement)) {
+                  const focusables = getFocusable(dialog);
+                  if (focusables.length > 0) focusables[0].focus();
+                }
+              });
+            }
+          } else if (activeDialog === dialog) {
+            activeDialog = null;
+            const prev = returnFocusMap.get(dialog);
+            if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+              prev.focus();
+            }
+          }
+        });
+      });
+
+      dialogEls.forEach((el) => observer.observe(el, { attributes: true, attributeFilter: ['class'] }));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab' || !activeDialog || activeDialog.classList.contains('hidden')) return;
+        const focusables = getFocusable(activeDialog);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || !activeDialog.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (document.activeElement === last || !activeDialog.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+    })();
+
     // 주소에 저장된 학년·학적·트랙·마감임박·검색어·탭을 복원한 뒤 첫 화면을 그린다.
     syncAdminHeaderUi();
     syncUserHeaderUi();
@@ -6995,6 +7422,7 @@
     updateAdminReportBadge();
     applyStateFromUrl();
     renderAll();
+    refreshFloatingScrollspy();
   </script>
 </body>
 </html>
