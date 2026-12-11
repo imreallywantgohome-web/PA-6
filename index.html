@@ -1098,53 +1098,6 @@
         <div id="ops-status-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
 
-      <!-- 실시간 WIND 비교과 공고 (Supabase wind_programs + 실시간 D-day 자동 계산) -->
-      <section
-        id="wind-live-section"
-        aria-label="실시간 WIND 비교과 공고"
-        class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-4 scroll-mt-6"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="space-y-0.5">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold">🌱</span>
-              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">실시간 WIND 비교과 공고</h2>
-              <span id="wind-live-count-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-gachon-50 text-gachon-700 border border-gachon-200">0건</span>
-            </div>
-            <p class="text-xs text-slate-500">
-              가천대 WIND 비교과 목록을 매일 오전 9시(KST) 자동 수집하며, 마감일 기준 <strong>D-day를 실시간 계산</strong>합니다.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="wind-live-updated-at" class="text-[11px] font-semibold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full">
-              업데이트 확인 중...
-            </span>
-            <button
-              id="wind-live-refresh-btn"
-              type="button"
-              class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition"
-            >
-              새로고침
-            </button>
-          </div>
-        </div>
-
-        <div id="wind-live-filters" class="flex flex-wrap items-center gap-1.5">
-          <button type="button" data-wind-filter="all" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-gachon-700 text-white transition">전체</button>
-          <button type="button" data-wind-filter="open" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">모집중</button>
-          <button type="button" data-wind-filter="urgent" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">마감 임박 (D-7)</button>
-          <button type="button" data-wind-filter="closed" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">마감</button>
-        </div>
-
-        <div
-          id="wind-live-error"
-          role="alert"
-          class="hidden rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900"
-        ></div>
-
-        <div id="wind-live-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-      </section>
-
       <!-- 편입생 전용 핵심 안내 카드 (편입생 선택 시 자동 표시) -->
       <div
         id="transfer-notice-card"
@@ -2991,23 +2944,30 @@
       return migrated;
     }
 
+    function stripDummyExtracurriculars(items) {
+      return Array.isArray(items)
+        ? items.filter(item => !(item && item.category === '비교과' && !item._isLiveWind))
+        : [];
+    }
+
     function loadRoadmapData() {
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneRoadmapList(INITIAL_ROADMAP_ITEMS);
+        if (!raw) return stripDummyExtracurriculars(cloneRoadmapList(INITIAL_ROADMAP_ITEMS));
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && (parsed.length === 0 || parsed[0].id)) {
-          return normalizeRoadmapItems(migrateLegacyItemIds(parsed));
+          return stripDummyExtracurriculars(normalizeRoadmapItems(migrateLegacyItemIds(parsed)));
         }
       } catch (err) {
         // localStorage 접근 불가 시 기본 데이터 사용
       }
-      return cloneRoadmapList(INITIAL_ROADMAP_ITEMS);
+      return stripDummyExtracurriculars(cloneRoadmapList(INITIAL_ROADMAP_ITEMS));
     }
 
     function saveRoadmapData(items) {
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        const persistable = Array.isArray(items) ? items.filter(it => !it || !it._isLiveWind) : items;
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
       } catch (err) {
         // 저장 실패 시 메모리 상태는 유지
       }
@@ -7969,6 +7929,83 @@
       };
     }
 
+    let liveWindRoadmapItems = [];
+
+    function mapWindProgramToRoadmapItem(row) {
+      const formatDot = (iso) => (iso ? String(iso).slice(0, 10).replace(/-/g, '.') : '');
+      const applyPeriod =
+        row.apply_start_date && row.apply_end_date
+          ? `${formatDot(row.apply_start_date)} ~ ${formatDot(row.apply_end_date)}`
+          : row.apply_end_date
+            ? `~ ${formatDot(row.apply_end_date)}`
+            : '상세페이지 확인';
+
+      const summaryParts = [];
+      if (row.department) summaryParts.push(`주관: ${row.department}`);
+      summaryParts.push(`신청기간: ${applyPeriod}`);
+      if (row.operate_period) summaryParts.push(`운영기간: ${row.operate_period}`);
+      if (row.mileage) summaryParts.push(`마일리지: ${row.mileage}`);
+
+      const rawTitle = String(row.title || '').trim();
+      const title = rawTitle.startsWith('[WIND]') ? rawTitle : `[WIND] ${rawTitle}`;
+
+      const tags = ['실시간 WIND'];
+      if (row.department && row.department !== '가천대학교 WIND') tags.push(row.department);
+      if (row.mileage) tags.push(`마일리지 ${row.mileage}`);
+
+      return {
+        id: String(row.external_id),
+        category: '비교과',
+        semester: '1-1',
+        grades: ['1학년', '2학년', '3학년', '4학년', '편입생'],
+        statuses: ['재학', '복학', '휴학'],
+        tracks: ['진로 탐색 중', '공무원', '공기업', '사기업', '대학원'],
+        title,
+        summary: `${summaryParts.join(' · ')}. 가천대 WIND 비교과통합관리시스템에서 매일 자동 수집되는 최신 비교과 공고입니다.`,
+        tags,
+        deadline: formatDot(row.apply_end_date),
+        approved: true,
+        source_name: row.department ? `가천대 WIND · ${row.department}` : '가천대학교 WIND 비교과통합시스템',
+        source_url: row.detail_url || 'https://wind.gachon.ac.kr',
+        updated_at: row.updated_at ? formatDot(row.updated_at) : getTodayDotDate(),
+        _isLiveWind: true
+      };
+    }
+
+    function mergeLiveWindIntoRoadmapData() {
+      // 기존 비교과 더미데이터(E01~E04 등)는 제외하고 크롤링된 실시간 WIND 비교과만 표시
+      const baseOnly = roadmapData.filter(item => item.category !== '비교과');
+      const existingIds = new Set(baseOnly.map(item => item.id));
+      const dedupedLive = liveWindRoadmapItems.filter(item => !existingIds.has(item.id));
+      roadmapData = [...baseOnly, ...dedupedLive];
+    }
+
+    async function loadWindProgramsIntoRoadmap() {
+      const sb = getSharedSupabaseClient();
+      if (!sb) return;
+      try {
+        const { data, error } = await sb
+          .from('wind_programs')
+          .select(
+            'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, updated_at'
+          )
+          .order('apply_end_date', { ascending: true, nullsFirst: false })
+          .limit(60);
+
+        if (error || !Array.isArray(data)) return;
+
+        // 실제 프로그램 상세 링크(/view/)가 있는 유효 공고만 STEP 02 비교과에 통합
+        const validRows = data.filter(
+          (row) => row && row.external_id && row.title && row.detail_url && /\/view\//i.test(row.detail_url)
+        );
+        liveWindRoadmapItems = validRows.map(mapWindProgramToRoadmapItem);
+        mergeLiveWindIntoRoadmapData();
+        renderAll();
+      } catch (err) {
+        // wind_programs 미생성 또는 네트워크 오류 시 기존 비교과 데이터 유지
+      }
+    }
+
     async function loadRoadmapItemsFromSupabase() {
       const sb = getSharedSupabaseClient();
       if (!sb) return;
@@ -7981,6 +8018,7 @@
 
         roadmapData = normalizeRoadmapItems(data.map(mapSupabaseRoadmapRow));
         saveRoadmapData(roadmapData);
+        mergeLiveWindIntoRoadmapData();
         renderAll();
       } catch (err) {
         // Supabase 미연결 시 기본 data.js 유지
@@ -8024,6 +8062,7 @@
       const sb = getSharedSupabaseClient();
       if (!sb) return;
       loadRoadmapItemsFromSupabase();
+      loadWindProgramsIntoRoadmap();
       sb.auth.getSession().then(({ data }) => {
         syncSupabaseSessionToApp(data ? data.session : null);
       }).catch(() => {});
@@ -8033,6 +8072,5 @@
     })();
   </script>
   <script src="./lab-notes.js"></script>
-  <script src="./wind-programs.js"></script>
 </body>
 </html>

@@ -24,6 +24,7 @@ ALTER TABLE public.wind_programs ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.wind_programs FROM anon, authenticated;
 GRANT SELECT ON public.wind_programs TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.wind_programs TO service_role;
 
 DROP POLICY IF EXISTS "wind_programs_select_public" ON public.wind_programs;
 CREATE POLICY "wind_programs_select_public"
