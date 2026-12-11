@@ -9,8 +9,8 @@ const CANDIDATE_LIST_URLS = [
 ];
 const MAX_PAGES = Number(process.env.WIND_MAX_PAGES || 3);
 
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim();
+const SUPABASE_SERVICE_ROLE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   console.error(
@@ -98,18 +98,19 @@ async function extractProgramsFromPage(page) {
     let containers = [];
     for (const sel of itemSelectors) {
       const found = Array.from(document.querySelectorAll(sel));
-      const valid = found.filter((el) => el.querySelector('a[href*="program"]'));
+      // 실제 프로그램 상세 링크(/view/)가 들어 있는 카드/행만 선택 (정렬 탭·페이지 버튼 제외)
+      const valid = found.filter((el) => el.querySelector('a[href*="/view/"]'));
       if (valid.length > 0) {
         containers = valid;
         break;
       }
     }
 
-    // 2) 위 셀렉터로 못 잡히면 상세 링크(a[href*="/program/"]) 기준으로 카드 부모 역탐색
+    // 2) 위 셀렉터로 못 잡히면 상세 링크(a[href*="/view/"]) 기준으로 카드 부모 역탐색
     if (containers.length === 0) {
-      const anchors = Array.from(document.querySelectorAll('a[href*="/program/"]')).filter((a) => {
+      const anchors = Array.from(document.querySelectorAll('a[href*="/view/"]')).filter((a) => {
         const href = a.getAttribute('href') || '';
-        return /view|detail/i.test(href) && clean(a.textContent).length >= 2;
+        return /program/i.test(href) && clean(a.textContent).length >= 2;
       });
       containers = anchors.map((a) => a.closest('li, tr, article, .card, .item') || a);
     }
@@ -117,12 +118,11 @@ async function extractProgramsFromPage(page) {
     for (const el of containers) {
       const anchor =
         el.querySelector('a[href*="/view/"]') ||
-        el.querySelector('a[href*="program"]') ||
-        (el.tagName === 'A' ? el : null);
+        (el.tagName === 'A' && /\/view\//i.test(el.getAttribute('href') || '') ? el : null);
 
       if (!anchor) continue;
       const detailUrl = toAbsUrl(anchor.getAttribute('href'));
-      if (!detailUrl || seenUrls.has(detailUrl)) continue;
+      if (!detailUrl || !/\/view\//i.test(detailUrl) || seenUrls.has(detailUrl)) continue;
 
       const fullText = clean(el.innerText || el.textContent);
       if (!fullText) continue;
