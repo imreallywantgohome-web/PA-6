@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Gachon University WIND non-curricular program crawler to Supabase",
+  "description": "Gachon University WIND and WESS crawlers to Supabase",
   "scripts": {
-    "crawl": "node crawl-wind.mjs"
+    "crawl": "node crawl-wind.mjs",
+    "crawl:wess": "node crawl-wess.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
