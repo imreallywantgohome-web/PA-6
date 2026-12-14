@@ -698,16 +698,20 @@
     modalEl.classList.add('hidden');
   }
 
+  const isEmbedded = modalEl.dataset.embedded === 'true';
+
   openBtn.addEventListener('click', openModal);
-  if (closeBtn) closeBtn.addEventListener('click', closeModal);
-  modalEl.addEventListener('click', (e) => {
-    if (e.target === modalEl) closeModal();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) {
-      closeModal();
-    }
-  });
+  if (closeBtn && !isEmbedded) closeBtn.addEventListener('click', closeModal);
+  if (!isEmbedded) {
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+  }
 
   if (loginFormEl) loginFormEl.addEventListener('submit', handleLogin);
   if (signupBtn) signupBtn.addEventListener('click', handleSignup);

@@ -178,6 +178,27 @@
 
     gridEl.innerHTML = filtered
       .map((item) => {
+        const cleanMileage = (() => {
+          const text = String(item.mileage || '').replace(/\s+/g, ' ').trim();
+          if (!text || !/\d/.test(text)) return '';
+          const rangeMatch = text.match(/(\d+(?:\.\d+)?)\s*[~\-∼～]\s*(\d+(?:\.\d+)?)/);
+          if (rangeMatch) {
+            const min = Number(rangeMatch[1]);
+            const max = Number(rangeMatch[2]);
+            if (!Number.isNaN(min) && !Number.isNaN(max)) {
+              return min === max ? `${min}점` : `${Math.min(min, max)}~${Math.max(min, max)}점`;
+            }
+          }
+          const numMatch = text.match(/(\d+(?:\.\d+)?)/);
+          return numMatch ? `${Number(numMatch[1])}점` : '';
+        })();
+
+        const isZeroMileage = /^0(?:\.0+)?점?$/.test(cleanMileage);
+        const cleanDept = String(item.department || '')
+          .replace(/\s*20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}[\s\S]*$/g, '')
+          .replace(/\s*(?:개인|팀)\s*\d+\s*\/.*$/g, '')
+          .trim();
+
         const applyPeriod =
           item.apply_start_date && item.apply_end_date
             ? `${formatDateDot(item.apply_start_date)} ~ ${formatDateDot(item.apply_end_date)}`
@@ -196,9 +217,9 @@
                   ${escapeHtml(item.dday.label)}
                 </span>
                 ${
-                  item.mileage
-                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        마일리지 ${escapeHtml(item.mileage)}
+                  cleanMileage
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${isZeroMileage ? 'bg-slate-100 text-slate-600 border border-slate-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                        마일리지 ${escapeHtml(cleanMileage)}
                       </span>`
                     : ''
                 }
@@ -211,7 +232,16 @@
               <dl class="space-y-1 text-xs text-slate-600 pt-1">
                 <div class="flex items-start gap-1.5">
                   <dt class="font-semibold text-slate-500 shrink-0">주관</dt>
-                  <dd class="truncate text-slate-700">${escapeHtml(item.department || '가천대학교 WIND')}</dd>
+                  <dd class="truncate text-slate-700">${escapeHtml(cleanDept || '가천대학교 WIND')}</dd>
+                </div>
+                <div class="flex items-start gap-1.5">
+                  <dt class="font-semibold text-slate-500 shrink-0">대상</dt>
+                  <dd class="text-slate-700">${escapeHtml(
+                    item.target_audience
+                      || (Array.isArray(item.target_grades) && item.target_grades.length
+                        ? item.target_grades.join(', ')
+                        : '대상 확인')
+                  )}</dd>
                 </div>
                 <div class="flex items-start gap-1.5">
                   <dt class="font-semibold text-slate-500 shrink-0">신청</dt>
@@ -257,13 +287,25 @@
 
     if (refreshBtn) refreshBtn.disabled = true;
     try {
-      const { data, error } = await client
+      let { data, error } = await client
         .from('wind_programs')
         .select(
-          'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, updated_at'
+          'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, target_grades, target_audience, updated_at'
         )
         .order('apply_end_date', { ascending: true, nullsFirst: false })
-        .limit(60);
+        .limit(200);
+
+      if (error && (error.code === '42703' || /target_grades|target_audience/i.test(error.message || ''))) {
+        const fallbackRes = await client
+          .from('wind_programs')
+          .select(
+            'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, updated_at'
+          )
+          .order('apply_end_date', { ascending: true, nullsFirst: false })
+          .limit(200);
+        data = fallbackRes.data;
+        error = fallbackRes.error;
+      }
 
       if (error) {
         showError(`WIND 공고 조회 오류: ${error.message} (${error.code || 'DB'})`);
@@ -272,7 +314,30 @@
         return;
       }
 
-      programsCache = Array.isArray(data) ? data : [];
+      const snapshotRows = Array.isArray(window.WIND_PROGRAMS_SNAPSHOT)
+        ? window.WIND_PROGRAMS_SNAPSHOT
+        : [];
+      const snapshotMap = new Map(snapshotRows.map((r) => [String(r.external_id), r]));
+
+      const rawRows = Array.isArray(data) && data.length > 0 ? data : snapshotRows;
+      programsCache = rawRows.map((row) => {
+        const snap = snapshotMap.get(String(row.external_id));
+        if (!snap) return row;
+        const hasValidMileage = /\d/.test(String(row.mileage || ''));
+        const hasAudience = Boolean(String(row.target_audience || '').trim());
+        if (hasValidMileage && hasAudience) return row;
+        return {
+          ...row,
+          title: snap.title || row.title,
+          department: snap.department || row.department,
+          apply_start_date: snap.apply_start_date || row.apply_start_date,
+          apply_end_date: snap.apply_end_date || row.apply_end_date,
+          operate_period: snap.operate_period || row.operate_period,
+          mileage: hasValidMileage ? row.mileage : snap.mileage,
+          target_audience: hasAudience ? row.target_audience : snap.target_audience,
+          target_grades: hasAudience ? row.target_grades : snap.target_grades
+        };
+      });
       if (updatedAtEl) {
         const latest = programsCache.reduce((acc, row) => {
           if (!row.updated_at) return acc;

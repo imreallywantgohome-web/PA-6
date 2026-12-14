@@ -29,9 +29,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M02",
@@ -58,9 +58,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M03",
@@ -87,9 +87,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M04",
@@ -116,9 +116,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 교양 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1098/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M05",
@@ -143,9 +143,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M06",
@@ -171,9 +171,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M07",
@@ -199,9 +199,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M08",
@@ -226,9 +226,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M09",
@@ -254,9 +254,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M10",
@@ -283,9 +283,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 교양 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1098/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M11",
@@ -309,9 +309,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M12",
@@ -336,9 +336,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M13",
@@ -363,9 +363,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M14",
@@ -390,9 +390,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M15",
@@ -417,9 +417,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M16",
@@ -445,9 +445,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M17",
@@ -473,9 +473,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M18",
@@ -501,9 +501,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M19",
@@ -529,9 +529,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M20",
@@ -557,9 +557,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M21",
@@ -586,9 +586,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M22",
@@ -614,9 +614,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M23",
@@ -641,9 +641,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M24",
@@ -668,9 +668,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M25",
@@ -697,9 +697,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 교양 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1098/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M26",
@@ -725,9 +725,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M27",
@@ -752,9 +752,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M28",
@@ -779,9 +779,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M29",
@@ -807,9 +807,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M30",
@@ -835,9 +835,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M31",
@@ -863,9 +863,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M32",
@@ -892,9 +892,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M33",
@@ -920,9 +920,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M34",
@@ -948,9 +948,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M35",
@@ -977,9 +977,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "M36",
@@ -1005,9 +1005,9 @@ const ROADMAP_ITEMS = [
     ],
     "deadline": "",
     "approved": true,
-    "source_name": "가천대학교 행정학과 교과과정 안내",
-    "source_url": "https://www.gachon.ac.kr/kor/1114/subview.do",
-    "updated_at": "2026.12.11"
+    "source_name": "가천대학교 전공 교육과정",
+    "source_url": "https://www.gachon.ac.kr/kor/1099/subview.do",
+    "updated_at": "2026.12.13"
   },
   {
     "id": "E01",
@@ -2980,6 +2980,38 @@ const ROADMAP_ITEMS = [
     "source_name": "한국산업인력공단 Q-Net",
     "source_url": "https://www.q-net.or.kr",
     "updated_at": "2026.12.11"
+  },
+  {
+    "id": "C60",
+    "category": "자격증·실습",
+    "semester": "3-2",
+    "grades": ["2학년", "3학년", "4학년", "편입생"],
+    "statuses": ["재학", "복학"],
+    "tracks": ["진로 탐색 중", "공무원", "공기업", "사기업", "대학원"],
+    "title": "단기 현장실습학기제",
+    "summary": "방학 중 진행하는 가천대 단기 현장실습학기제입니다. 2026학년도 동계 시행 안내가 WESS 공지에 있습니다. 참여기관과 신청 자격은 현장실습시스템에 로그인한 뒤 확인합니다.",
+    "tags": ["실습", "현장실습", "방학 중"],
+    "deadline": "",
+    "approved": true,
+    "source_name": "가천대학교 현장실습시스템(WESS)",
+    "source_url": "https://job.gachon.ac.kr/",
+    "updated_at": "2026.12.13"
+  },
+  {
+    "id": "C61",
+    "category": "자격증·실습",
+    "semester": "3-1",
+    "grades": ["2학년", "3학년", "4학년", "편입생"],
+    "statuses": ["재학", "복학"],
+    "tracks": ["진로 탐색 중", "공무원", "공기업", "사기업", "대학원"],
+    "title": "장기 현장실습학기제",
+    "summary": "학기 중 진행하는 가천대 장기 현장실습학기제입니다. 2026학년도 2학기 시행 안내가 WESS 공지에 있습니다. 학점 인정과 신청 자격은 로그인 후 공지와 학과 안내를 확인해야 합니다.",
+    "tags": ["실습", "현장실습", "학기 중"],
+    "deadline": "",
+    "approved": true,
+    "source_name": "가천대학교 현장실습시스템(WESS)",
+    "source_url": "https://job.gachon.ac.kr/",
+    "updated_at": "2026.12.13"
   }
 ];
 
