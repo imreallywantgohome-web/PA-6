@@ -3507,7 +3507,7 @@
 
   </div><!-- /#main-app -->
 
-  <script src="./data.js?v=20261215c"></script>
+  <script src="./data.js?v=20261215g"></script>
   <script src="./field-practices.js?v=20261213a"></script>
   <script src="./alio-recruits.js?v=20261215a"></script>
   <script src="./wind-programs-data.js?v=20261214a"></script>
@@ -3731,7 +3731,7 @@
       );
       const next = (items || []).map((it) => {
         const seed = it && seeds.get(it.id);
-        return seed ? { ...it, tracks: [...seed.tracks], semester: seed.semester || it.semester } : it;
+        return seed ? { ...it, tracks: [...seed.tracks], semester: seed.semester || it.semester, grades: [...(seed.grades || [])], deadline: seed.deadline || '', summary: seed.summary || it.summary } : it;
       });
       const ids = new Set(next.map((it) => it && it.id));
       const extras = INITIAL_ROADMAP_ITEMS.filter((it) => (it.id === 'C60' || it.id === 'C61') && !ids.has(it.id));
@@ -3843,6 +3843,29 @@
     }
 
     // 신청상태 5단계 자동 계산 (기존 학적 statuses와 분리, 단일 진실 공급원 / 전공과목 제외)
+    function practiceGuideRows(item) {
+      if (!item) return null;
+      if (item.id === 'C60') {
+        return [
+          ['구분', '단기 · 방학 중'],
+          ['신청대상', '4~7학기 재학생'],
+          ['제외', '휴학생'],
+          ['신청기간', '2026.10.19 ~ 2026.12.16'],
+          ['신청안내', 'WESS 공지사항 확인']
+        ];
+      }
+      if (item.id === 'C61') {
+        return [
+          ['구분', '장기 · 학기 중'],
+          ['신청대상', '5~8학기 재학생'],
+          ['제외', '휴학생'],
+          ['신청기간', '2026.06.29 ~ 2026.08.21'],
+          ['신청안내', 'WESS 공지사항 확인']
+        ];
+      }
+      return null;
+    }
+
     function getApplyStatus(item, today) {
       if (isMajorCourseItem(item)) {
         return {
@@ -4891,7 +4914,7 @@
           }
         }
 
-        const secItems = isCertPracticeSec
+        const filteredSecItems = isCertPracticeSec
           ? allSecItems.filter(i => {
               if (activeCpFilter === 'cert') return !isPracticeRoadmapItem(i) && !isAlioRoadmapItem(i);
               if (activeCpFilter === 'practice') return isPracticeRoadmapItem(i) || isAlioRoadmapItem(i);
@@ -4900,6 +4923,13 @@
               return true;
             })
           : allSecItems;
+        const pinPrivateGuides = activeCpFilter === 'practice-private' || state.track === '사기업';
+        const secItems = pinPrivateGuides
+          ? [...filteredSecItems].sort((a, b) => {
+              const rank = (item) => item && item.id === 'C60' ? 0 : item && item.id === 'C61' ? 1 : 2;
+              return rank(a) - rank(b);
+            })
+          : filteredSecItems;
         const cpFilterTabs = splitPracticeTabs
           ? [
               { key: 'all', label: '전체', count: allSecItems.length },
@@ -5000,7 +5030,7 @@
                       <div class="flex items-start justify-between gap-2 mb-3">
                         <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                           <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${item.semester === '상관없음' ? 'bg-slate-700 text-white' : 'bg-gachon-600 text-white'} tracking-tight">
-                            ${escapeHtml(formatSemesterBadge(item.semester || '1-1'))}
+                            ${escapeHtml((item._practiceMeta && item._practiceMeta.semesterLabel) || formatSemesterBadge(item.semester || '1-1'))}
                           </span>
                           ${!isMajor && applyStatus.badgeText ? `
                             <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-md ${applyStatus.badgeCls}">
@@ -5065,23 +5095,19 @@
                           </div>
                         ` : ''}
                       </div>
-                      ` : item._isLivePractice && item._practiceMeta ? `
+                      ` : (item._isLivePractice && item._practiceMeta) || practiceGuideRows(item) ? `
                       <div class="mb-3.5">
                         <dl class="rounded-xl bg-slate-50/90 border border-slate-100 px-3 py-2.5 space-y-1.5 text-xs">
-                          <div class="grid grid-cols-[56px_1fr] items-start gap-2">
-                            <dt class="font-bold text-slate-500">실습기간</dt>
-                            <dd class="font-medium text-slate-800">${escapeHtml(item._practiceMeta.term || '일정 확인')}</dd>
-                          </div>
-                          ${item._practiceMeta.location ? `
+                          ${(practiceGuideRows(item) || [
+                            ['실습기간', (item._practiceMeta && item._practiceMeta.term) || '일정 확인'],
+                            ...((item._practiceMeta && item._practiceMeta.location) ? [['실습장소', item._practiceMeta.location]] : []),
+                            ['신청안내', 'WESS 로그인 후 전공 일치·신청 확인']
+                          ]).map(([label, value]) => `
                             <div class="grid grid-cols-[56px_1fr] items-start gap-2">
-                              <dt class="font-bold text-slate-500">실습장소</dt>
-                              <dd class="font-medium text-slate-800 break-keep">${escapeHtml(item._practiceMeta.location)}</dd>
+                              <dt class="font-bold text-slate-500">${escapeHtml(label)}</dt>
+                              <dd class="font-medium text-slate-800 break-keep">${escapeHtml(value)}</dd>
                             </div>
-                          ` : ''}
-                          <div class="grid grid-cols-[56px_1fr] items-start gap-2">
-                            <dt class="font-bold text-slate-500">신청안내</dt>
-                            <dd class="text-slate-600">WESS 로그인 후 전공 일치·신청 확인</dd>
-                          </div>
+                          `).join('')}
                         </dl>
                       </div>
                       ` : `
@@ -6148,6 +6174,7 @@
       if (wm) return `${wm[1]}학년 동계방학`;
       if (str === 'summer' || str === '하계방학') return '하계방학';
       if (str === 'winter' || str === '동계방학') return '동계방학';
+      if (str.endsWith('학기')) return str;
       return '상시·수시';
     }
 
@@ -9003,7 +9030,11 @@
         }
         return;
       }
-      const preferred = MY_ROADMAP_ALL_SLOT_KEYS.includes(item.semester) ? item.semester : '1-1';
+      const practiceSlot = item._practiceMeta && item._practiceMeta.kind === '장기'
+        ? '3-1'
+        : (item._practiceMeta && item._practiceMeta.kind === '단기' ? '2-2' : '');
+      const semesterSlot = item.semester === '5~8학기' ? '3-1' : (item.semester === '4~7학기' ? '2-2' : item.semester);
+      const preferred = practiceSlot || (MY_ROADMAP_ALL_SLOT_KEYS.includes(semesterSlot) ? semesterSlot : '1-1');
       placeItemInMyRoadmap(itemId, preferred, null);
       if (typeof showAppToast === 'function') {
         showAppToast(`'${item.title}'을(를) ${formatSlotShortLabel(preferred)}에 담았습니다.`, '✓');
@@ -11091,22 +11122,59 @@
       };
     }
 
+    function practiceKindFromTerm(term) {
+      const match = String(term || '').match(/\d{4}[.\-](\d{1,2})[.\-]\d{1,2}/);
+      const month = match ? Number(match[1]) : 0;
+      if (!month) return '';
+      const vacation = month === 12 || month <= 2 || (month >= 6 && month <= 8);
+      return vacation ? '단기' : '장기';
+    }
+
+    function practiceStandard(kind) {
+      if (kind === '장기') {
+        return {
+          kind: '장기',
+          semester: '3-1',
+          semesterLabel: '5~8학기',
+          grades: ['3학년', '4학년', '편입생'],
+          summaryPrefix: '장기(학기 중)'
+        };
+      }
+      if (kind === '단기') {
+        return {
+          kind: '단기',
+          semester: '2-2',
+          semesterLabel: '4~7학기',
+          grades: ['2학년', '3학년', '4학년', '편입생'],
+          summaryPrefix: '단기(방학 중)'
+        };
+      }
+      return {
+        kind: '',
+        semester: '상관없음',
+        semesterLabel: '학기 확인',
+        grades: ['2학년', '3학년', '4학년', '편입생'],
+        summaryPrefix: '현장실습'
+      };
+    }
+
     function mapFieldPracticeToRoadmapItem(row) {
       const updated = row.updated_at
         ? String(row.updated_at).slice(0, 10).replace(/-/g, '.')
         : '2026.12.13';
       const termText = row.term || '일정 확인';
       const locationText = row.location || '';
+      const standard = practiceStandard(practiceKindFromTerm(termText));
       return {
         id: String(row.external_id || row.id),
         category: '자격증·실습',
-        semester: row.semester || '3-1',
-        grades: ['2학년', '3학년', '4학년', '편입생'],
+        semester: standard.semester,
+        grades: standard.grades,
         statuses: ['재학', '복학'],
         tracks: ['사기업'],
         title: row.name,
-        summary: `실습기간: ${termText}${locationText ? ` · 장소: ${locationText}` : ''}`,
-        tags: ['실습', '현장실습', 'WESS'],
+        summary: `${standard.summaryPrefix} · 신청 ${standard.semesterLabel} · 실습기간: ${termText}${locationText ? ` · 장소: ${locationText}` : ''}`,
+        tags: ['실습', '현장실습', 'WESS', standard.kind],
         deadline: '',
         approved: true,
         source_name: '가천대학교 현장실습시스템(WESS)',
@@ -11115,9 +11183,23 @@
         _isLivePractice: true,
         _practiceMeta: {
           term: termText,
-          location: locationText
+          location: locationText,
+          kind: standard.kind,
+          semesterLabel: standard.semesterLabel
         }
       };
+    }
+
+    function practiceStartDate(term) {
+      const match = String(term || '').match(/(\d{4})[.\-](\d{1,2})[.\-](\d{1,2})/);
+      if (!match) return '';
+      return `${match[1]}.${String(match[2]).padStart(2, '0')}.${String(match[3]).padStart(2, '0')}`;
+    }
+
+    function isPracticeStartOpen(term) {
+      const start = practiceStartDate(term);
+      if (!start) return true;
+      return start >= getTodayDotDate();
     }
 
     function practiceCompanyKey(name) {
@@ -11128,7 +11210,8 @@
       const groups = new Map();
       (items || []).forEach((item) => {
         if (!item || !item.title) return;
-        const key = practiceCompanyKey(item.title);
+        const kind = item._practiceMeta && item._practiceMeta.kind;
+        const key = `${practiceCompanyKey(item.title)}|${kind || ''}`;
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(item);
       });
@@ -11144,11 +11227,18 @@
         });
         const termText = terms.join(' / ') || '일정 확인';
         const locationText = locations.join(' / ');
+        const standard = practiceStandard(group[0]._practiceMeta && group[0]._practiceMeta.kind);
         return {
           ...group[0],
-          semester: '상관없음',
-          summary: `실습기간: ${termText}${locationText ? ` · 장소: ${locationText}` : ''}`,
-          _practiceMeta: { term: termText, location: locationText }
+          semester: standard.semester,
+          grades: standard.grades,
+          summary: `${standard.summaryPrefix} · 신청 ${standard.semesterLabel} · 실습기간: ${termText}${locationText ? ` · 장소: ${locationText}` : ''}`,
+          _practiceMeta: {
+            term: termText,
+            location: locationText,
+            kind: standard.kind,
+            semesterLabel: standard.semesterLabel
+          }
         };
       });
     }
@@ -11157,9 +11247,10 @@
       const fileRows = (typeof FIELD_PRACTICES !== 'undefined' && Array.isArray(FIELD_PRACTICES))
         ? FIELD_PRACTICES
         : [];
-      const mapped = liveFieldPracticeItems.length
+      const mapped = (liveFieldPracticeItems.length
         ? liveFieldPracticeItems
-        : fileRows.filter((row) => row && row.id && row.name).map(mapFieldPracticeToRoadmapItem);
+        : fileRows.filter((row) => row && row.id && row.name).map(mapFieldPracticeToRoadmapItem)
+      ).filter((item) => isPracticeStartOpen(item && item._practiceMeta && item._practiceMeta.term));
       const source = dedupePracticeItems(mapped);
       roadmapData = roadmapData.filter((item) => !item || !item._isLivePractice).concat(source);
     }
