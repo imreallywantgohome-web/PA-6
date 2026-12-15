@@ -639,17 +639,18 @@
     }
     @media (max-width: 639px) {
       #user-auth-modal:not(.hidden) {
-        align-items: flex-end;
+        align-items: stretch;
+        justify-content: stretch;
         padding: 0;
         overflow: hidden;
         overscroll-behavior: none;
       }
       #user-auth-modal > div {
         width: 100%;
+        height: 100%;
         max-height: 100%;
         min-height: 0;
-        border-bottom-left-radius: 0;
-        border-bottom-right-radius: 0;
+        border-radius: 0;
       }
     }
     @media (max-width: 767px) {
@@ -4407,7 +4408,6 @@
       const track = params.get('track');
       const reviewTrack = params.get('reviewTrack');
       const urgent = params.get('urgent');
-      const tab = params.get('tab');
       const sort = params.get('sort');
       if (grade && GRADES.includes(grade)) state.grade = grade;
       if (status && STATUSES.includes(status)) state.status = status;
@@ -4419,16 +4419,7 @@
       if (reviewTrack && REVIEW_TRACKS.includes(reviewTrack)) state.reviewTrack = reviewTrack;
       state.urgentOnly = urgent === '1' || urgent === 'true';
       state.includeGeneralEdu = params.get('gened') === '1';
-      const validTabs = ['home', 'explore', 'reviews', 'my-roadmap'];
-      if (tab === 'roadmap') {
-        state.activeTab = 'explore';
-      } else if (tab && validTabs.includes(tab)) {
-        state.activeTab = tab;
-      } else if (reviewTrack) {
-        state.activeTab = 'reviews';
-      } else {
-        state.activeTab = 'home';
-      }
+      state.activeTab = 'home';
       state.sortMode = sort === 'semester' ? 'semester' : 'status';
       state.keyword = params.get('q') || '';
       document.getElementById('search-input').value = state.keyword;
@@ -9774,7 +9765,10 @@
     function resetUserAuthSheetViewport() {
       if (!userAuthModal) return;
       const sheet = userAuthModal.firstElementChild;
-      if (sheet) sheet.style.maxHeight = '';
+      if (sheet) {
+        sheet.style.maxHeight = '';
+        sheet.style.height = '';
+      }
       userAuthModal.style.top = '';
       userAuthModal.style.left = '';
       userAuthModal.style.width = '';
@@ -9800,7 +9794,10 @@
       userAuthModal.style.height = vv.height + 'px';
       userAuthModal.style.bottom = 'auto';
       userAuthModal.style.right = 'auto';
-      if (sheet) sheet.style.maxHeight = '100%';
+      if (sheet) {
+        sheet.style.height = '100%';
+        sheet.style.maxHeight = '100%';
+      }
     }
 
     function stabilizeMobileViewport() {
@@ -9811,6 +9808,8 @@
       }
     }
 
+    let authScrollLockedWithoutFixed = false;
+
     function openUserAuthModal(initialTab = 'login') {
       if (!userAuthModal) return;
       if (userLoginForm) userLoginForm.reset();
@@ -9818,7 +9817,17 @@
       setUserAuthTab(initialTab);
       const wasHidden = userAuthModal.classList.contains('hidden');
       userAuthModal.classList.remove('hidden');
-      if (wasHidden) setBodyScrollLock(true);
+      if (wasHidden) {
+        const y = window.scrollY || window.pageYOffset || 0;
+        document.body.dataset.scrollY = String(y);
+        if (isMobileAuthLayout()) {
+          document.body.classList.add('modal-open');
+          document.documentElement.classList.add('auth-sheet-lock');
+          authScrollLockedWithoutFixed = true;
+        } else {
+          setBodyScrollLock(true);
+        }
+      }
       syncUserAuthSheetToKeyboard();
       window.setTimeout(() => {
         const focusEl = document.getElementById(initialTab === 'signup' ? 'user-signup-id' : 'user-login-id');
@@ -9832,7 +9841,14 @@
       stabilizeMobileViewport();
       userAuthModal.classList.add('hidden');
       resetUserAuthSheetViewport();
-      setBodyScrollLock(false);
+      if (authScrollLockedWithoutFixed) {
+        authScrollLockedWithoutFixed = false;
+        const y = Number(document.body.dataset.scrollY || 0);
+        document.body.classList.remove('modal-open');
+        window.scrollTo(0, y);
+      } else {
+        setBodyScrollLock(false);
+      }
     }
 
     if (window.visualViewport) {
@@ -9843,17 +9859,18 @@
       userAuthModal.addEventListener('focusin', (e) => {
         if (!isMobileAuthLayout()) return;
         const field = e.target;
-        window.setTimeout(() => {
-          syncUserAuthSheetToKeyboard();
-          const scroller = field && field.closest ? field.closest('#user-login-form, #user-signup-form') : null;
-          if (scroller && field.getBoundingClientRect) {
+        [80, 300, 500].forEach((delay) => {
+          window.setTimeout(() => {
+            syncUserAuthSheetToKeyboard();
+            const scroller = field && field.closest ? field.closest('#user-login-form, #user-signup-form') : null;
+            if (!scroller || !field.getBoundingClientRect) return;
             const fieldRect = field.getBoundingClientRect();
             const scrollerRect = scroller.getBoundingClientRect();
             if (fieldRect.bottom > scrollerRect.bottom - 8 || fieldRect.top < scrollerRect.top + 8) {
               scroller.scrollTop += fieldRect.top - scrollerRect.top - 12;
             }
-          }
-        }, 80);
+          }, delay);
+        });
       });
       userAuthModal.addEventListener('touchmove', (e) => {
         if (!isMobileAuthLayout() || userAuthModal.classList.contains('hidden')) return;
