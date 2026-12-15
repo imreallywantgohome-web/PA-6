@@ -3211,6 +3211,7 @@
 
   <script src="./data.js?v=20261214a"></script>
   <script src="./field-practices.js?v=20261213a"></script>
+  <script src="./wind-programs-data.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script>
@@ -10251,42 +10252,71 @@
       roadmapData = [...baseOnly, ...dedupedLive];
     }
 
-    async function loadWindProgramsIntoRoadmap() {
-      const sb = getSharedSupabaseClient();
-      if (!sb) return;
-      try {
-        let { data, error } = await sb
-          .from('wind_programs')
-          .select(
-            'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, target_grades, target_audience, updated_at'
-          )
-          .order('apply_end_date', { ascending: true, nullsFirst: false })
-          .limit(200);
+    function enrichWindRowWithSnapshot(row) {
+      const snapshotRows = Array.isArray(window.WIND_PROGRAMS_SNAPSHOT) ? window.WIND_PROGRAMS_SNAPSHOT : [];
+      const snap = snapshotRows.find((r) => String(r.external_id) === String(row && row.external_id));
+      if (!snap) return row;
+      const hasValidMileage = /\d/.test(String(row.mileage || ''));
+      const hasOperate = Boolean(String(row.operate_period || '').trim());
+      const hasAudience = Boolean(String(row.target_audience || '').trim());
+      return {
+        ...row,
+        title: row.title || snap.title,
+        department: row.department || snap.department,
+        apply_start_date: row.apply_start_date || snap.apply_start_date,
+        apply_end_date: row.apply_end_date || snap.apply_end_date,
+        operate_period: hasOperate ? row.operate_period : (snap.operate_period || ''),
+        mileage: hasValidMileage ? row.mileage : snap.mileage,
+        detail_url: row.detail_url || snap.detail_url,
+        target_audience: hasAudience ? row.target_audience : snap.target_audience,
+        target_grades: (Array.isArray(row.target_grades) && row.target_grades.length)
+          ? row.target_grades
+          : snap.target_grades
+      };
+    }
 
-        // target_grades / target_audience 컬럼 추가 전 구버전 테이블 호환 fallback
-        if (error && (error.code === '42703' || /target_grades|target_audience/i.test(error.message || ''))) {
-          const fallbackRes = await sb
+    async function loadWindProgramsIntoRoadmap() {
+      const snapshotRows = Array.isArray(window.WIND_PROGRAMS_SNAPSHOT) ? window.WIND_PROGRAMS_SNAPSHOT : [];
+      const sb = getSharedSupabaseClient();
+      let data = [];
+      try {
+        if (sb) {
+          let res = await sb
             .from('wind_programs')
             .select(
-              'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, updated_at'
+              'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, target_grades, target_audience, updated_at'
             )
             .order('apply_end_date', { ascending: true, nullsFirst: false })
             .limit(200);
-          data = fallbackRes.data;
-          error = fallbackRes.error;
+
+          // target_grades / target_audience 컬럼 추가 전 구버전 테이블 호환 fallback
+          if (res.error && (res.error.code === '42703' || /target_grades|target_audience/i.test(res.error.message || ''))) {
+            res = await sb
+              .from('wind_programs')
+              .select(
+                'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, updated_at'
+              )
+              .order('apply_end_date', { ascending: true, nullsFirst: false })
+              .limit(200);
+          }
+          if (!res.error && Array.isArray(res.data)) data = res.data;
         }
 
-        if (error || !Array.isArray(data)) return;
-
-        // 실제 프로그램 상세 링크(/view/)가 있는 유효 공고만 STEP 02 비교과에 통합
-        const validRows = data.filter(
-          (row) => row && row.external_id && row.title && row.detail_url && /\/view\//i.test(row.detail_url)
-        );
+        const rawRows = data.length > 0 ? data : snapshotRows;
+        const validRows = rawRows
+          .filter((row) => row && row.external_id && row.title && row.detail_url && /\/view\//i.test(row.detail_url))
+          .map(enrichWindRowWithSnapshot);
         liveWindRoadmapItems = validRows.map(mapWindProgramToRoadmapItem);
         mergeLiveWindIntoRoadmapData();
         renderAll();
       } catch (err) {
-        // wind_programs 미생성 또는 네트워크 오류 시 기존 비교과 데이터 유지
+        if (snapshotRows.length) {
+          liveWindRoadmapItems = snapshotRows
+            .filter((row) => row && row.external_id && row.title && row.detail_url && /\/view\//i.test(row.detail_url))
+            .map(mapWindProgramToRoadmapItem);
+          mergeLiveWindIntoRoadmapData();
+          renderAll();
+        }
       }
     }
 
@@ -10345,7 +10375,10 @@
     // Supabase Auth 세션 초기 동기화 및 실시간 연동 (헤더 로그인 ↔ 실습 노트 통합)
     (function initUnifiedSupabaseAuth() {
       const sb = getSharedSupabaseClient();
-      if (!sb) return;
+      if (!sb) {
+        loadWindProgramsIntoRoadmap();
+        return;
+      }
       loadRoadmapItemsFromSupabase();
       loadWindProgramsIntoRoadmap();
       loadFieldPracticesIntoRoadmap();
