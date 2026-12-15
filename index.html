@@ -4555,8 +4555,14 @@
                     ? (deadlineInfo.daysLeft >= 0 ? `D-${deadlineInfo.daysLeft}` : '마감 지남')
                     : '';
                   const visibleTags = (item.tags || []).filter(tag =>
-                    !isMajor || (!String(tag).includes('마감 임박') && !String(tag).includes('마감임박'))
+                    (!isMajor || (!String(tag).includes('마감 임박') && !String(tag).includes('마감임박')))
+                    && !/^마일리지\s+/.test(String(tag))
                   );
+                  const mileageBadge = item._windMileage || (() => {
+                    const tag = (item.tags || []).find((t) => /^마일리지\s+/.test(String(t)));
+                    return tag ? String(tag).replace(/^마일리지\s+/, '').trim() : '';
+                  })();
+                  const isLiveWind = Boolean(item._isLiveWind);
                   return `
                   <article data-item-id="${escapeHtml(item.id)}" data-apply-status="${isMajor ? 'none' : escapeHtml(applyStatus.code)}" class="${closedDimCls} rounded-2xl border ${cardAccentCls} shadow-sm hover:shadow-md transition flex flex-col justify-between p-5 relative">
                     <div>
@@ -4569,6 +4575,11 @@
                           ${!isMajor && applyStatus.badgeText ? `
                             <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-md ${applyStatus.badgeCls}">
                               ${escapeHtml(applyStatus.badgeText)}
+                            </span>
+                          ` : ''}
+                          ${mileageBadge ? `
+                            <span class="inline-flex items-center text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              마일리지 ${escapeHtml(mileageBadge)}
                             </span>
                           ` : ''}
                           ${isCurrentSemRec ? `
@@ -4603,12 +4614,35 @@
                       <h3 class="text-base font-bold text-slate-900 leading-snug mb-2">
                         ${escapeHtml(item.title)}
                       </h3>
+                      ${isLiveWind ? `
+                      <div class="space-y-1.5 mb-3.5 text-sm text-slate-600">
+                        ${item._windHost ? `
+                          <div class="flex items-start gap-1.5">
+                            <span class="font-semibold text-slate-500 shrink-0 w-[4.5rem]">주관</span>
+                            <span class="text-slate-700">${escapeHtml(item._windHost)}</span>
+                          </div>
+                        ` : ''}
+                        ${item._windApplyPeriod ? `
+                          <div class="flex items-start gap-1.5">
+                            <span class="font-semibold text-slate-500 shrink-0 w-[4.5rem]">신청기간</span>
+                            <span class="text-slate-700">${escapeHtml(item._windApplyPeriod)}</span>
+                          </div>
+                        ` : ''}
+                        ${item._windOperatePeriod ? `
+                          <div class="flex items-start gap-1.5">
+                            <span class="font-semibold text-slate-500 shrink-0 w-[4.5rem]">운영기간</span>
+                            <span class="text-slate-700">${escapeHtml(item._windOperatePeriod)}</span>
+                          </div>
+                        ` : ''}
+                      </div>
+                      ` : `
                       <div class="mb-3.5">
                         ${(item.prep && String(item.prep).trim()) ? `<div class="text-[11px] font-bold text-slate-600 mb-1">준비사항</div>` : ''}
                         <p class="text-sm text-slate-600 leading-relaxed">
                           ${escapeHtml((item.prep && String(item.prep).trim()) ? item.prep : item.summary)}
                         </p>
                       </div>
+                      `}
 
                       <!-- 학년 · 학적 · 진로 요약 메타 -->
                       <div class="space-y-1.5 mb-3.5 text-[11px] text-slate-600">
@@ -10103,12 +10137,28 @@
 
       const cleanDept = cleanWindDepartment(row.department);
       const targetGrades = resolveWindTargetGrades(row);
+      const mileageText = String(row.mileage || '').replace(/\s+/g, ' ').trim();
+      let mileageLabel = '';
+      if (mileageText && /\d/.test(mileageText)) {
+        const rangeMatch = mileageText.match(/(\d+(?:\.\d+)?)\s*[~\-∼～]\s*(\d+(?:\.\d+)?)/);
+        if (rangeMatch) {
+          const min = Number(rangeMatch[1]);
+          const max = Number(rangeMatch[2]);
+          if (!Number.isNaN(min) && !Number.isNaN(max)) {
+            mileageLabel = min === max ? `${min}점` : `${Math.min(min, max)}~${Math.max(min, max)}점`;
+          }
+        }
+        if (!mileageLabel) {
+          const numMatch = mileageText.match(/(\d+(?:\.\d+)?)/);
+          if (numMatch) mileageLabel = `${Number(numMatch[1])}점`;
+        }
+      }
       const summaryParts = [];
       if (cleanDept) summaryParts.push(`주관: ${cleanDept}`);
       if (row.target_audience) summaryParts.push(`대상: ${row.target_audience}`);
       summaryParts.push(`신청기간: ${applyPeriod}`);
       if (row.operate_period) summaryParts.push(`운영기간: ${row.operate_period}`);
-      if (row.mileage) summaryParts.push(`마일리지: ${row.mileage}`);
+      if (mileageLabel) summaryParts.push(`마일리지: ${mileageLabel}`);
 
       const rawTitle = String(row.title || '').trim();
       const title = rawTitle.startsWith('[WIND]') ? rawTitle : `[WIND] ${rawTitle}`;
@@ -10116,12 +10166,11 @@
       const tags = ['실시간 WIND'];
       if (targetGrades.length === 0) tags.push('대상 확인');
       if (cleanDept && cleanDept !== '가천대학교 WIND') tags.push(cleanDept);
-      if (row.mileage) tags.push(`마일리지 ${row.mileage}`);
 
       return {
         id: String(row.external_id),
         category: '비교과',
-        semester: '1-1',
+        semester: '상관없음',
         grades: targetGrades,
         statuses: ['재학', '복학', '휴학'],
         tracks: ['진로 탐색 중', '공무원', '공기업', '사기업', '대학원'],
@@ -10133,7 +10182,11 @@
         source_name: cleanDept ? `가천대 WIND · ${cleanDept}` : '가천대학교 WIND 비교과통합시스템',
         source_url: row.detail_url || 'https://wind.gachon.ac.kr',
         updated_at: row.updated_at ? formatDot(row.updated_at) : getTodayDotDate(),
-        _isLiveWind: true
+        _isLiveWind: true,
+        _windHost: cleanDept,
+        _windApplyPeriod: applyPeriod,
+        _windOperatePeriod: row.operate_period || '',
+        _windMileage: mileageLabel
       };
     }
 
