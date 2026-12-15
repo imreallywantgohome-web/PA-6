@@ -613,7 +613,7 @@
       #user-auth-modal input,
       #user-auth-modal select,
       #user-auth-modal textarea {
-        font-size: 16px;
+        font-size: 16px !important;
       }
       #career-filter-section,
       #roadmap-sections > [id^="section-"] {
@@ -621,8 +621,59 @@
       }
       html.auth-sheet-lock,
       html.auth-sheet-lock body {
-        overflow: hidden;
+        overflow: hidden !important;
         overscroll-behavior: none;
+        background: #ffffff !important;
+        width: 100%;
+        max-width: 100%;
+      }
+      html.auth-sheet-lock #main-app {
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      #user-auth-modal:not(.hidden) {
+        position: fixed !important;
+        z-index: 80 !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: auto !important;
+        bottom: auto !important;
+        width: var(--auth-vv-width, 100%) !important;
+        height: var(--auth-vv-height, 100dvh) !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        overflow: hidden !important;
+        overscroll-behavior: none;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        background: #ffffff !important;
+        border-radius: 0 !important;
+        transform: translate3d(var(--auth-vv-x, 0px), var(--auth-vv-y, 0px), 0) !important;
+      }
+      #user-auth-modal > div {
+        width: 100% !important;
+        max-width: none !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+        animation: none !important;
+        transform: none !important;
+        background: #ffffff !important;
+      }
+      #user-auth-modal > div > div:first-child {
+        padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
       }
       #user-login-form,
       #user-signup-form {
@@ -633,34 +684,11 @@
       }
       #user-login-form:not(.hidden),
       #user-signup-form:not(.hidden) {
-        flex: 1 1 auto;
-        overflow-y: auto;
-      }
-    }
-    @media (max-width: 639px) {
-      #user-auth-modal:not(.hidden) {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: 100%;
-        height: 100dvh;
-        margin: 0;
-        align-items: stretch;
-        justify-content: stretch;
-        padding: 0;
-        overflow: hidden;
-        overscroll-behavior: none;
-        background: #ffffff;
-      }
-      #user-auth-modal > div {
-        width: 100%;
-        height: 100%;
-        max-height: 100%;
-        min-height: 0;
-        border-radius: 0;
-        border: 0;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
       }
     }
     @media (max-width: 767px) {
@@ -9764,6 +9792,8 @@
       }
       if (userLoginForm) userLoginForm.classList.toggle('hidden', !isLogin);
       if (userSignupForm) userSignupForm.classList.toggle('hidden', isLogin);
+      if (userLoginForm) userLoginForm.scrollTop = 0;
+      if (userSignupForm) userSignupForm.scrollTop = 0;
       if (userLoginError) userLoginError.classList.add('hidden');
       if (userSignupError) userSignupError.classList.add('hidden');
     }
@@ -9776,49 +9806,76 @@
       if (!userAuthModal) return;
       const sheet = userAuthModal.firstElementChild;
       if (sheet) {
-        sheet.style.maxHeight = '';
-        sheet.style.height = '';
+        sheet.style.removeProperty('max-height');
+        sheet.style.removeProperty('height');
+        sheet.style.removeProperty('transform');
       }
-      userAuthModal.style.top = '';
-      userAuthModal.style.left = '';
-      userAuthModal.style.width = '';
-      userAuthModal.style.height = '';
-      userAuthModal.style.bottom = '';
-      userAuthModal.style.right = '';
-      userAuthModal.style.transform = '';
-      userAuthModal.style.background = '';
-      document.documentElement.classList.remove('auth-sheet-lock');
+      ['top', 'left', 'width', 'height', 'bottom', 'right', 'transform', 'background', 'position'].forEach((prop) => {
+        userAuthModal.style.removeProperty(prop);
+      });
+      [userLoginForm, userSignupForm].forEach((form) => {
+        if (form) form.style.removeProperty('padding-bottom');
+      });
+      const root = document.documentElement;
+      root.classList.remove('auth-sheet-lock');
+      ['--auth-vv-width', '--auth-vv-height', '--auth-vv-x', '--auth-vv-y'].forEach((name) => {
+        root.style.removeProperty(name);
+      });
     }
 
     function isPhoneAuthLayout() {
-      return window.matchMedia('(max-width: 639px)').matches;
+      return window.matchMedia('(max-width: 1023px)').matches;
+    }
+
+    let authViewportFrame = 0;
+
+    function stopAuthViewportLoop() {
+      if (!authViewportFrame) return;
+      cancelAnimationFrame(authViewportFrame);
+      authViewportFrame = 0;
     }
 
     function syncUserAuthSheetToKeyboard() {
       if (!userAuthModal || userAuthModal.classList.contains('hidden')) return;
       if (!isPhoneAuthLayout()) {
+        stopAuthViewportLoop();
         resetUserAuthSheetViewport();
         return;
       }
-      const sheet = userAuthModal.firstElementChild;
       const vv = window.visualViewport;
       const offsetTop = vv ? vv.offsetTop : 0;
       const offsetLeft = vv ? vv.offsetLeft : 0;
-      const height = vv ? vv.height : window.innerHeight;
-      const width = vv ? vv.width : window.innerWidth;
-      document.documentElement.classList.add('auth-sheet-lock');
-      userAuthModal.style.top = '0px';
-      userAuthModal.style.left = '0px';
-      userAuthModal.style.right = 'auto';
-      userAuthModal.style.bottom = 'auto';
-      userAuthModal.style.width = width + 'px';
-      userAuthModal.style.height = height + 'px';
-      userAuthModal.style.transform = 'translate(' + offsetLeft + 'px, ' + offsetTop + 'px)';
-      userAuthModal.style.background = '#ffffff';
-      if (sheet) {
-        sheet.style.height = '100%';
-        sheet.style.maxHeight = '100%';
-      }
+      const height = Math.max(1, Math.round(vv ? vv.height : window.innerHeight));
+      const width = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
+      const root = document.documentElement;
+      root.classList.add('auth-sheet-lock');
+      root.style.setProperty('--auth-vv-width', width + 'px');
+      root.style.setProperty('--auth-vv-height', height + 'px');
+      root.style.setProperty('--auth-vv-x', offsetLeft + 'px');
+      root.style.setProperty('--auth-vv-y', offsetTop + 'px');
+    }
+
+    function startAuthViewportLoop() {
+      stopAuthViewportLoop();
+      const tick = () => {
+        if (!userAuthModal || userAuthModal.classList.contains('hidden') || !isPhoneAuthLayout()) {
+          authViewportFrame = 0;
+          return;
+        }
+        syncUserAuthSheetToKeyboard();
+        authViewportFrame = requestAnimationFrame(tick);
+      };
+      authViewportFrame = requestAnimationFrame(tick);
+    }
+
+    function padAuthFormForKeyboard(field) {
+      const scroller = field && field.closest ? field.closest('#user-login-form, #user-signup-form') : null;
+      if (!scroller) return null;
+      const vv = window.visualViewport;
+      const overlap = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+      const extra = overlap > 48 ? overlap : Math.round(window.innerHeight * 0.42);
+      scroller.style.paddingBottom = (extra + 24) + 'px';
+      return scroller;
     }
 
     function stabilizeMobileViewport() {
@@ -9830,6 +9887,23 @@
     }
 
     let authScrollLockedWithoutFixed = false;
+    let authModalHome = null;
+
+    function parkAuthModalOnBody() {
+      if (!userAuthModal || !isPhoneAuthLayout()) return;
+      if (!authModalHome) {
+        authModalHome = { parent: userAuthModal.parentElement, next: userAuthModal.nextSibling };
+      }
+      if (userAuthModal.parentElement !== document.body) document.body.appendChild(userAuthModal);
+    }
+
+    function restoreAuthModalHome() {
+      if (!authModalHome || !userAuthModal) return;
+      const parent = authModalHome.parent;
+      const next = authModalHome.next;
+      if (parent && parent.isConnected) parent.insertBefore(userAuthModal, next);
+      authModalHome = null;
+    }
 
     function openUserAuthModal(initialTab = 'login') {
       if (!userAuthModal) return;
@@ -9837,6 +9911,7 @@
       if (userSignupForm) userSignupForm.reset();
       setUserAuthTab(initialTab);
       const wasHidden = userAuthModal.classList.contains('hidden');
+      if (wasHidden && isPhoneAuthLayout()) parkAuthModalOnBody();
       userAuthModal.classList.remove('hidden');
       if (wasHidden) {
         const y = window.scrollY || window.pageYOffset || 0;
@@ -9850,6 +9925,7 @@
         }
       }
       syncUserAuthSheetToKeyboard();
+      if (isPhoneAuthLayout()) startAuthViewportLoop();
       window.setTimeout(() => {
         const focusEl = document.getElementById(initialTab === 'signup' ? 'user-signup-id' : 'user-login-id');
         if (focusEl && !isMobileAuthLayout()) focusEl.focus();
@@ -9860,8 +9936,10 @@
     function closeUserAuthModal() {
       if (!userAuthModal || userAuthModal.classList.contains('hidden')) return;
       stabilizeMobileViewport();
+      stopAuthViewportLoop();
       userAuthModal.classList.add('hidden');
       resetUserAuthSheetViewport();
+      restoreAuthModalHome();
       if (authScrollLockedWithoutFixed) {
         authScrollLockedWithoutFixed = false;
         const y = Number(document.body.dataset.scrollY || 0);
@@ -9876,32 +9954,50 @@
       window.visualViewport.addEventListener('resize', syncUserAuthSheetToKeyboard);
       window.visualViewport.addEventListener('scroll', syncUserAuthSheetToKeyboard);
     }
+    window.addEventListener('resize', syncUserAuthSheetToKeyboard);
+    window.addEventListener('orientationchange', syncUserAuthSheetToKeyboard);
     window.addEventListener('scroll', () => {
       if (!authScrollLockedWithoutFixed) return;
       const y = Number(document.body.dataset.scrollY || 0);
       if (Math.abs((window.scrollY || 0) - y) > 1) window.scrollTo(0, y);
     }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (!authScrollLockedWithoutFixed || !userAuthModal || userAuthModal.classList.contains('hidden')) return;
+      const scroller = e.target && e.target.closest ? e.target.closest('#user-login-form, #user-signup-form') : null;
+      if (scroller && scroller.scrollHeight > scroller.clientHeight + 1) return;
+      e.preventDefault();
+    }, { passive: false });
     if (userAuthModal) {
       userAuthModal.addEventListener('focusin', (e) => {
-        if (!isMobileAuthLayout()) return;
+        if (!isPhoneAuthLayout()) return;
         const field = e.target;
+        if (!field || !/^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) return;
         [80, 300, 500].forEach((delay) => {
           window.setTimeout(() => {
             syncUserAuthSheetToKeyboard();
-            const scroller = field && field.closest ? field.closest('#user-login-form, #user-signup-form') : null;
+            const scroller = padAuthFormForKeyboard(field);
             if (!scroller || !field.getBoundingClientRect) return;
             const fieldRect = field.getBoundingClientRect();
             const scrollerRect = scroller.getBoundingClientRect();
-            if (fieldRect.bottom > scrollerRect.bottom - 8 || fieldRect.top < scrollerRect.top + 8) {
+            const visibleBottom = Math.min(scrollerRect.bottom, (window.visualViewport ? window.visualViewport.height : window.innerHeight) - 12);
+            if (fieldRect.bottom > visibleBottom - 8 || fieldRect.top < scrollerRect.top + 8) {
               scroller.scrollTop += fieldRect.top - scrollerRect.top - 12;
             }
           }, delay);
         });
       });
-      userAuthModal.addEventListener('touchmove', (e) => {
-        if (!isMobileAuthLayout() || userAuthModal.classList.contains('hidden')) return;
-        if (e.target === userAuthModal) e.preventDefault();
-      }, { passive: false });
+      userAuthModal.addEventListener('focusout', () => {
+        if (!isPhoneAuthLayout()) return;
+        window.setTimeout(() => {
+          const active = document.activeElement;
+          const stillInField = active && userAuthModal.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+          if (stillInField) return;
+          [userLoginForm, userSignupForm].forEach((form) => {
+            if (form) form.style.removeProperty('padding-bottom');
+          });
+          syncUserAuthSheetToKeyboard();
+        }, 180);
+      });
     }
 
     function getSharedSupabaseClient() {
