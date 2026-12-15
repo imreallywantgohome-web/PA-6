@@ -408,55 +408,122 @@
       background-color: #0056b3;
       box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.18);
     }
+    .scrollspy-mobile-toggle {
+      display: none;
+    }
     @media (max-width: 1023px) {
+      .scrollspy-mobile-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid rgba(191, 219, 254, 0.95);
+        border-radius: 9999px;
+        background: #ffffff;
+        color: #004494;
+        box-shadow: 0 6px 18px -8px rgba(0, 37, 84, 0.28);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .scrollspy-mobile-toggle-icon {
+        width: 12px;
+        height: 12px;
+        flex-shrink: 0;
+        transition: transform 0.22s ease;
+      }
+      #floating-scrollspy.is-mobile-open .scrollspy-mobile-toggle-icon {
+        transform: rotate(180deg);
+      }
       #floating-scrollspy.hidden {
         display: none !important;
       }
       #floating-scrollspy:not(.hidden) {
         display: flex;
         flex-direction: column;
+        align-items: flex-start;
         top: auto;
         left: 12px;
-        right: 12px;
-        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+        right: auto;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
         transform: none;
         width: auto;
-        padding: 8px;
-        border-radius: 16px;
-        background: rgba(255, 255, 255, 0.96);
-        border-color: rgba(226, 232, 240, 0.95);
-        box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.18);
+        max-width: min(228px, calc(100vw - 92px));
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
         overflow: visible;
       }
       #floating-scrollspy:hover,
       #floating-scrollspy:focus-within {
         width: auto;
-        padding: 8px;
-        background: rgba(255, 255, 255, 0.96);
-        border-color: rgba(226, 232, 240, 0.95);
-        box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.18);
+        padding: 0;
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
       }
       #floating-scrollspy .scrollspy-header {
-        display: none;
+        display: none !important;
       }
       #floating-scrollspy .scrollspy-list {
-        flex-direction: row;
-        gap: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
         width: 100%;
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        pointer-events: none;
+        margin: 0;
+        padding: 0 8px;
+        border: 1px solid transparent;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: none;
+        transform: translateY(8px);
+        transition:
+          max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.22s ease,
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          padding 0.22s ease,
+          box-shadow 0.22s ease,
+          border-color 0.22s ease;
+      }
+      #floating-scrollspy.is-mobile-open .scrollspy-list {
+        max-height: 280px;
+        opacity: 1;
+        overflow: hidden;
+        pointer-events: auto;
+        margin: 0 0 8px;
+        padding: 8px;
+        border-color: rgba(226, 232, 240, 0.95);
+        box-shadow: 0 12px 28px -10px rgba(0, 37, 84, 0.22);
+        transform: translateY(0);
       }
       #floating-scrollspy .scrollspy-list > li {
-        flex: 1;
+        flex: none;
         min-width: 0;
+        width: 100%;
       }
       #floating-scrollspy .scrollspy-link,
       #floating-scrollspy:hover .scrollspy-link,
       #floating-scrollspy:focus-within .scrollspy-link {
-        flex-direction: column;
-        justify-content: center;
+        flex-direction: row;
+        justify-content: space-between;
         align-items: center;
-        gap: 4px;
-        padding: 6px 2px;
+        gap: 8px;
+        padding: 8px 10px;
         width: 100%;
+        border-radius: 12px;
+      }
+      #floating-scrollspy .scrollspy-link.is-active {
+        background-color: #eff6ff;
       }
       #floating-scrollspy .scrollspy-label,
       #floating-scrollspy:hover .scrollspy-label,
@@ -464,25 +531,25 @@
         opacity: 1;
         max-width: none;
         transform: none;
-        font-size: 10px;
-        font-weight: 700;
+        font-size: 12px;
+        font-weight: 600;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       #floating-scrollspy .scrollspy-indicator,
       #floating-scrollspy:hover .scrollspy-indicator,
       #floating-scrollspy:focus-within .scrollspy-indicator {
-        width: 4px;
-        height: 4px;
+        width: 6px;
+        height: 6px;
       }
       #floating-scrollspy .scrollspy-link.is-active .scrollspy-indicator,
       #floating-scrollspy:hover .scrollspy-link.is-active .scrollspy-indicator,
       #floating-scrollspy:focus-within .scrollspy-link.is-active .scrollspy-indicator {
-        width: 6px;
-        height: 6px;
+        width: 8px;
+        height: 8px;
       }
       #panel-roadmap:not(.hidden) {
-        padding-bottom: 88px;
+        padding-bottom: 64px;
       }
     }
     @media (max-width: 767px) {
@@ -1942,7 +2009,7 @@
   <!-- 우측 중앙 플로팅 스크롤 네비게이션 (활동 탐색 탭 전용) -->
   <nav id="floating-scrollspy" class="hidden" aria-label="활동 탐색 섹션 빠른 이동">
     <div class="scrollspy-header">바로가기</div>
-    <ul class="scrollspy-list">
+    <ul id="scrollspy-menu-list" class="scrollspy-list">
       <li>
         <button type="button" class="scrollspy-link is-active" data-scrollspy-target="career-filter-section" aria-label="맞춤 필터 섹션으로 이동">
           <span class="scrollspy-label">맞춤 필터</span>
@@ -1968,6 +2035,19 @@
         </button>
       </li>
     </ul>
+    <button
+      type="button"
+      id="scrollspy-mobile-toggle"
+      class="scrollspy-mobile-toggle"
+      aria-expanded="false"
+      aria-controls="scrollspy-menu-list"
+      aria-label="단계별 탐색 메뉴 열기"
+    >
+      <span>단계별 탐색</span>
+      <svg class="scrollspy-mobile-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+      </svg>
+    </button>
   </nav>
 
   <!-- 푸터 -->
@@ -4426,6 +4506,9 @@
 
       if (floatingScrollspy) {
         floatingScrollspy.classList.toggle('hidden', !isExplore);
+        if (!isExplore && typeof closeMobileScrollspyMenu === 'function') {
+          closeMobileScrollspyMenu();
+        }
       }
 
       if (tabRoadmap) tabRoadmap.setAttribute('aria-selected', isExplore ? 'true' : 'false');
@@ -10070,6 +10153,8 @@
       'section-2'
     ];
     const floatingScrollspyEl = document.getElementById('floating-scrollspy');
+    const scrollspyMobileToggle = document.getElementById('scrollspy-mobile-toggle');
+    const scrollspyMobileMq = window.matchMedia('(max-width: 1023px)');
     const scrollspyLinks = floatingScrollspyEl
       ? Array.from(floatingScrollspyEl.querySelectorAll('.scrollspy-link'))
       : [];
@@ -10077,6 +10162,29 @@
     let scrollspyRafId = null;
     let scrollspyLockTarget = null;
     let scrollspyLockTimer = null;
+
+    function isMobileScrollspyView() {
+      return scrollspyMobileMq.matches;
+    }
+
+    function closeMobileScrollspyMenu() {
+      if (!floatingScrollspyEl) return;
+      floatingScrollspyEl.classList.remove('is-mobile-open');
+      if (scrollspyMobileToggle) {
+        scrollspyMobileToggle.setAttribute('aria-expanded', 'false');
+        scrollspyMobileToggle.setAttribute('aria-label', '단계별 탐색 메뉴 열기');
+      }
+    }
+
+    function toggleMobileScrollspyMenu() {
+      if (!floatingScrollspyEl || !isMobileScrollspyView()) return;
+      const willOpen = !floatingScrollspyEl.classList.contains('is-mobile-open');
+      floatingScrollspyEl.classList.toggle('is-mobile-open', willOpen);
+      if (scrollspyMobileToggle) {
+        scrollspyMobileToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        scrollspyMobileToggle.setAttribute('aria-label', willOpen ? '단계별 탐색 메뉴 닫기' : '단계별 탐색 메뉴 열기');
+      }
+    }
 
     function setActiveScrollspy(targetId) {
       if (!targetId) return;
@@ -10188,8 +10296,26 @@
         }, 700);
 
         targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (isMobileScrollspyView()) closeMobileScrollspyMenu();
       });
     });
+
+    if (scrollspyMobileToggle) {
+      scrollspyMobileToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMobileScrollspyMenu();
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (!floatingScrollspyEl || !isMobileScrollspyView()) return;
+      if (!floatingScrollspyEl.classList.contains('is-mobile-open')) return;
+      if (!floatingScrollspyEl.contains(e.target)) closeMobileScrollspyMenu();
+    });
+    if (typeof scrollspyMobileMq.addEventListener === 'function') {
+      scrollspyMobileMq.addEventListener('change', closeMobileScrollspyMenu);
+    } else if (typeof scrollspyMobileMq.addListener === 'function') {
+      scrollspyMobileMq.addListener(closeMobileScrollspyMenu);
+    }
 
     window.addEventListener('scroll', scheduleScrollspyUpdate, { passive: true });
     window.addEventListener('resize', scheduleScrollspyUpdate, { passive: true });
