@@ -429,7 +429,7 @@
           <button
             id="top-nav-brand-btn"
             type="button"
-            class="flex flex-col items-center gap-0.5 md:flex-row md:gap-2.5 md:items-center shrink-0 group focus:outline-none"
+            class="flex items-center gap-2.5 shrink-0 group focus:outline-none"
             title="행정학과 진로 로드맵 최상단으로 이동"
           >
             <img
@@ -437,7 +437,7 @@
               alt="가천대학교 로고"
               class="w-8 h-8 object-contain shrink-0 select-none group-hover:scale-105 transition-transform"
             />
-            <span class="text-[10px] leading-none md:text-base lg:text-[17px] font-extrabold tracking-tight text-slate-900 whitespace-nowrap">행정학과</span>
+            <span class="text-base sm:text-[17px] font-extrabold tracking-tight text-slate-900">행정학과</span>
           </button>
 
           <span class="hidden md:inline-block h-5 w-px bg-slate-200 shrink-0" aria-hidden="true"></span>
@@ -2063,9 +2063,9 @@
         </button>
       </div>
 
-      <!-- 상단 5개 모드 전환 탭 -->
+      <!-- 상단 모드 전환 탭 -->
       <div class="px-6 pt-5 pb-3 border-b border-slate-100 bg-white shrink-0">
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200/80" role="tablist" aria-label="관리자 작업 모드">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200/80" role="tablist" aria-label="관리자 작업 모드">
           <button
             id="admin-mode-edit-btn"
             type="button"
@@ -2115,9 +2115,18 @@
             type="button"
             role="tab"
             aria-selected="false"
-            class="col-span-2 sm:col-span-1 px-2 sm:px-2.5 py-2 text-xs sm:text-[13px] font-semibold rounded-lg transition text-slate-600 hover:text-slate-900 inline-flex items-center justify-center gap-1"
+            class="px-2 sm:px-2.5 py-2 text-xs sm:text-[13px] font-semibold rounded-lg transition text-slate-600 hover:text-slate-900 inline-flex items-center justify-center gap-1"
           >
             <span>실습 노트</span>
+          </button>
+          <button
+            id="admin-mode-wind-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="px-2 sm:px-2.5 py-2 text-xs sm:text-[13px] font-semibold rounded-lg transition text-slate-600 hover:text-slate-900"
+          >
+            비교과 관리
           </button>
         </div>
       </div>
@@ -2537,6 +2546,59 @@
           >
             닫기
           </button>
+        </div>
+      </div>
+
+      <!-- 비교과 프로그램 관리 (크롤링 원본은 수정하지 않고 분류만 저장) -->
+      <div id="admin-wind-pane" class="hidden p-6 space-y-4 max-h-[68vh] overflow-y-auto flex-1">
+        <div class="bg-gachon-50/70 border border-gachon-200/80 rounded-xl px-4 py-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-gachon-900">비교과 프로그램 관리</h3>
+              <p class="text-xs text-slate-500 mt-0.5">WIND에서 수집된 프로그램을 확인하고, 학년·진로 분야만 지정합니다. 수집된 원문은 바꾸지 않습니다.</p>
+            </div>
+            <span id="admin-wind-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-gachon-800 border border-gachon-200 shrink-0">0건</span>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <p class="text-[11px] font-extrabold text-slate-700 mb-1.5">학년</p>
+            <div id="admin-wind-grade-filters" class="flex flex-wrap gap-1.5" role="group" aria-label="학년으로 목록 좁히기"></div>
+          </div>
+          <div>
+            <p class="text-[11px] font-extrabold text-slate-700 mb-1.5">진로 분야</p>
+            <div id="admin-wind-career-filters" class="flex flex-wrap gap-1.5" role="group" aria-label="진로 분야로 목록 좁히기"></div>
+            <p class="text-[11px] text-slate-500 mt-1.5">분야를 누르면 그 프로그램만 보고, 같은 버튼을 다시 누르면 전체 목록으로 돌아옵니다.</p>
+          </div>
+        </div>
+
+        <div
+          id="admin-wind-status"
+          role="status"
+          class="hidden text-xs font-semibold rounded-xl px-3.5 py-2.5 border"
+        ></div>
+
+        <div id="admin-wind-list" class="space-y-3"></div>
+
+        <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <p id="admin-wind-dirty" class="text-xs text-slate-500">변경된 분류가 없습니다.</p>
+          <div class="flex items-center justify-end gap-2">
+            <button
+              id="admin-wind-close-btn"
+              type="button"
+              class="px-4 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+            >
+              닫기
+            </button>
+            <button
+              id="admin-wind-save-btn"
+              type="button"
+              class="px-5 py-2.5 text-sm font-bold text-white bg-gachon-600 hover:bg-gachon-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl transition shadow-sm"
+            >
+              분류 저장
+            </button>
+          </div>
         </div>
       </div>
 
@@ -4564,6 +4626,9 @@
                     return tag ? String(tag).replace(/^마일리지\s+/, '').trim() : '';
                   })();
                   const isLiveWind = Boolean(item._isLiveWind);
+                  const careerBadges = (Array.isArray(item._windCareerFields) && item._windCareerFields.length)
+                    ? item._windCareerFields
+                    : (item.tracks || []);
                   return `
                   <article data-item-id="${escapeHtml(item.id)}" data-apply-status="${isMajor ? 'none' : escapeHtml(applyStatus.code)}" class="${closedDimCls} rounded-2xl border ${cardAccentCls} shadow-sm hover:shadow-md transition flex flex-col justify-between p-5 relative">
                     <div>
@@ -4670,7 +4735,7 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-1">
                           <span class="font-bold text-slate-600 mr-0.5">진로</span>
-                          ${(item.tracks || []).map(t => `
+                          ${careerBadges.map(t => `
                             <span class="font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200/80">
                               ${escapeHtml(t)}
                             </span>
@@ -6485,6 +6550,9 @@
     const adminModeCreateBtn = document.getElementById('admin-mode-create-btn');
     const adminModeReportsBtn = document.getElementById('admin-mode-reports-btn');
     const adminModeUsersBtn = document.getElementById('admin-mode-users-btn');
+    const adminModeWindBtn = document.getElementById('admin-mode-wind-btn');
+    const adminWindPane = document.getElementById('admin-wind-pane');
+    const adminWindCloseBtn = document.getElementById('admin-wind-close-btn');
     const adminReportsUnreadBadge = document.getElementById('admin-reports-unread-badge');
     const adminUsersCountBadge = document.getElementById('admin-users-count-badge');
     const adminReportStatusFilters = document.getElementById('admin-report-status-filters');
@@ -6743,9 +6811,24 @@
         adminModeUsersBtn.setAttribute('aria-selected', mode === 'users' ? 'true' : 'false');
       }
       if (adminModeLabNotesBtn) {
-        adminModeLabNotesBtn.className = `col-span-2 sm:col-span-1 ${mode === 'labnotes' ? activeTabCls : inactiveTabCls} inline-flex items-center justify-center gap-1`;
+        adminModeLabNotesBtn.className = `${mode === 'labnotes' ? activeTabCls : inactiveTabCls} inline-flex items-center justify-center gap-1`;
         adminModeLabNotesBtn.setAttribute('aria-selected', mode === 'labnotes' ? 'true' : 'false');
       }
+      if (adminModeWindBtn) {
+        adminModeWindBtn.className = mode === 'wind' ? activeTabCls : inactiveTabCls;
+        adminModeWindBtn.setAttribute('aria-selected', mode === 'wind' ? 'true' : 'false');
+      }
+
+      if (mode === 'wind') {
+        adminEditForm.classList.add('hidden');
+        adminReportsPane.classList.add('hidden');
+        if (adminUsersPane) adminUsersPane.classList.add('hidden');
+        if (adminLabNotesPane) adminLabNotesPane.classList.add('hidden');
+        if (adminWindPane) adminWindPane.classList.remove('hidden');
+        if (typeof loadAdminWindPrograms === 'function') loadAdminWindPrograms();
+        return;
+      }
+      if (adminWindPane) adminWindPane.classList.add('hidden');
 
       if (mode === 'reports') {
         studentReports = loadStudentReports();
@@ -6871,6 +6954,11 @@
     adminModeReportsBtn.addEventListener('click', () => setAdminPanelMode('reports'));
     if (adminModeUsersBtn) adminModeUsersBtn.addEventListener('click', () => setAdminPanelMode('users'));
     if (adminModeLabNotesBtn) adminModeLabNotesBtn.addEventListener('click', () => setAdminPanelMode('labnotes'));
+    if (adminModeWindBtn) adminModeWindBtn.addEventListener('click', () => {
+      if (!isAdminAuthed) return;
+      setAdminPanelMode('wind');
+    });
+    if (adminWindCloseBtn) adminWindCloseBtn.addEventListener('click', closeAdminPanel);
     if (adminUserSearchInput) {
       adminUserSearchInput.addEventListener('input', () => {
         if (typeof renderAdminUsers === 'function') renderAdminUsers();
@@ -9103,6 +9191,7 @@
         }
         currentSupabaseRole = resolvedRole;
         isAdminAuthed = resolvedRole === 'admin';
+        if (!isAdminAuthed) closeAdminPanel();
 
         if (currentUserId !== nextId) {
           currentUserId = nextId;
@@ -10025,6 +10114,8 @@
     renderReportHistory();
     updateAdminReportBadge();
     let liveWindRoadmapItems = [];
+    let liveWindSourceRows = [];
+    let windClassificationById = new Map();
     let liveFieldPracticeItems = [];
 
     applyStateFromUrl();
@@ -10275,45 +10366,505 @@
       };
     }
 
-    async function loadWindProgramsIntoRoadmap() {
+    const WIND_ADMIN_GRADE_FILTERS = ['전체', '1학년', '2학년', '3학년', '4학년', '편입생', '전체 학년 대상'];
+    const WIND_ADMIN_GRADE_OPTIONS = ['1학년', '2학년', '3학년', '4학년', '편입생', '전체 학년 대상'];
+    const WIND_ADMIN_CAREERS = ['공무원', '공기업', '사기업', '대학원', '공통'];
+    const WIND_STUDENT_GRADES = ['1학년', '2학년', '3학년', '4학년', '편입생'];
+    const WIND_STUDENT_TRACKS = ['진로 탐색 중', '공무원', '공기업', '사기업', '대학원'];
+
+    let adminWindRows = [];
+    let adminWindDraft = new Map();
+    let adminWindBaseline = new Map();
+    let adminWindGradeFilter = '전체';
+    let adminWindCareerFilter = '';
+    let adminWindLoading = false;
+    let adminWindSaving = false;
+
+    function sanitizeWindGrades(grades) {
+      const list = Array.isArray(grades) ? grades : [];
+      if (list.includes('전체 학년 대상')) return ['전체 학년 대상'];
+      return WIND_STUDENT_GRADES.filter((g) => list.includes(g));
+    }
+
+    function sanitizeWindCareers(careers) {
+      const list = Array.isArray(careers) ? careers : [];
+      return WIND_ADMIN_CAREERS.filter((c) => list.includes(c));
+    }
+
+    function defaultAdminGrades(row) {
+      const resolved = resolveWindTargetGrades(row);
+      const audience = String((row && row.target_audience) || '');
+      const allByText = /전\s*학년|전체\s*학년|전체\s*학생|전체\s*재학생|학년\s*무관|누구나/.test(audience);
+      if (allByText || WIND_STUDENT_GRADES.every((g) => resolved.includes(g))) {
+        return ['전체 학년 대상'];
+      }
+      return WIND_STUDENT_GRADES.filter((g) => resolved.includes(g));
+    }
+
+    function cloneWindDraft(draft) {
+      return {
+        grades: Array.isArray(draft && draft.grades) ? [...draft.grades] : [],
+        careers: Array.isArray(draft && draft.careers) ? [...draft.careers] : []
+      };
+    }
+
+    function sameWindList(a, b) {
+      const left = [...(a || [])].slice().sort();
+      const right = [...(b || [])].slice().sort();
+      if (left.length !== right.length) return false;
+      return left.every((value, index) => value === right[index]);
+    }
+
+    function isWindDraftDirty(externalId) {
+      const current = adminWindDraft.get(externalId);
+      const baseline = adminWindBaseline.get(externalId);
+      if (!current || !baseline) return false;
+      return !sameWindList(current.grades, baseline.grades) || !sameWindList(current.careers, baseline.careers);
+    }
+
+    function isMissingClassificationTable(error) {
+      if (!error) return false;
+      const code = String(error.code || '');
+      const message = String(error.message || '');
+      return code === '42P01' || code === 'PGRST205' || /wind_program_classifications/i.test(message);
+    }
+
+    function studentGradesFromClassification(savedGrades, crawlGrades) {
+      if (!Array.isArray(savedGrades) || savedGrades.length === 0) return crawlGrades;
+      if (savedGrades.includes('전체 학년 대상')) return [...WIND_STUDENT_GRADES];
+      const picked = WIND_STUDENT_GRADES.filter((g) => savedGrades.includes(g));
+      return picked.length ? picked : crawlGrades;
+    }
+
+    function studentTracksFromClassification(savedCareers) {
+      if (!Array.isArray(savedCareers) || savedCareers.length === 0) return null;
+      if (savedCareers.includes('공통')) return [...WIND_STUDENT_TRACKS];
+      const picked = ['공무원', '공기업', '사기업', '대학원'].filter((c) => savedCareers.includes(c));
+      return picked.length ? picked : null;
+    }
+
+    function applyWindClassification(item, classification) {
+      if (!item || !classification) return item;
+      const next = {
+        ...item,
+        grades: studentGradesFromClassification(classification.grades, item.grades)
+      };
+      const tracks = studentTracksFromClassification(classification.career_fields);
+      if (tracks) {
+        next.tracks = tracks;
+        next._windCareerFields = sanitizeWindCareers(classification.career_fields);
+      }
+      return next;
+    }
+
+    function rebuildLiveWindRoadmapItems() {
+      liveWindRoadmapItems = liveWindSourceRows.map((row) => {
+        const base = mapWindProgramToRoadmapItem(row);
+        return applyWindClassification(base, windClassificationById.get(String(row.external_id)));
+      });
+    }
+
+    async function fetchReadableWindProgramRows() {
       const snapshotRows = Array.isArray(window.WIND_PROGRAMS_SNAPSHOT) ? window.WIND_PROGRAMS_SNAPSHOT : [];
       const sb = getSharedSupabaseClient();
       let data = [];
-      try {
-        if (sb) {
-          let res = await sb
+      if (sb) {
+        let res = await sb
+          .from('wind_programs')
+          .select(
+            'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, target_grades, target_audience, updated_at'
+          )
+          .order('apply_end_date', { ascending: true, nullsFirst: false })
+          .limit(200);
+
+        if (res.error && (res.error.code === '42703' || /target_grades|target_audience/i.test(res.error.message || ''))) {
+          res = await sb
             .from('wind_programs')
             .select(
-              'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, target_grades, target_audience, updated_at'
+              'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, updated_at'
             )
             .order('apply_end_date', { ascending: true, nullsFirst: false })
             .limit(200);
-
-          // target_grades / target_audience 컬럼 추가 전 구버전 테이블 호환 fallback
-          if (res.error && (res.error.code === '42703' || /target_grades|target_audience/i.test(res.error.message || ''))) {
-            res = await sb
-              .from('wind_programs')
-              .select(
-                'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, updated_at'
-              )
-              .order('apply_end_date', { ascending: true, nullsFirst: false })
-              .limit(200);
-          }
-          if (!res.error && Array.isArray(res.data)) data = res.data;
         }
+        if (!res.error && Array.isArray(res.data)) data = res.data;
+      }
 
-        const rawRows = data.length > 0 ? data : snapshotRows;
-        const validRows = rawRows
-          .filter((row) => row && row.external_id && row.title && row.detail_url && /\/view\//i.test(row.detail_url))
-          .map(enrichWindRowWithSnapshot);
-        liveWindRoadmapItems = validRows.map(mapWindProgramToRoadmapItem);
+      const rawRows = data.length > 0 ? data : snapshotRows;
+      return rawRows
+        .filter((row) => row && row.external_id && row.title && row.detail_url && /\/view\//i.test(row.detail_url))
+        .map(enrichWindRowWithSnapshot);
+    }
+
+    async function fetchWindClassifications(sb) {
+      if (!sb) return { map: new Map(), error: null };
+      const { data, error } = await sb
+        .from('wind_program_classifications')
+        .select('external_id, grades, career_fields')
+        .limit(500);
+      if (error) return { map: new Map(), error };
+      const map = new Map();
+      (Array.isArray(data) ? data : []).forEach((row) => {
+        if (row && row.external_id) map.set(String(row.external_id), row);
+      });
+      return { map, error: null };
+    }
+
+    function formatWindApplyPeriod(row) {
+      const formatDot = (iso) => (iso ? String(iso).slice(0, 10).replace(/-/g, '.') : '');
+      const start = formatDot(row && row.apply_start_date);
+      const end = formatDot(row && row.apply_end_date);
+      if (start && end) return `${start} ~ ${end} · 마감 ${end}`;
+      if (end) return `마감 ${end}`;
+      return '상세페이지 확인';
+    }
+
+    function windDraftCoversAllGrades(grades) {
+      const list = Array.isArray(grades) ? grades : [];
+      return list.includes('전체 학년 대상') || WIND_STUDENT_GRADES.every((g) => list.includes(g));
+    }
+
+    function windProgramMatchesAdminFilters(row) {
+      const draft = adminWindDraft.get(String(row.external_id)) || { grades: [], careers: [] };
+      if (adminWindGradeFilter !== '전체') {
+        const coversAll = windDraftCoversAllGrades(draft.grades);
+        if (adminWindGradeFilter === '전체 학년 대상') {
+          if (!coversAll) return false;
+        } else if (!draft.grades.includes(adminWindGradeFilter) && !coversAll) {
+          return false;
+        }
+      }
+      if (adminWindCareerFilter) {
+        const careers = draft.careers || [];
+        if (!careers.includes(adminWindCareerFilter) && !careers.includes('공통')) return false;
+      }
+      return true;
+    }
+
+    function showAdminWindStatus(message, tone) {
+      const el = document.getElementById('admin-wind-status');
+      if (!el) return;
+      if (!message) {
+        el.className = 'hidden text-xs font-semibold rounded-xl px-3.5 py-2.5 border';
+        el.textContent = '';
+        return;
+      }
+      const toneCls = tone === 'error'
+        ? 'text-red-700 bg-red-50 border-red-200'
+        : tone === 'ok'
+          ? 'text-emerald-800 bg-emerald-50 border-emerald-200'
+          : 'text-gachon-900 bg-gachon-50 border-gachon-200';
+      el.className = `text-xs font-semibold rounded-xl px-3.5 py-2.5 border ${toneCls}`;
+      el.textContent = message;
+    }
+
+    function updateAdminWindDirtyLabel() {
+      const el = document.getElementById('admin-wind-dirty');
+      const saveBtn = document.getElementById('admin-wind-save-btn');
+      const count = adminWindRows.reduce((sum, row) => sum + (isWindDraftDirty(String(row.external_id)) ? 1 : 0), 0);
+      if (el) el.textContent = count > 0 ? `저장하지 않은 변경 ${count}건` : '변경된 분류가 없습니다.';
+      if (saveBtn) {
+        saveBtn.disabled = adminWindSaving || adminWindLoading;
+        saveBtn.textContent = adminWindSaving ? '저장 중...' : '분류 저장';
+      }
+    }
+
+    function windAdminFilterButtonClass(active) {
+      return active
+        ? 'px-2.5 py-1.5 text-xs font-bold rounded-lg bg-gachon-700 text-white transition'
+        : 'px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200 hover:border-gachon-300 transition';
+    }
+
+    function renderAdminWindPane() {
+      const gradeWrap = document.getElementById('admin-wind-grade-filters');
+      const careerWrap = document.getElementById('admin-wind-career-filters');
+      const listEl = document.getElementById('admin-wind-list');
+      const countEl = document.getElementById('admin-wind-count');
+      if (!gradeWrap || !careerWrap || !listEl) return;
+
+      gradeWrap.innerHTML = WIND_ADMIN_GRADE_FILTERS.map((grade) => `
+        <button type="button" data-admin-wind-grade-filter="${escapeHtml(grade)}" class="${windAdminFilterButtonClass(adminWindGradeFilter === grade)}" aria-pressed="${adminWindGradeFilter === grade ? 'true' : 'false'}">${escapeHtml(grade)}</button>
+      `).join('');
+
+      careerWrap.innerHTML = WIND_ADMIN_CAREERS.map((career) => `
+        <button type="button" data-admin-wind-career-filter="${escapeHtml(career)}" class="${windAdminFilterButtonClass(adminWindCareerFilter === career)}" aria-pressed="${adminWindCareerFilter === career ? 'true' : 'false'}">${escapeHtml(career)}</button>
+      `).join('');
+
+      const filtered = adminWindRows.filter(windProgramMatchesAdminFilters);
+      if (countEl) {
+        countEl.textContent = (adminWindGradeFilter === '전체' && !adminWindCareerFilter)
+          ? `${adminWindRows.length}건`
+          : `${filtered.length}건 / ${adminWindRows.length}건`;
+      }
+
+      if (adminWindLoading) {
+        listEl.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-xs text-slate-500">비교과 프로그램을 불러오는 중입니다.</div>';
+        updateAdminWindDirtyLabel();
+        return;
+      }
+
+      if (!isAdminAuthed) {
+        listEl.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-xs text-slate-500">관리자로 승인된 계정만 이 목록을 사용할 수 있습니다.</div>';
+        updateAdminWindDirtyLabel();
+        return;
+      }
+
+      if (adminWindRows.length === 0) {
+        listEl.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-xs text-slate-500">표시할 WIND 비교과 프로그램이 없습니다.</div>';
+        updateAdminWindDirtyLabel();
+        return;
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-xs text-slate-500">선택한 학년·진로 분야에 해당하는 프로그램이 없습니다.</div>';
+        updateAdminWindDirtyLabel();
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((row) => {
+        const id = String(row.external_id);
+        const draft = adminWindDraft.get(id) || { grades: [], careers: [] };
+        const dirty = isWindDraftDirty(id);
+        const audience = String(row.target_audience || '').trim();
+        const gradeText = audience || (Array.isArray(row.target_grades) && row.target_grades.length ? row.target_grades.join(', ') : '모집 대상 확인');
+        const period = formatWindApplyPeriod(row);
+        const detailUrl = row.detail_url || 'https://wind.gachon.ac.kr';
+        const gradeBoxes = WIND_ADMIN_GRADE_OPTIONS.map((grade) => `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${grade === '전체 학년 대상' ? 'bg-slate-100 border-slate-300' : 'bg-white border-slate-200'} border text-xs font-semibold text-slate-700 cursor-pointer hover:border-gachon-300">
+            <input type="checkbox" data-external-id="${escapeHtml(id)}" data-wind-grade="${escapeHtml(grade)}" class="accent-gachon-600" ${draft.grades.includes(grade) ? 'checked' : ''} />
+            <span>${escapeHtml(grade === '편입생' ? '편입생' : grade)}</span>
+          </label>
+        `).join('');
+        const careerBoxes = WIND_ADMIN_CAREERS.map((career) => `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${career === '공통' ? 'bg-slate-100 border-slate-300' : 'bg-white border-slate-200'} border text-xs font-semibold text-slate-700 cursor-pointer hover:border-gachon-300">
+            <input type="checkbox" data-external-id="${escapeHtml(id)}" data-wind-career="${escapeHtml(career)}" class="accent-gachon-600" ${draft.careers.includes(career) ? 'checked' : ''} />
+            <span>${escapeHtml(career)}</span>
+          </label>
+        `).join('');
+        return `
+          <article data-wind-card="${escapeHtml(id)}" class="rounded-xl border ${dirty ? 'border-gachon-300 bg-gachon-50/40' : 'border-slate-200 bg-white'} p-4 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <h4 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(row.title || '')}</h4>
+              <a href="${escapeHtml(detailUrl)}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-gachon-700 hover:text-gachon-900">
+                <span>상세 보기</span><span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
+              <div>
+                <dt class="font-bold text-slate-500">모집 대상 · 학년</dt>
+                <dd class="mt-0.5 text-slate-700">${escapeHtml(gradeText)}</dd>
+              </div>
+              <div>
+                <dt class="font-bold text-slate-500">신청 기간 · 마감일</dt>
+                <dd class="mt-0.5 text-slate-700">${escapeHtml(period)}</dd>
+              </div>
+            </dl>
+            <div>
+              <p class="text-[11px] font-bold text-slate-700 mb-1.5">학년 선택</p>
+              <div class="flex flex-wrap gap-1.5">${gradeBoxes}</div>
+            </div>
+            <div>
+              <p class="text-[11px] font-bold text-slate-700 mb-1.5">진로 분야 <span class="font-medium text-slate-500">(중복 선택, 전체 학생은 공통)</span></p>
+              <div class="flex flex-wrap gap-1.5">${careerBoxes}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      updateAdminWindDirtyLabel();
+    }
+
+    function bindAdminWindPaneOnce() {
+      if (bindAdminWindPaneOnce.bound) return;
+      const pane = document.getElementById('admin-wind-pane');
+      if (!pane) return;
+      bindAdminWindPaneOnce.bound = true;
+      pane.addEventListener('click', (event) => {
+        const gradeBtn = event.target.closest('[data-admin-wind-grade-filter]');
+        if (gradeBtn) {
+          adminWindGradeFilter = gradeBtn.getAttribute('data-admin-wind-grade-filter') || '전체';
+          renderAdminWindPane();
+          return;
+        }
+        const careerBtn = event.target.closest('[data-admin-wind-career-filter]');
+        if (careerBtn) {
+          const value = careerBtn.getAttribute('data-admin-wind-career-filter') || '';
+          adminWindCareerFilter = adminWindCareerFilter === value ? '' : value;
+          renderAdminWindPane();
+        }
+      });
+      pane.addEventListener('change', (event) => {
+        const input = event.target;
+        if (!input || input.tagName !== 'INPUT') return;
+        const externalId = input.getAttribute('data-external-id');
+        const draft = externalId && adminWindDraft.get(externalId);
+        if (!draft) return;
+        const gradeValue = input.getAttribute('data-wind-grade');
+        const careerValue = input.getAttribute('data-wind-career');
+        if (gradeValue) {
+          if (gradeValue === '전체 학년 대상') {
+            draft.grades = input.checked ? ['전체 학년 대상'] : [];
+          } else if (input.checked) {
+            draft.grades = draft.grades.filter((grade) => grade !== '전체 학년 대상');
+            if (!draft.grades.includes(gradeValue)) draft.grades.push(gradeValue);
+          } else {
+            draft.grades = draft.grades.filter((grade) => grade !== gradeValue);
+          }
+          const card = input.closest('[data-wind-card]');
+          if (card) {
+            card.querySelectorAll('input[data-wind-grade]').forEach((el) => {
+              el.checked = draft.grades.includes(el.getAttribute('data-wind-grade'));
+            });
+            card.className = `rounded-xl border ${isWindDraftDirty(externalId) ? 'border-gachon-300 bg-gachon-50/40' : 'border-slate-200 bg-white'} p-4 space-y-3`;
+          }
+          updateAdminWindDirtyLabel();
+          return;
+        }
+        if (careerValue) {
+          if (input.checked) {
+            if (!draft.careers.includes(careerValue)) draft.careers.push(careerValue);
+          } else {
+            draft.careers = draft.careers.filter((career) => career !== careerValue);
+          }
+          const card = input.closest('[data-wind-card]');
+          if (card) {
+            card.className = `rounded-xl border ${isWindDraftDirty(externalId) ? 'border-gachon-300 bg-gachon-50/40' : 'border-slate-200 bg-white'} p-4 space-y-3`;
+          }
+          updateAdminWindDirtyLabel();
+        }
+      });
+      const saveBtn = document.getElementById('admin-wind-save-btn');
+      if (saveBtn) saveBtn.addEventListener('click', saveAdminWindClassifications);
+    }
+
+    async function loadAdminWindPrograms() {
+      if (!isAdminAuthed) {
+        adminWindRows = [];
+        adminWindDraft = new Map();
+        adminWindBaseline = new Map();
+        renderAdminWindPane();
+        showAdminWindStatus('관리자로 승인된 계정만 비교과 분류를 할 수 있습니다.', 'error');
+        return;
+      }
+      bindAdminWindPaneOnce();
+      const unsavedCount = adminWindRows.reduce((sum, row) => sum + (isWindDraftDirty(String(row.external_id)) ? 1 : 0), 0);
+      if (adminWindRows.length > 0 && unsavedCount > 0) {
+        renderAdminWindPane();
+        showAdminWindStatus('저장하지 않은 분류가 있어 목록을 다시 불러오지 않았습니다. 먼저 분류 저장을 눌러 주세요.', 'info');
+        return;
+      }
+      if (adminWindLoading) return;
+      adminWindLoading = true;
+      showAdminWindStatus('비교과 프로그램을 불러오는 중입니다.', 'info');
+      renderAdminWindPane();
+      try {
+        const rows = await fetchReadableWindProgramRows();
+        const classified = await fetchWindClassifications(getSharedSupabaseClient());
+        windClassificationById = classified.map;
+        liveWindSourceRows = rows;
+        rebuildLiveWindRoadmapItems();
+        adminWindRows = rows;
+        adminWindDraft = new Map();
+        adminWindBaseline = new Map();
+        rows.forEach((row) => {
+          const saved = windClassificationById.get(String(row.external_id));
+          const draft = saved
+            ? {
+                grades: sanitizeWindGrades(saved.grades),
+                careers: sanitizeWindCareers(saved.career_fields)
+              }
+            : { grades: defaultAdminGrades(row), careers: [] };
+          const id = String(row.external_id);
+          adminWindDraft.set(id, draft);
+          adminWindBaseline.set(id, cloneWindDraft(draft));
+        });
+        adminWindLoading = false;
+        if (isMissingClassificationTable(classified.error)) {
+          showAdminWindStatus('분류 저장 테이블이 아직 없습니다. Supabase SQL Editor에서 supabase-wind-classifications.sql을 한 번 실행해 주세요. 목록은 볼 수 있습니다.', 'error');
+        } else if (classified.error) {
+          showAdminWindStatus(`저장된 분류를 불러오지 못했습니다. 학년은 수집된 모집 대상을 기본값으로 보여 줍니다. (${classified.error.message || '조회 오류'})`, 'error');
+        } else {
+          showAdminWindStatus('', 'info');
+        }
+        renderAdminWindPane();
+        mergeLiveWindIntoRoadmapData();
+        renderAll();
+      } catch (err) {
+        adminWindLoading = false;
+        showAdminWindStatus(`비교과 목록을 불러오지 못했습니다. ${err && err.message ? err.message : ''}`.trim(), 'error');
+        renderAdminWindPane();
+      }
+    }
+
+    async function saveAdminWindClassifications() {
+      if (!isAdminAuthed) {
+        showAdminWindStatus('관리자로 승인된 계정만 분류를 저장할 수 있습니다.', 'error');
+        return;
+      }
+      const dirtyIds = adminWindRows
+        .map((row) => String(row.external_id))
+        .filter((id) => isWindDraftDirty(id));
+      if (dirtyIds.length === 0) {
+        showAdminWindStatus('변경된 분류가 없습니다.', 'info');
+        return;
+      }
+      const sb = getSharedSupabaseClient();
+      if (!sb) {
+        showAdminWindStatus('Supabase 연결을 찾지 못했습니다.', 'error');
+        return;
+      }
+      const payload = dirtyIds.map((id) => {
+        const draft = adminWindDraft.get(id) || { grades: [], careers: [] };
+        return {
+          external_id: id,
+          grades: sanitizeWindGrades(draft.grades),
+          career_fields: sanitizeWindCareers(draft.careers),
+          updated_at: new Date().toISOString()
+        };
+      });
+      adminWindSaving = true;
+      updateAdminWindDirtyLabel();
+      const { error } = await sb
+        .from('wind_program_classifications')
+        .upsert(payload, { onConflict: 'external_id' });
+      adminWindSaving = false;
+      if (error) {
+        const missing = isMissingClassificationTable(error);
+        showAdminWindStatus(
+          missing
+            ? '분류 저장 테이블이 없습니다. Supabase SQL Editor에서 supabase-wind-classifications.sql을 실행한 뒤 다시 저장해 주세요.'
+            : `분류 저장에 실패했습니다. 관리자 권한(user_roles)을 확인해 주세요. (${error.message || error.code || '오류'})`,
+          'error'
+        );
+        updateAdminWindDirtyLabel();
+        return;
+      }
+      payload.forEach((row) => {
+        windClassificationById.set(row.external_id, row);
+        const draft = adminWindDraft.get(row.external_id);
+        if (draft) adminWindBaseline.set(row.external_id, cloneWindDraft(draft));
+      });
+      rebuildLiveWindRoadmapItems();
+      mergeLiveWindIntoRoadmapData();
+      renderAll();
+      renderAdminWindPane();
+      showAdminWindStatus(`${payload.length}건의 분류를 저장했습니다. 학생용 비교과 화면에 반영되었습니다.`, 'ok');
+    }
+
+    async function loadWindProgramsIntoRoadmap() {
+      const snapshotRows = Array.isArray(window.WIND_PROGRAMS_SNAPSHOT) ? window.WIND_PROGRAMS_SNAPSHOT : [];
+      try {
+        const rows = await fetchReadableWindProgramRows();
+        liveWindSourceRows = rows;
+        const classified = await fetchWindClassifications(getSharedSupabaseClient());
+        windClassificationById = classified.map;
+        rebuildLiveWindRoadmapItems();
         mergeLiveWindIntoRoadmapData();
         renderAll();
       } catch (err) {
         if (snapshotRows.length) {
-          liveWindRoadmapItems = snapshotRows
-            .filter((row) => row && row.external_id && row.title && row.detail_url && /\/view\//i.test(row.detail_url))
-            .map(mapWindProgramToRoadmapItem);
+          liveWindSourceRows = snapshotRows
+            .filter((row) => row && row.external_id && row.title && row.detail_url && /\/view\//i.test(row.detail_url));
+          windClassificationById = new Map();
+          rebuildLiveWindRoadmapItems();
           mergeLiveWindIntoRoadmapData();
           renderAll();
         }
