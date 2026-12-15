@@ -449,7 +449,8 @@
         top: auto;
         left: auto;
         right: 16px;
-        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+        z-index: 36;
         transform: none;
         width: fit-content;
         max-width: min(228px, calc(100vw - 32px));
@@ -575,7 +576,7 @@
     @media (min-width: 640px) and (max-width: 1023px) {
       #floating-scrollspy:not(.hidden) {
         right: 28px;
-        bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(148px + env(safe-area-inset-bottom, 0px));
       }
     }
     @media (max-width: 767px) {
@@ -607,6 +608,116 @@
         -webkit-overflow-scrolling: touch;
       }
     }
+    /* 모바일 전용: 입력 자동확대 방지, 헤더 폭 고정, 로그인 시트, 계정 메뉴 */
+    @media (max-width: 1023px) {
+      #user-auth-modal input,
+      #user-auth-modal select,
+      #user-auth-modal textarea {
+        font-size: 16px;
+      }
+      #career-filter-section,
+      #roadmap-sections > [id^="section-"] {
+        scroll-margin-top: 7.5rem;
+      }
+      #user-auth-modal > div {
+        max-height: min(92dvh, 100%);
+        min-height: 0;
+      }
+      #user-login-form,
+      #user-signup-form {
+        min-height: 0;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+      }
+      #user-login-form:not(.hidden),
+      #user-signup-form:not(.hidden) {
+        flex: 1 1 auto;
+        overflow-y: auto;
+      }
+    }
+    @media (max-width: 767px) {
+      #header-bar,
+      #header-inner {
+        min-width: 0;
+        max-width: 100%;
+      }
+      #header-tools {
+        min-width: 0;
+        flex-shrink: 1;
+        gap: 0;
+      }
+      #top-nav-brand-btn {
+        gap: 6px;
+      }
+      #top-nav-brand-btn .brand-dept-label {
+        display: inline;
+        color: #002554;
+        font-size: 16px;
+        line-height: 32px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+      #user-session-cluster {
+        display: inline-flex;
+        position: relative;
+        align-items: center;
+        min-width: 0;
+        max-width: min(38vw, 9.5rem);
+      }
+      #user-session-cluster:not(:has(#user-profile-badge:not(.hidden))) {
+        display: none;
+      }
+      #user-profile-badge {
+        max-width: 100%;
+        cursor: pointer;
+      }
+      #user-profile-badge .user-profile-chevron {
+        transition: transform 0.2s ease;
+      }
+      #user-session-cluster.is-menu-open .user-profile-chevron {
+        transform: rotate(180deg);
+      }
+      #user-account-menu {
+        display: none;
+      }
+      #user-session-cluster.is-menu-open #user-account-menu {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        z-index: 60;
+        min-width: 148px;
+        padding: 8px;
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        border-radius: 16px;
+        box-shadow: 0 12px 28px -10px rgba(0, 37, 84, 0.22);
+      }
+      #user-session-cluster.is-menu-open #admin-authed-controls:not(.hidden) {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 6px;
+      }
+      #user-session-cluster.is-menu-open #admin-authed-controls:not(.hidden) > button:not(.hidden),
+      #user-session-cluster.is-menu-open #user-logout-btn:not(.hidden) {
+        display: inline-flex;
+        width: 100%;
+        justify-content: center;
+      }
+    }
+    @media (min-width: 768px) {
+      #user-session-cluster,
+      #user-account-menu {
+        display: contents;
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
       #floating-scrollspy,
       #floating-scrollspy * {
@@ -623,7 +734,7 @@
   <!-- 상단 헤더 (화이트 슬림 네비게이션 바) -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
     <div id="header-inner" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 transition-[max-width] duration-300">
-      <div class="h-16 flex items-center justify-between gap-2 md:gap-4">
+      <div id="header-bar" class="h-16 flex items-center justify-between gap-2 md:gap-4">
         <!-- 왼쪽: 브랜드 로고 + 메인 네비게이션 4개 -->
         <div class="flex items-center gap-5 min-w-0">
           <button
@@ -637,7 +748,7 @@
               alt="가천대학교 로고"
               class="w-8 h-8 object-contain shrink-0 select-none group-hover:scale-105 transition-transform"
             />
-            <span class="hidden md:inline text-base lg:text-[17px] font-extrabold tracking-tight text-slate-900">행정학과</span>
+            <span class="brand-dept-label inline text-base lg:text-[17px] font-extrabold tracking-tight text-slate-900">행정학과</span>
           </button>
 
           <span class="hidden md:inline-block h-5 w-px bg-slate-200 shrink-0" aria-hidden="true"></span>
@@ -679,7 +790,7 @@
         </div>
 
         <!-- 오른쪽: 검색 · 안내 알림 · 실습 노트 · 로그인/프로필 -->
-        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <div id="header-tools" class="flex items-center gap-1 sm:gap-2 shrink-0">
           <!-- 빠른 검색 아이콘 버튼 -->
           <button
             id="top-nav-search-btn"
@@ -795,6 +906,7 @@
           </button>
 
           <!-- 이용자 로그인 프로필 배지 (DB 역할: 학생 / 관리자 자동 표시) -->
+          <div id="user-session-cluster">
           <span
             id="user-profile-badge"
             class="hidden inline-flex items-center gap-1.5 max-w-[42vw] sm:max-w-none px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-800 bg-slate-100 border border-slate-200 rounded-full"
@@ -802,7 +914,11 @@
             <span id="user-profile-icon" aria-hidden="true">👤</span>
             <span id="user-profile-name" class="truncate">사용자님</span>
             <span id="user-role-pill" class="hidden sm:inline-flex text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-50 text-gachon-700 border border-blue-200/80">학생</span>
+            <svg class="user-profile-chevron md:hidden w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+            </svg>
           </span>
+          <div id="user-account-menu">
 
           <!-- 기존 모의 비밀번호 방식 관리자 버튼은 보안 원칙에 따라 비활성(숨김) 처리 -->
           <button
@@ -840,6 +956,8 @@
           >
             <span>로그아웃</span>
           </button>
+          </div>
+          </div>
         </div>
       </div>
 
@@ -4607,7 +4725,8 @@
       if (careerDevPanel) careerDevPanel.classList.toggle('hidden', !isMyRoadmap);
 
       if (floatingScrollspy) {
-        floatingScrollspy.classList.toggle('hidden', !isExplore);
+        const mobileShortcut = window.matchMedia('(max-width: 1023px)').matches;
+        floatingScrollspy.classList.toggle('hidden', mobileShortcut ? false : !isExplore);
         if (!isExplore && typeof closeMobileScrollspyMenu === 'function') {
           closeMobileScrollspyMenu();
         }
@@ -9632,6 +9751,55 @@
       if (userSignupError) userSignupError.classList.add('hidden');
     }
 
+    function isMobileAuthLayout() {
+      return window.matchMedia('(max-width: 1023px)').matches;
+    }
+
+    function resetUserAuthSheetViewport() {
+      if (!userAuthModal) return;
+      const sheet = userAuthModal.firstElementChild;
+      if (sheet) sheet.style.maxHeight = '';
+      userAuthModal.style.top = '';
+      userAuthModal.style.height = '';
+      userAuthModal.style.bottom = '';
+    }
+
+    let authSheetAdjusted = false;
+
+    function syncUserAuthSheetToKeyboard() {
+      if (!userAuthModal) return;
+      const sheet = userAuthModal.firstElementChild;
+      const vv = window.visualViewport;
+      const keyboardOpen = isMobileAuthLayout()
+        && vv
+        && !userAuthModal.classList.contains('hidden')
+        && (window.innerHeight - vv.height > 80);
+      if (!sheet || !keyboardOpen) {
+        if (authSheetAdjusted) {
+          resetUserAuthSheetViewport();
+          authSheetAdjusted = false;
+        }
+        return;
+      }
+      authSheetAdjusted = true;
+      userAuthModal.style.top = (vv.offsetTop || 0) + 'px';
+      userAuthModal.style.height = vv.height + 'px';
+      userAuthModal.style.bottom = 'auto';
+      sheet.style.maxHeight = Math.max(240, vv.height - 12) + 'px';
+    }
+
+    function stabilizeMobileViewport() {
+      if (!isMobileAuthLayout()) return;
+      const activeEl = document.activeElement;
+      if (activeEl && /^(INPUT|TEXTAREA|SELECT)$/.test(activeEl.tagName)) {
+        activeEl.blur();
+      }
+      resetUserAuthSheetViewport();
+      window.requestAnimationFrame(() => {
+        window.scrollTo(0, window.scrollY || 0);
+      });
+    }
+
     function openUserAuthModal(initialTab = 'login') {
       if (!userAuthModal) return;
       if (userLoginForm) userLoginForm.reset();
@@ -9643,6 +9811,7 @@
       window.setTimeout(() => {
         const focusEl = document.getElementById(initialTab === 'signup' ? 'user-signup-id' : 'user-login-id');
         if (focusEl) focusEl.focus();
+        syncUserAuthSheetToKeyboard();
       }, 50);
     }
 
@@ -9650,6 +9819,19 @@
       if (!userAuthModal || userAuthModal.classList.contains('hidden')) return;
       userAuthModal.classList.add('hidden');
       setBodyScrollLock(false);
+      resetUserAuthSheetViewport();
+      authSheetAdjusted = false;
+      stabilizeMobileViewport();
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncUserAuthSheetToKeyboard);
+      window.visualViewport.addEventListener('scroll', syncUserAuthSheetToKeyboard);
+    }
+    if (userAuthModal) {
+      userAuthModal.addEventListener('focusin', () => {
+        window.setTimeout(syncUserAuthSheetToKeyboard, 60);
+      });
     }
 
     function getSharedSupabaseClient() {
@@ -9859,7 +10041,76 @@
     const userLoginBtnEl = document.getElementById('user-login-btn');
     if (userLoginBtnEl) userLoginBtnEl.addEventListener('click', () => openUserAuthModal('login'));
     const userLogoutBtnEl = document.getElementById('user-logout-btn');
-    if (userLogoutBtnEl) userLogoutBtnEl.addEventListener('click', () => logoutCurrentUser(false));
+    if (userLogoutBtnEl) {
+      userLogoutBtnEl.addEventListener('click', () => {
+        const sessionCluster = document.getElementById('user-session-cluster');
+        if (sessionCluster) sessionCluster.classList.remove('is-menu-open');
+        const profileBadgeEl = document.getElementById('user-profile-badge');
+        if (profileBadgeEl) profileBadgeEl.setAttribute('aria-expanded', 'false');
+        stabilizeMobileViewport();
+        logoutCurrentUser(false);
+      });
+    }
+
+    (function initMobileAccountMenu() {
+      const sessionCluster = document.getElementById('user-session-cluster');
+      const profileBadgeEl = document.getElementById('user-profile-badge');
+      const accountMenu = document.getElementById('user-account-menu');
+      const mobileAccountMq = window.matchMedia('(max-width: 767px)');
+      if (!sessionCluster || !profileBadgeEl || !accountMenu) return;
+
+      function closeMobileAccountMenu() {
+        sessionCluster.classList.remove('is-menu-open');
+        profileBadgeEl.setAttribute('aria-expanded', 'false');
+      }
+
+      function syncMobileAccountA11y() {
+        if (mobileAccountMq.matches) {
+          profileBadgeEl.setAttribute('role', 'button');
+          profileBadgeEl.setAttribute('tabindex', '0');
+          profileBadgeEl.setAttribute('aria-haspopup', 'menu');
+          profileBadgeEl.setAttribute('aria-controls', 'user-account-menu');
+          if (!sessionCluster.classList.contains('is-menu-open')) {
+            profileBadgeEl.setAttribute('aria-expanded', 'false');
+          }
+        } else {
+          closeMobileAccountMenu();
+          profileBadgeEl.removeAttribute('role');
+          profileBadgeEl.removeAttribute('tabindex');
+          profileBadgeEl.removeAttribute('aria-haspopup');
+          profileBadgeEl.removeAttribute('aria-controls');
+          profileBadgeEl.removeAttribute('aria-expanded');
+        }
+      }
+
+      profileBadgeEl.addEventListener('click', (e) => {
+        if (!mobileAccountMq.matches || profileBadgeEl.classList.contains('hidden')) return;
+        e.stopPropagation();
+        const willOpen = !sessionCluster.classList.contains('is-menu-open');
+        sessionCluster.classList.toggle('is-menu-open', willOpen);
+        profileBadgeEl.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      profileBadgeEl.addEventListener('keydown', (e) => {
+        if (!mobileAccountMq.matches) return;
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        profileBadgeEl.click();
+      });
+      document.addEventListener('click', (e) => {
+        if (!mobileAccountMq.matches || !sessionCluster.classList.contains('is-menu-open')) return;
+        if (!sessionCluster.contains(e.target)) closeMobileAccountMenu();
+      });
+      accountMenu.addEventListener('click', (e) => {
+        if (!mobileAccountMq.matches) return;
+        if (e.target.closest('button')) closeMobileAccountMenu();
+      });
+      if (typeof mobileAccountMq.addEventListener === 'function') {
+        mobileAccountMq.addEventListener('change', syncMobileAccountA11y);
+      } else if (typeof mobileAccountMq.addListener === 'function') {
+        mobileAccountMq.addListener(syncMobileAccountA11y);
+      }
+      syncMobileAccountA11y();
+    })();
     if (userAuthCloseBtn) userAuthCloseBtn.addEventListener('click', closeUserAuthModal);
     const userLoginCancelBtn = document.getElementById('user-login-cancel-btn');
     if (userLoginCancelBtn) userLoginCancelBtn.addEventListener('click', closeUserAuthModal);
@@ -10835,28 +11086,38 @@
     scrollspyLinks.forEach((btn) => {
       btn.addEventListener('click', () => {
         const targetId = btn.dataset.scrollspyTarget;
-        const requiresRoadmapTab = btn.dataset.requiresRoadmapTab === 'true';
+        const needsExplore = state.activeTab !== 'explore';
 
-        if (requiresRoadmapTab && state.activeTab !== 'explore') {
+        if (needsExplore) {
           state.activeTab = 'explore';
           renderAll();
         }
 
-        let targetEl = document.getElementById(targetId);
-        if (!targetEl && targetId.startsWith('section-')) {
-          targetEl = document.getElementById('roadmap-sections');
+        const scrollToTarget = () => {
+          let targetEl = document.getElementById(targetId);
+          if (!targetEl && targetId.startsWith('section-')) {
+            targetEl = document.getElementById('roadmap-sections');
+          }
+          if (!targetEl) return;
+
+          setActiveScrollspy(targetId);
+          scrollspyLockTarget = targetId;
+          if (scrollspyLockTimer) window.clearTimeout(scrollspyLockTimer);
+          scrollspyLockTimer = window.setTimeout(() => {
+            scrollspyLockTarget = null;
+            updateScrollspyActive();
+          }, 900);
+
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        if (needsExplore) {
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(scrollToTarget);
+          });
+        } else {
+          scrollToTarget();
         }
-        if (!targetEl) return;
-
-        setActiveScrollspy(targetId);
-        scrollspyLockTarget = targetId;
-        if (scrollspyLockTimer) window.clearTimeout(scrollspyLockTimer);
-        scrollspyLockTimer = window.setTimeout(() => {
-          scrollspyLockTarget = null;
-          updateScrollspyActive();
-        }, 700);
-
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         if (isMobileScrollspyView()) closeMobileScrollspyMenu();
       });
     });
@@ -10872,10 +11133,16 @@
       if (!floatingScrollspyEl.classList.contains('is-mobile-open')) return;
       if (!floatingScrollspyEl.contains(e.target)) closeMobileScrollspyMenu();
     });
+    function syncScrollspyForViewport() {
+      closeMobileScrollspyMenu();
+      if (!floatingScrollspyEl) return;
+      const currentTab = state.activeTab === 'roadmap' ? 'explore' : state.activeTab;
+      floatingScrollspyEl.classList.toggle('hidden', isMobileScrollspyView() ? false : currentTab !== 'explore');
+    }
     if (typeof scrollspyMobileMq.addEventListener === 'function') {
-      scrollspyMobileMq.addEventListener('change', closeMobileScrollspyMenu);
+      scrollspyMobileMq.addEventListener('change', syncScrollspyForViewport);
     } else if (typeof scrollspyMobileMq.addListener === 'function') {
-      scrollspyMobileMq.addListener(closeMobileScrollspyMenu);
+      scrollspyMobileMq.addListener(syncScrollspyForViewport);
     }
 
     window.addEventListener('scroll', scheduleScrollspyUpdate, { passive: true });
