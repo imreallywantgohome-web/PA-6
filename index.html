@@ -445,14 +445,14 @@
       #floating-scrollspy:not(.hidden) {
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
+        align-items: flex-end;
         top: auto;
-        left: 12px;
-        right: auto;
-        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        left: auto;
+        right: 16px;
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
         transform: none;
         width: auto;
-        max-width: min(228px, calc(100vw - 92px));
+        max-width: min(228px, calc(100vw - 32px));
         padding: 0;
         border-radius: 0;
         background: transparent;
@@ -550,6 +550,12 @@
       }
       #panel-roadmap:not(.hidden) {
         padding-bottom: 64px;
+      }
+    }
+    @media (min-width: 640px) and (max-width: 1023px) {
+      #floating-scrollspy:not(.hidden) {
+        right: 28px;
+        bottom: calc(132px + env(safe-area-inset-bottom, 0px));
       }
     }
     @media (max-width: 767px) {
@@ -2041,9 +2047,9 @@
       class="scrollspy-mobile-toggle"
       aria-expanded="false"
       aria-controls="scrollspy-menu-list"
-      aria-label="단계별 탐색 메뉴 열기"
+      aria-label="바로가기 메뉴 열기"
     >
-      <span>단계별 탐색</span>
+      <span>바로가기</span>
       <svg class="scrollspy-mobile-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
       </svg>
@@ -10172,7 +10178,7 @@
       floatingScrollspyEl.classList.remove('is-mobile-open');
       if (scrollspyMobileToggle) {
         scrollspyMobileToggle.setAttribute('aria-expanded', 'false');
-        scrollspyMobileToggle.setAttribute('aria-label', '단계별 탐색 메뉴 열기');
+        scrollspyMobileToggle.setAttribute('aria-label', '바로가기 메뉴 열기');
       }
     }
 
@@ -10182,7 +10188,7 @@
       floatingScrollspyEl.classList.toggle('is-mobile-open', willOpen);
       if (scrollspyMobileToggle) {
         scrollspyMobileToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        scrollspyMobileToggle.setAttribute('aria-label', willOpen ? '단계별 탐색 메뉴 닫기' : '단계별 탐색 메뉴 열기');
+        scrollspyMobileToggle.setAttribute('aria-label', willOpen ? '바로가기 메뉴 닫기' : '바로가기 메뉴 열기');
       }
     }
 
