@@ -619,9 +619,10 @@
       #roadmap-sections > [id^="section-"] {
         scroll-margin-top: 7.5rem;
       }
-      #user-auth-modal > div {
-        max-height: min(92dvh, 100%);
-        min-height: 0;
+      html.auth-sheet-lock,
+      html.auth-sheet-lock body {
+        overflow: hidden;
+        overscroll-behavior: none;
       }
       #user-login-form,
       #user-signup-form {
@@ -634,6 +635,21 @@
       #user-signup-form:not(.hidden) {
         flex: 1 1 auto;
         overflow-y: auto;
+      }
+    }
+    @media (max-width: 639px) {
+      #user-auth-modal:not(.hidden) {
+        align-items: flex-end;
+        padding: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      #user-auth-modal > div {
+        width: 100%;
+        max-height: 100%;
+        min-height: 0;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
       }
     }
     @media (max-width: 767px) {
@@ -1322,7 +1338,7 @@
     </section>
 
     <!-- 나만의 학년별 진로 로드맵 (커스텀 드래그 앤 드롭 보드) -->
-    <section id="my-roadmap-section" aria-label="나만의 학년별 진로 로드맵" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden mb-6 scroll-mt-6">
+    <section id="my-roadmap-section" aria-label="나만의 학년별 진로 로드맵" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden mb-6 scroll-mt-6">
       <!-- 상단 헤더 (항상 펼침) -->
       <div class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 min-w-0">
@@ -1480,7 +1496,7 @@
     </section>
 
     <!-- 전공기반 경력개발로드맵 참고표 (접이식 HTML 표 1개, 기본 접힘) -->
-    <section id="career-dev-roadmap-panel" aria-label="전공기반 경력개발로드맵 참고표" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden mb-6">
+    <section id="career-dev-roadmap-panel" aria-label="전공기반 경력개발로드맵 참고표" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden mb-6">
       <button
         id="career-dev-roadmap-toggle-btn"
         type="button"
@@ -1656,7 +1672,7 @@
     </section>
 
     <!-- 필터 영역 -->
-    <section id="career-filter-section" aria-label="진로 필터" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 mb-6 scroll-mt-6">
+    <section id="career-filter-section" aria-label="진로 필터" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 mb-6 scroll-mt-6">
       <div class="space-y-5">
         <!-- 학년 선택 -->
         <div>
@@ -1772,7 +1788,7 @@
     <div
       id="selection-status-banner"
       aria-live="polite"
-      class="mb-6 rounded-2xl border px-4 sm:px-5 py-3.5 transition"
+      class="hidden mb-6 rounded-2xl border px-4 sm:px-5 py-3.5 transition"
     ></div>
 
     <!-- 기존 메인 탭 2개 (상단 헤더 네비게이션으로 통합되어 숨김 유지) -->
@@ -1804,7 +1820,7 @@
     </div>
 
     <!-- 탭 1: 활동 탐색 결과 (전공과목 · 비교과 · 권장 자격증/실습) -->
-    <section id="panel-roadmap" role="tabpanel" aria-labelledby="tab-roadmap" class="space-y-8">
+    <section id="panel-roadmap" role="tabpanel" aria-labelledby="tab-roadmap" class="hidden space-y-8">
 
       <!-- 편입생 전용 핵심 안내 카드 (편입생 선택 시 자동 표시) -->
       <div
@@ -4408,10 +4424,10 @@
         state.activeTab = 'explore';
       } else if (tab && validTabs.includes(tab)) {
         state.activeTab = tab;
-      } else if (grade || status || track || urgent || params.get('q')) {
-        state.activeTab = 'explore';
       } else if (reviewTrack) {
         state.activeTab = 'reviews';
+      } else {
+        state.activeTab = 'home';
       }
       state.sortMode = sort === 'semester' ? 'semester' : 'status';
       state.keyword = params.get('q') || '';
@@ -9760,44 +9776,39 @@
       const sheet = userAuthModal.firstElementChild;
       if (sheet) sheet.style.maxHeight = '';
       userAuthModal.style.top = '';
+      userAuthModal.style.left = '';
+      userAuthModal.style.width = '';
       userAuthModal.style.height = '';
       userAuthModal.style.bottom = '';
+      userAuthModal.style.right = '';
+      document.documentElement.classList.remove('auth-sheet-lock');
     }
 
-    let authSheetAdjusted = false;
-
     function syncUserAuthSheetToKeyboard() {
-      if (!userAuthModal) return;
-      const sheet = userAuthModal.firstElementChild;
-      const vv = window.visualViewport;
-      const keyboardOpen = isMobileAuthLayout()
-        && vv
-        && !userAuthModal.classList.contains('hidden')
-        && (window.innerHeight - vv.height > 80);
-      if (!sheet || !keyboardOpen) {
-        if (authSheetAdjusted) {
-          resetUserAuthSheetViewport();
-          authSheetAdjusted = false;
-        }
+      if (!userAuthModal || userAuthModal.classList.contains('hidden')) return;
+      if (!isMobileAuthLayout()) {
+        resetUserAuthSheetViewport();
         return;
       }
-      authSheetAdjusted = true;
+      const sheet = userAuthModal.firstElementChild;
+      const vv = window.visualViewport;
+      document.documentElement.classList.add('auth-sheet-lock');
+      if (!vv) return;
       userAuthModal.style.top = (vv.offsetTop || 0) + 'px';
+      userAuthModal.style.left = (vv.offsetLeft || 0) + 'px';
+      userAuthModal.style.width = vv.width + 'px';
       userAuthModal.style.height = vv.height + 'px';
       userAuthModal.style.bottom = 'auto';
-      sheet.style.maxHeight = Math.max(240, vv.height - 12) + 'px';
+      userAuthModal.style.right = 'auto';
+      if (sheet) sheet.style.maxHeight = '100%';
     }
 
     function stabilizeMobileViewport() {
       if (!isMobileAuthLayout()) return;
       const activeEl = document.activeElement;
-      if (activeEl && /^(INPUT|TEXTAREA|SELECT)$/.test(activeEl.tagName)) {
+      if (activeEl && /^(INPUT|TEXTAREA|SELECT)$/.test(activeEl.tagName) && userAuthModal && userAuthModal.contains(activeEl)) {
         activeEl.blur();
       }
-      resetUserAuthSheetViewport();
-      window.requestAnimationFrame(() => {
-        window.scrollTo(0, window.scrollY || 0);
-      });
     }
 
     function openUserAuthModal(initialTab = 'login') {
@@ -9808,20 +9819,20 @@
       const wasHidden = userAuthModal.classList.contains('hidden');
       userAuthModal.classList.remove('hidden');
       if (wasHidden) setBodyScrollLock(true);
+      syncUserAuthSheetToKeyboard();
       window.setTimeout(() => {
         const focusEl = document.getElementById(initialTab === 'signup' ? 'user-signup-id' : 'user-login-id');
-        if (focusEl) focusEl.focus();
+        if (focusEl && !isMobileAuthLayout()) focusEl.focus();
         syncUserAuthSheetToKeyboard();
       }, 50);
     }
 
     function closeUserAuthModal() {
       if (!userAuthModal || userAuthModal.classList.contains('hidden')) return;
-      userAuthModal.classList.add('hidden');
-      setBodyScrollLock(false);
-      resetUserAuthSheetViewport();
-      authSheetAdjusted = false;
       stabilizeMobileViewport();
+      userAuthModal.classList.add('hidden');
+      resetUserAuthSheetViewport();
+      setBodyScrollLock(false);
     }
 
     if (window.visualViewport) {
@@ -9829,9 +9840,25 @@
       window.visualViewport.addEventListener('scroll', syncUserAuthSheetToKeyboard);
     }
     if (userAuthModal) {
-      userAuthModal.addEventListener('focusin', () => {
-        window.setTimeout(syncUserAuthSheetToKeyboard, 60);
+      userAuthModal.addEventListener('focusin', (e) => {
+        if (!isMobileAuthLayout()) return;
+        const field = e.target;
+        window.setTimeout(() => {
+          syncUserAuthSheetToKeyboard();
+          const scroller = field && field.closest ? field.closest('#user-login-form, #user-signup-form') : null;
+          if (scroller && field.getBoundingClientRect) {
+            const fieldRect = field.getBoundingClientRect();
+            const scrollerRect = scroller.getBoundingClientRect();
+            if (fieldRect.bottom > scrollerRect.bottom - 8 || fieldRect.top < scrollerRect.top + 8) {
+              scroller.scrollTop += fieldRect.top - scrollerRect.top - 12;
+            }
+          }
+        }, 80);
       });
+      userAuthModal.addEventListener('touchmove', (e) => {
+        if (!isMobileAuthLayout() || userAuthModal.classList.contains('hidden')) return;
+        if (e.target === userAuthModal) e.preventDefault();
+      }, { passive: false });
     }
 
     function getSharedSupabaseClient() {
