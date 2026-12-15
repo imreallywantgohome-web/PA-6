@@ -8,20 +8,23 @@ const CANDIDATE_LIST_URLS = [
   'https://wind.gachon.ac.kr/ko/program'
 ];
 const MAX_PAGES = Number(process.env.WIND_MAX_PAGES || 15);
+const DRY_RUN = process.argv.includes('--dry-run') || process.env.DRY_RUN === '1';
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim();
 const SUPABASE_SERVICE_ROLE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
-if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+if (!DRY_RUN && (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY)) {
   console.error(
     '[ERROR] 환경변수 SUPABASE_URL 또는 SUPABASE_SERVICE_ROLE_KEY가 설정되지 않았습니다.'
   );
   process.exit(1);
 }
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false }
-});
+const supabase = DRY_RUN
+  ? null
+  : createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
 
 /**
  * 날짜 문자열에서 YYYY-MM-DD 형식의 날짜 목록 추출
@@ -38,29 +41,91 @@ function extractIsoDates(text) {
   });
 }
 
+/**
+ * 마일리지 문자열 정규화
+ * - 아이콘 글자("m")만 잡힌 오류값 제거
+ * - 숫자 기반 "5점", "15점", "5~10점", "0점" 형식으로 통일
+ */
+function normalizeMileage(raw) {
+  const text = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  // 숫자 없이 "m", "M", "점" 등만 있는 경우 무효 처리
+  if (!/\d/.test(text)) return '';
+
+  // 범위 표기: "5~10점", "5 ~ 10"
+  const rangeMatch = text.match(/(\d+(?:\.\d+)?)\s*[~\-∼～]\s*(\d+(?:\.\d+)?)/);
+  if (rangeMatch) {
+    const min = Number(rangeMatch[1]);
+    const max = Number(rangeMatch[2]);
+    if (!Number.isNaN(min) && !Number.isNaN(max)) {
+      return min === max ? `${min}점` : `${Math.min(min, max)}~${Math.max(min, max)}점`;
+    }
+  }
+
+  // 단일 숫자: "m 5 점", "30점", "15"
+  const numMatch = text.match(/(\d+(?:\.\d+)?)/);
+  if (!numMatch) return '';
+  const val = Number(numMatch[1]);
+  if (Number.isNaN(val)) return '';
+  return `${val}점`;
+}
+
+/**
+ * 영문 요일을 한글 요일로 변환 (예: "2026.12.15(Tue)" -> "2026.12.15(화)")
+ */
+function localizeDayOfWeek(text) {
+  if (!text) return '';
+  const map = {
+    Sun: '일',
+    Mon: '월',
+    Tue: '화',
+    Wed: '수',
+    Thu: '목',
+    Fri: '금',
+    Sat: '토'
+  };
+  return String(text).replace(/\((Sun|Mon|Tue|Wed|Thu|Fri|Sat)\)/g, (_, d) => `(${map[d] || d})`);
+}
+
 const ALL_GRADES = ['1학년', '2학년', '3학년', '4학년', '편입생'];
 
 /**
  * WIND 모집대상/대상학년 텍스트를 표준 학년 배열로 파싱
- * 예: "2~4학년 재학생" -> ["2학년", "3학년", "4학년"]
+ * 예: "3학년, 4학년이상/전체 성별" -> ["3학년", "4학년"]
  *     "1학년, 2학년" -> ["1학년", "2학년"]
- *     "전체" / "전학년" -> ["1학년", "2학년", "3학년", "4학년", "편입생"]
+ *     "4학년이상" -> ["4학년"]
+ *     "전체 학년" -> ["1학년", "2학년", "3학년", "4학년", "편입생"]
  */
-function parseTargetGrades(rawText) {
+function parseTargetGrades(rawText, titleText = '') {
   let text = String(rawText || '').replace(/\s+/g, ' ').trim();
-  if (!text) return null;
+  const title = String(titleText || '').replace(/\s+/g, ' ').trim();
+
+  // "신입생 제외" / "1학년 제외" 같은 제외 조건 감지
+  const combinedForExclusion = `${text} ${title}`;
+  const excludeFreshman = /(?:신입생|1\s*학년)\s*제외/.test(combinedForExclusion);
 
   // "학년/성별" 값(예: "3학년, 4학년이상/전체 성별")에서 성별·캠퍼스·학과 부분 제거
   text = text.replace(/\/\s*(?:전체\s*성별|남|여|성별\s*무관).*$/i, '').trim();
   text = text.replace(/(?:전체\s*성별|전체\s*캠퍼스|전체\s*학과)/g, '').trim();
   // 연도-학기 표기(예: "2026-2학기", "26-1학기")가 학기 범위로 오인되지 않도록 제거
   text = text.replace(/(?:20)?\d{2}\s*[-.]\s*[12]\s*학기/g, ' ').trim();
+  // 제외 문구 자체("신입생 제외", "1학년 제외")는 긍정 매칭에서 오인되지 않도록 제거
+  text = text.replace(/(?:신입생|1\s*학년)\s*제외/g, ' ').trim();
+
+  const applyExclusion = (grades) => {
+    if (!grades) return null;
+    if (excludeFreshman) {
+      const filtered = grades.filter((g) => g !== '1학년');
+      return filtered.length > 0 ? filtered : grades;
+    }
+    return grades;
+  };
 
   if (!text) return null;
 
   // 명시적으로 전체/전학년/제한없음인 경우
   if (/(?:전\s*학년|전체\s*학년|전체\s*재학생|학년\s*무관|학년\s*제한\s*없음|제한\s*없음|무관|누구나)/.test(text)) {
-    return [...ALL_GRADES];
+    return applyExclusion([...ALL_GRADES]);
   }
 
   const found = new Set();
@@ -107,7 +172,7 @@ function parseTargetGrades(rawText) {
   }
 
   // 6) 키워드 기반 보강
-  if (/신입생|새내기/.test(text)) found.add('1학년');
+  if (!excludeFreshman && /신입생|새내기/.test(text)) found.add('1학년');
   if (/졸업예정|취업준비|고학년/.test(text)) {
     found.add('3학년');
     found.add('4학년');
@@ -120,12 +185,12 @@ function parseTargetGrades(rawText) {
   }
 
   if (found.size > 0) {
-    return ALL_GRADES.filter((g) => found.has(g));
+    return applyExclusion(ALL_GRADES.filter((g) => found.has(g)));
   }
 
   // "전체" 단독 표기 시 전학년으로 처리
   if (/^(?:전체|전체\s*대상)$/.test(text)) {
-    return [...ALL_GRADES];
+    return applyExclusion([...ALL_GRADES]);
   }
 
   return null;
@@ -161,6 +226,25 @@ function buildExternalId(detailUrl, title) {
 
 /**
  * Playwright 페이지에서 WIND 비교과 프로그램 카드/행 목록 파싱
+ * 실제 WIND DOM 구조:
+ * <ul data-role="list" class="columns-5">
+ *   <li>
+ *     <div data-module="eco" data-role="item" class="APPROACHING|OPEN|SCHEDULED|CLOSED">
+ *       <a href="/ko/program/all/view/7306">
+ *         <label class="APPROACHING"><b>임박</b> <i class="point">m</i>5</label>
+ *         <div class="content">
+ *           <div class="department">
+ *             <span class="institution">학생상담센터</span>
+ *             <span class="department"></span>
+ *           </div>
+ *           <div class="title_wrap"><b class="title">...</b></div>
+ *           <small class="date_layer"><span class="date_title">신청:</span> <time datetime="...">...</time> ~ <time datetime="...">...</time></small>
+ *           <small class="date_layer"><span class="date_title">운영:</span> <time datetime="...">...</time> ~ <time datetime="...">...</time></small>
+ *         </div>
+ *       </a>
+ *     </div>
+ *   </li>
+ * </ul>
  */
 async function extractProgramsFromPage(page) {
   return page.evaluate((baseUrl) => {
@@ -177,21 +261,22 @@ async function extractProgramsFromPage(page) {
       }
     };
 
-    // 1) WIND(iModule) 표준 카드 리스트 및 일반 게시판 목록 후보 셀렉터
+    // 1) WIND(iModule eco) 실제 카드 리스트 셀렉터 우선
     const itemSelectors = [
+      'ul[data-role="list"] > li',
+      'div[data-module="eco"][data-role="item"]',
+      'ul.columns-5 > li',
       'ul.columns-4 > li',
       'ul.columns-3 > li',
       'div[data-module="eco"] ul > li',
       '.program_list > li',
       '.program-list > li',
-      '.card-list > li',
       'table tbody tr'
     ];
 
     let containers = [];
     for (const sel of itemSelectors) {
       const found = Array.from(document.querySelectorAll(sel));
-      // 실제 프로그램 상세 링크(/view/)가 들어 있는 카드/행만 선택 (정렬 탭·페이지 버튼 제외)
       const valid = found.filter((el) => el.querySelector('a[href*="/view/"]'));
       if (valid.length > 0) {
         containers = valid;
@@ -199,7 +284,6 @@ async function extractProgramsFromPage(page) {
       }
     }
 
-    // 2) 위 셀렉터로 못 잡히면 상세 링크(a[href*="/view/"]) 기준으로 카드 부모 역탐색
     if (containers.length === 0) {
       const anchors = Array.from(document.querySelectorAll('a[href*="/view/"]')).filter((a) => {
         const href = a.getAttribute('href') || '';
@@ -217,74 +301,99 @@ async function extractProgramsFromPage(page) {
       const detailUrl = toAbsUrl(anchor.getAttribute('href'));
       if (!detailUrl || !/\/view\//i.test(detailUrl) || seenUrls.has(detailUrl)) continue;
 
-      const fullText = clean(el.innerText || el.textContent);
-      if (!fullText) continue;
+      const itemBox = el.querySelector('[data-role="item"]') || el;
+      const statusClass = String(itemBox.className || '').toUpperCase();
+      const isClosed = /\bCLOSED\b/.test(statusClass);
 
-      // 프로그램명 추출
+      // 프로그램명 추출 (.content .title_wrap b.title 우선)
       const titleEl =
-        el.querySelector('.title, .subject, b.title, strong.title, h3, h4, .tit, .name') || anchor;
+        el.querySelector('.content .title_wrap b.title') ||
+        el.querySelector('.content b.title') ||
+        el.querySelector('b.title, .title, .subject, h3, h4') ||
+        anchor;
       let title = clean(titleEl.textContent);
       if (!title || title.length < 2) title = clean(anchor.getAttribute('title') || '');
       if (!title) continue;
 
-      // 주관부서 추출
-      const deptEl = el.querySelector(
-        '.department, .dept, .institution, .agency, .org, .team, label.department, .sub_title'
-      );
-      let department = clean(deptEl ? deptEl.textContent : '');
+      // 주관부서 추출 (외부 div.department 전체가 아니라 span.institution / span.department만 추출)
+      const instEl = el.querySelector('.content .department span.institution, span.institution');
+      const subDeptEl = el.querySelector('.content .department span.department');
+      const instText = clean(instEl ? instEl.textContent : '');
+      const subDeptText = clean(subDeptEl ? subDeptEl.textContent : '');
+      let department = [instText, subDeptText].filter(Boolean).join(' ').trim();
       if (!department) {
-        const deptMatch = fullText.match(/(?:주관(?:부서|기관)?|운영부서|부서)\s*[:：]?\s*([가-힣A-Za-z0-9()·\s]{2,25})/);
-        if (deptMatch) department = clean(deptMatch[1]);
+        const detailLabel = el.querySelector('.detail .content label');
+        department = clean(detailLabel ? detailLabel.textContent : '');
       }
 
-      // 신청기간 / 운영기간 텍스트 분리 추출
-      const applyMatch = fullText.match(
-        /(?:신청(?:기간)?|모집(?:기간)?|접수(?:기간)?)\s*[:：]?\s*(20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}[^\n]*?(?:~|-)\s*20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}[^\n]*?)(?=\s*(?:운영|교육|활동|마일리지|대상|정원|$))/
-      );
-      const operateMatch = fullText.match(
-        /(?:운영(?:기간)?|교육(?:기간)?|활동(?:기간)?|진행(?:기간)?)\s*[:：]?\s*(20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}[^\n]*?(?:~|-)\s*20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2})/
-      );
-
-      // 마일리지 추출
-      const mileageEl = el.querySelector('.mileage, .point, .score, .badge_mileage');
-      let mileage = clean(mileageEl ? mileageEl.textContent : '');
-      if (!mileage) {
-        const mileageMatch = fullText.match(/(?:마일리지|포인트)\s*[:：]?\s*(\d+(?:\.\d+)?\s*(?:점|M|P)?)|(\d+\s*점)/);
-        if (mileageMatch) mileage = clean(mileageMatch[1] || mileageMatch[2]);
+      // 마일리지 추출: <label>...<i class="point">m</i>5</label> 에서 숫자까지 함께 추출
+      let mileage = '';
+      const pointIcon = el.querySelector('i.point');
+      if (pointIcon && pointIcon.parentElement) {
+        const labelText = clean(pointIcon.parentElement.textContent);
+        const mMatch = labelText.match(/m\s*(\d+(?:\.\d+)?)/i);
+        if (mMatch) {
+          mileage = `${mMatch[1]}점`;
+        }
       }
 
-      // 날짜 범위 후보 전체 (라벨 없는 경우 첫 번째 범위=신청기간, 두 번째 범위=운영기간으로 사용)
-      const rangeMatches = [
-        ...fullText.matchAll(
-          /(20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}(?:\([^)]+\))?(?:\s*\d{1,2}:\d{2})?\s*[~-]\s*20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}(?:\([^)]+\))?(?:\s*\d{1,2}:\d{2})?)/g
-        )
-      ].map((m) => clean(m[1]));
+      // 신청기간 / 운영기간 추출: small.date_layer 구조에서 직접 파싱
+      let applyStartIso = '';
+      let applyEndIso = '';
+      let applyText = '';
+      let operateText = '';
 
-      let applyText = applyMatch ? clean(applyMatch[1]) : '';
-      let operateText = operateMatch ? clean(operateMatch[1]) : '';
-      const unusedRanges = rangeMatches.filter((range) => range !== applyText && range !== operateText);
-      if (!applyText && unusedRanges[0]) applyText = unusedRanges[0];
-      if (!operateText && unusedRanges.length > 1) operateText = unusedRanges[1];
+      const dateLayers = Array.from(el.querySelectorAll('.content small.date_layer, small.date_layer'));
+      for (const layer of dateLayers) {
+        const labelText = clean(layer.querySelector('.date_title')?.textContent || '');
+        const timeEls = Array.from(layer.querySelectorAll('time'));
+        const layerFull = clean(layer.textContent).replace(/^(?:신청|모집|접수|운영|교육|활동|진행)\s*[:：]?\s*/, '');
 
-      // 목록 카드 내 대상/학년 텍스트 후보 추출
-      const targetEl = el.querySelector('.target, .grade, .audience, .eligibility, .info_target');
-      let targetAudience = clean(targetEl ? targetEl.textContent : '');
-      if (!targetAudience) {
-        const targetMatch = fullText.match(
-          /(?:대상\s*학년|모집\s*대상|신청\s*대상|참여\s*대상|지원\s*대상|대상)\s*[:：]?\s*([^\n·|]{2,40})/
-        );
-        if (targetMatch) targetAudience = clean(targetMatch[1]);
+        if (/신청|모집|접수/.test(labelText)) {
+          applyText = layerFull;
+          if (timeEls[0]) {
+            const dt = timeEls[0].getAttribute('datetime') || '';
+            const m = dt.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (m) applyStartIso = m[1];
+          }
+          if (timeEls[1]) {
+            const dt = timeEls[1].getAttribute('datetime') || '';
+            const m = dt.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (m) applyEndIso = m[1];
+          }
+        } else if (/운영|교육|활동|진행/.test(labelText)) {
+          operateText = layerFull;
+        }
+      }
+
+      // fallback: date_layer가 없는 특수 템플릿 대응
+      if (!applyText || !operateText) {
+        const fullText = clean(el.innerText || el.textContent);
+        if (!applyText) {
+          const applyMatch = fullText.match(
+            /(?:신청(?:기간)?|모집(?:기간)?|접수(?:기간)?)\s*[:：]?\s*(20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}[^\n]*?[~\-]\s*20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}(?:\([^)]+\))?)/
+          );
+          if (applyMatch) applyText = clean(applyMatch[1]);
+        }
+        if (!operateText) {
+          const operateMatch = fullText.match(
+            /(?:운영(?:기간)?|교육(?:기간)?|활동(?:기간)?|진행(?:기간)?)\s*[:：]?\s*(20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}[^\n]*?[~\-]\s*(?:20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}(?:\([^)]+\))?(?:\s*\d{1,2}:\d{2})?|\d{1,2}:\d{2}))/
+          );
+          if (operateMatch) operateText = clean(operateMatch[1]);
+        }
       }
 
       seenUrls.add(detailUrl);
       results.push({
         title,
         department,
+        applyStartIso,
+        applyEndIso,
         applyText,
         operatePeriod: operateText,
         mileage,
-        targetAudience,
-        detailUrl
+        detailUrl,
+        isClosed
       });
     }
 
@@ -293,73 +402,157 @@ async function extractProgramsFromPage(page) {
 }
 
 /**
- * 개별 WIND 상세 페이지(/view/...)에서 실제 모집대상/대상학년 추출
+ * 개별 WIND 상세 페이지(/view/...)에서 실제 학년/성별, 모집대상, 마일리지, 주관부서, 제목 추출
+ * 검색박스([data-role="searchbox"]) 내부 요소는 반드시 제외한다.
  */
-async function extractTargetAudienceFromDetailPage(page, detailUrl) {
+async function extractDetailsFromDetailPage(page, detailUrl) {
   try {
     const res = await page.goto(detailUrl, { waitUntil: 'domcontentloaded', timeout: 20000 });
-    if (!res || res.status() >= 400) return '';
-    await page.waitForTimeout(500);
+    if (!res || res.status() >= 400) return null;
+    await page.waitForTimeout(350);
 
     return await page.evaluate(() => {
       const clean = (str) => String(str || '').replace(/\s+/g, ' ').trim();
-      // WIND 상세 페이지 실제 라벨: "학년/성별" (최우선), "대상학년", "모집대상" 등
-      const gradeLabelRegex = /^(?:학년\s*\/\s*성별|대상\s*학년|참여\s*학년|신청\s*학년|학년)$/;
-      const generalLabelRegex = /^(?:모집\s*대상|신청\s*대상|참여\s*대상|지원\s*대상|수강\s*대상|참가\s*대상|대상)$/;
+      const inSearchbox = (el) => Boolean(el && el.closest('[data-role="searchbox"], .searchbox'));
 
-      const gradeCandidates = [];
-      const generalCandidates = [];
+      // 1) 프로그램 제목 (상세 상단 <h4>)
+      const h4 = Array.from(document.querySelectorAll('h4')).find((el) => !inSearchbox(el) && clean(el.textContent));
+      const title = h4 ? clean(h4.textContent) : '';
 
-      const pushByLabel = (label, val) => {
-        if (!val) return;
-        if (gradeLabelRegex.test(label)) gradeCandidates.push(val);
-        else if (generalLabelRegex.test(label)) generalCandidates.push(val);
-      };
+      // 2) 주관부서 (.box .info .department a)
+      const deptLink = Array.from(document.querySelectorAll('.box .info .department a, .info .department a')).find(
+        (el) => !inSearchbox(el) && clean(el.textContent)
+      );
+      const department = deptLink ? clean(deptLink.textContent) : '';
 
-      // 1) dt / dd 구조
+      // 3) 마일리지: 상단 <label class="point"><i>m</i> 5 점</label> 우선, 없으면 topic 목록 <small><i>m</i>5 점</small>
+      let mileageRaw = '';
+      const pointLabel = Array.from(document.querySelectorAll('label.point')).find((el) => !inSearchbox(el));
+      if (pointLabel) {
+        const ptText = clean(pointLabel.textContent);
+        const m = ptText.match(/(\d+(?:\.\d+)?)\s*점?/);
+        if (m) mileageRaw = `${m[1]}점`;
+      }
+
+      if (!mileageRaw) {
+        // 멀티 토픽 프로그램 (예: 릴레이 현직자 직무 특강): 열려 있는 토픽 우선, 없으면 전체 토픽
+        const openTopics = Array.from(
+          document.querySelectorAll('form[data-role="topic"] li[data-open="1"] b small')
+        );
+        const allTopics = Array.from(document.querySelectorAll('form[data-role="topic"] li b small'));
+        const topicNodes = openTopics.length > 0 ? openTopics : allTopics;
+        const nums = [];
+        for (const node of topicNodes) {
+          const txt = clean(node.textContent);
+          const m = txt.match(/(\d+(?:\.\d+)?)\s*점/);
+          if (m) nums.push(Number(m[1]));
+        }
+        if (nums.length > 0) {
+          const unique = [...new Set(nums)].sort((a, b) => a - b);
+          mileageRaw = unique.length === 1 ? `${unique[0]}점` : `${unique[0]}~${unique[unique.length - 1]}점`;
+        }
+      }
+
+      // 4) 상단 메타 리스트 (모집대상 / 학년/성별 / 캠퍼스 / 학과)
+      // h4 바로 아래 <ul>의 <li><label>...</label><span>...</span></li> 구조에서 직접 추출
+      const meta = {};
+      const headerUl = h4 && h4.nextElementSibling && h4.nextElementSibling.tagName === 'UL'
+        ? h4.nextElementSibling
+        : null;
+
+      const metaLis = headerUl
+        ? Array.from(headerUl.querySelectorAll(':scope > li'))
+        : Array.from(document.querySelectorAll('li')).filter((li) => !inSearchbox(li) && li.querySelector(':scope > label') && li.querySelector(':scope > span'));
+
+      for (const li of metaLis) {
+        const lblEl = li.querySelector(':scope > label');
+        const valEl = li.querySelector(':scope > span');
+        if (!lblEl || !valEl) continue;
+        const label = clean(lblEl.textContent).replace(/[:：]$/, '');
+        const value = clean(valEl.textContent);
+        if (label && value && !meta[label]) {
+          meta[label] = value;
+        }
+      }
+
+      // dt/dd 및 th/td 보조 추출 (특수 템플릿 대비)
       for (const dt of document.querySelectorAll('dt')) {
+        if (inSearchbox(dt)) continue;
         const label = clean(dt.textContent).replace(/[:：]$/, '');
         const dd = dt.nextElementSibling;
-        if (dd && dd.tagName === 'DD') {
-          pushByLabel(label, clean(dd.textContent));
+        if (label && dd && dd.tagName === 'DD' && !meta[label]) {
+          meta[label] = clean(dd.textContent);
         }
       }
-
-      // 2) th / td 표 구조
       for (const th of document.querySelectorAll('th')) {
+        if (inSearchbox(th)) continue;
         const label = clean(th.textContent).replace(/[:：]$/, '');
         const td = th.nextElementSibling;
-        if (td && td.tagName === 'TD') {
-          pushByLabel(label, clean(td.textContent));
+        if (label && td && td.tagName === 'TD' && !meta[label]) {
+          meta[label] = clean(td.textContent);
         }
       }
 
-      // 3) iModule eco 리스트/행 구조 ("학년/성별  3학년, 4학년이상/전체 성별")
-      for (const el of document.querySelectorAll('li, .item, .info-row, tr, div.row, p')) {
-        const txt = clean(el.innerText || el.textContent);
-        if (!txt || txt.length > 140) continue;
-        const gm = txt.match(/^(?:학년\s*\/\s*성별|대상\s*학년|학년)\s*[:：]?\s*(.+)$/);
-        if (gm && gm[1]) {
-          gradeCandidates.push(clean(gm[1]));
-          continue;
-        }
-        const m = txt.match(/^(?:모집\s*대상|신청\s*대상|참여\s*대상|지원\s*대상)\s*[:：]?\s*(.+)$/);
-        if (m && m[1]) {
-          generalCandidates.push(clean(m[1]));
-        }
-      }
-
-      // "학년/성별" 등에서 추출된 값을 최우선 반환
-      if (gradeCandidates.length > 0) {
-        return gradeCandidates[0].replace(/\/\s*(?:전체\s*성별|남|여|성별\s*무관).*$/i, '').trim();
-      }
-      const withGrade = generalCandidates.find((c) => /[1-4]\s*학년|신입생|편입생|전\s*학년|전체\s*학년/.test(c));
-      return withGrade || generalCandidates[0] || '';
+      return {
+        title,
+        department,
+        mileageRaw,
+        gradeGender: meta['학년/성별'] || meta['대상학년'] || meta['대상 학년'] || '',
+        recruitTarget: meta['모집대상'] || meta['모집 대상'] || meta['신청대상'] || '',
+        campus: meta['캠퍼스'] || '',
+        majorDept: meta['학과'] || ''
+      };
     });
   } catch (err) {
-    console.log(`[WARN] 상세 페이지 대상 학년 조회 실패 (${detailUrl}): ${err.message}`);
-    return '';
+    console.log(`[WARN] 상세 페이지 조회 실패 (${detailUrl}): ${err.message}`);
+    return null;
   }
+}
+
+/**
+ * 상세 페이지 메타 정보로 읽기 쉬운 target_audience 문자열 생성
+ */
+function buildTargetAudienceText(detail) {
+  if (!detail) return '';
+  const gradePart = String(detail.gradeGender || '')
+    .replace(/\/\s*(?:전체\s*성별|남|여|성별\s*무관).*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const targetPart = String(detail.recruitTarget || '').replace(/\s+/g, ' ').trim();
+  const campusPart = String(detail.campus || '').replace(/\s+/g, ' ').trim();
+  const majorPart = String(detail.majorDept || '').replace(/\s+/g, ' ').trim();
+
+  const extras = [];
+  if (targetPart) extras.push(targetPart);
+  if (campusPart && !/^전체\s*캠퍼스$/.test(campusPart)) extras.push(campusPart);
+  if (majorPart && !/^전체\s*학과$/.test(majorPart)) extras.push(majorPart);
+
+  if (gradePart && extras.length > 0) {
+    return `${gradePart} (${extras.join(' · ')})`;
+  }
+  return gradePart || extras.join(' · ') || '';
+}
+
+function buildRowFromListItem(item) {
+  const externalId = buildExternalId(item.detailUrl, item.title);
+  const dates = extractIsoDates(item.applyText);
+  const applyStart = item.applyStartIso || dates[0] || null;
+  const applyEnd = item.applyEndIso || dates[1] || dates[0] || null;
+  const parsedGrades = parseTargetGrades(item.title, item.title);
+
+  return {
+    external_id: externalId,
+    title: item.title,
+    department: item.department || '가천대학교 WIND',
+    apply_start_date: applyStart,
+    apply_end_date: applyEnd,
+    operate_period: localizeDayOfWeek(item.operatePeriod || ''),
+    mileage: normalizeMileage(item.mileage),
+    detail_url: item.detailUrl,
+    target_audience: '',
+    target_grades: parsedGrades || [],
+    updated_at: new Date().toISOString()
+  };
 }
 
 async function crawlWindPrograms() {
@@ -376,7 +569,7 @@ async function crawlWindPrograms() {
   const collected = new Map();
 
   try {
-    // 1) 접근 가능한 목록 URL 패턴 탐색
+    // 1) 접근 가능한 목록 URL 패턴 탐색 (1페이지)
     let activeListBase = null;
     for (const candidate of CANDIDATE_LIST_URLS) {
       const targetUrl = candidate.endsWith('/') ? `${candidate}1` : candidate;
@@ -387,29 +580,17 @@ async function crawlWindPrograms() {
           console.log(`[WARN] HTTP ${res ? res.status() : 'NO_RESPONSE'} - 다음 후보 시도`);
           continue;
         }
-        await page.waitForTimeout(1500);
+        await page.waitForTimeout(1200);
         const items = await extractProgramsFromPage(page);
         console.log(`[INFO] ${targetUrl} 에서 ${items.length}건 감지`);
         if (items.length > 0) {
           activeListBase = candidate;
           for (const item of items) {
-            const dates = extractIsoDates(item.applyText);
-            const externalId = buildExternalId(item.detailUrl, item.title);
-            const parsedGrades =
-              parseTargetGrades(item.targetAudience) || parseTargetGrades(item.title);
-            collected.set(externalId, {
-              external_id: externalId,
-              title: item.title,
-              department: item.department || '가천대학교 WIND',
-              apply_start_date: dates[0] || null,
-              apply_end_date: dates[1] || dates[0] || null,
-              operate_period: item.operatePeriod || '',
-              mileage: item.mileage || '',
-              detail_url: item.detailUrl,
-              target_audience: item.targetAudience || '',
-              target_grades: parsedGrades || [],
-              updated_at: new Date().toISOString()
-            });
+            if (item.isClosed) continue;
+            const row = buildRowFromListItem(item);
+            if (!collected.has(row.external_id)) {
+              collected.set(row.external_id, row);
+            }
           }
           break;
         }
@@ -419,40 +600,37 @@ async function crawlWindPrograms() {
     }
 
     // 2) 페이지네이션 URL인 경우 2 ~ MAX_PAGES 추가 수집
+    //    (다회차 프로그램이 한 페이지를 채워 신규 건수가 0이어도, 전체가 마감(CLOSED) 페이지가 나올 때까지 계속 탐색)
     if (activeListBase && activeListBase.endsWith('/')) {
+      let consecutiveClosedPages = 0;
       for (let pageNum = 2; pageNum <= MAX_PAGES; pageNum++) {
         const pageUrl = `${activeListBase}${pageNum}`;
         console.log(`[INFO] 추가 페이지 크롤링: ${pageUrl}`);
         try {
           const res = await page.goto(pageUrl, { waitUntil: 'networkidle', timeout: 30000 });
           if (!res || res.status() >= 400) break;
-          await page.waitForTimeout(1000);
+          await page.waitForTimeout(800);
           const items = await extractProgramsFromPage(page);
-          console.log(`[INFO] 페이지 ${pageNum}: ${items.length}건 감지`);
+          const activeItems = items.filter((it) => !it.isClosed);
+          console.log(`[INFO] 페이지 ${pageNum}: 전체 ${items.length}건 중 모집/예정 ${activeItems.length}건`);
           if (items.length === 0) break;
 
-          let addedCount = 0;
-          for (const item of items) {
-            const externalId = buildExternalId(item.detailUrl, item.title);
-            if (!collected.has(externalId)) addedCount++;
-            const dates = extractIsoDates(item.applyText);
-            const parsedGrades =
-              parseTargetGrades(item.targetAudience) || parseTargetGrades(item.title);
-            collected.set(externalId, {
-              external_id: externalId,
-              title: item.title,
-              department: item.department || '가천대학교 WIND',
-              apply_start_date: dates[0] || null,
-              apply_end_date: dates[1] || dates[0] || null,
-              operate_period: item.operatePeriod || '',
-              mileage: item.mileage || '',
-              detail_url: item.detailUrl,
-              target_audience: item.targetAudience || '',
-              target_grades: parsedGrades || [],
-              updated_at: new Date().toISOString()
-            });
+          for (const item of activeItems) {
+            const row = buildRowFromListItem(item);
+            if (!collected.has(row.external_id)) {
+              collected.set(row.external_id, row);
+            }
           }
-          if (addedCount === 0) break;
+
+          if (activeItems.length === 0) {
+            consecutiveClosedPages++;
+            if (consecutiveClosedPages >= 1) {
+              console.log(`[INFO] 페이지 ${pageNum}부터 모두 마감 공고이므로 목록 탐색 종료`);
+              break;
+            }
+          } else {
+            consecutiveClosedPages = 0;
+          }
         } catch (err) {
           console.log(`[WARN] 페이지 ${pageNum} 건너뜀: ${err.message}`);
           break;
@@ -468,36 +646,43 @@ async function crawlWindPrograms() {
       const items = await extractProgramsFromPage(page);
       console.log(`[INFO] 메인 페이지에서 ${items.length}건 감지`);
       for (const item of items) {
-        const externalId = buildExternalId(item.detailUrl, item.title);
-        const dates = extractIsoDates(item.applyText);
-        const parsedGrades =
-          parseTargetGrades(item.targetAudience) || parseTargetGrades(item.title);
-        collected.set(externalId, {
-          external_id: externalId,
-          title: item.title,
-          department: item.department || '가천대학교 WIND',
-          apply_start_date: dates[0] || null,
-          apply_end_date: dates[1] || dates[0] || null,
-          operate_period: item.operatePeriod || '',
-          mileage: item.mileage || '',
-          detail_url: item.detailUrl,
-          target_audience: item.targetAudience || '',
-          target_grades: parsedGrades || [],
-          updated_at: new Date().toISOString()
-        });
+        if (item.isClosed) continue;
+        const row = buildRowFromListItem(item);
+        if (!collected.has(row.external_id)) {
+          collected.set(row.external_id, row);
+        }
       }
     }
 
-    // 4) 각 프로그램 상세 페이지(/view/...)를 순회해 실제 모집대상/대상학년 보강
+    // 4) 각 프로그램 상세 페이지(/view/...)를 순회해 실제 대상학년·모집대상·마일리지·주관부서 정밀 보강
     const entries = Array.from(collected.values());
-    console.log(`[INFO] 상세 페이지 대상 학년 확인 시작 (${entries.length}건)`);
+    console.log(`[INFO] 상세 페이지 정밀 추출 시작 (${entries.length}건)`);
     for (const row of entries) {
       if (!row.detail_url) continue;
-      const detailTargetText = await extractTargetAudienceFromDetailPage(page, row.detail_url);
-      if (detailTargetText) {
-        row.target_audience = detailTargetText;
-        const parsed = parseTargetGrades(detailTargetText) || parseTargetGrades(row.title);
-        if (parsed) row.target_grades = parsed;
+      const detail = await extractDetailsFromDetailPage(page, row.detail_url);
+      if (!detail) continue;
+
+      if (detail.title) row.title = detail.title;
+      if (detail.department) row.department = detail.department;
+
+      // 마일리지: 상세 페이지 값 우선, 없으면 목록 카드 값 유지
+      const detailMileage = normalizeMileage(detail.mileageRaw);
+      if (detailMileage) {
+        row.mileage = detailMileage;
+      }
+
+      // 대상 학년 & 원문 모집대상
+      const audienceText = buildTargetAudienceText(detail);
+      if (audienceText) {
+        row.target_audience = audienceText;
+      }
+
+      const parsedGrades =
+        parseTargetGrades(detail.gradeGender, row.title) ||
+        parseTargetGrades(detail.recruitTarget, row.title) ||
+        parseTargetGrades(row.title, row.title);
+      if (parsedGrades && parsedGrades.length > 0) {
+        row.target_grades = parsedGrades;
       }
     }
   } finally {
@@ -508,7 +693,7 @@ async function crawlWindPrograms() {
 }
 
 async function main() {
-  console.log('[START] 가천대학교 WIND 비교과 크롤링 시작');
+  console.log(`[START] 가천대학교 WIND 비교과 크롤링 시작${DRY_RUN ? ' (DRY_RUN)' : ''}`);
   const rows = await crawlWindPrograms();
 
   if (rows.length === 0) {
@@ -518,7 +703,16 @@ async function main() {
     return;
   }
 
-  console.log(`[INFO] 총 ${rows.length}건 수집 완료. 샘플 1건:`, rows[0]);
+  console.log(`[INFO] 총 ${rows.length}건 수집 완료.`);
+
+  if (DRY_RUN) {
+    for (const r of rows) {
+      console.log(
+        `  - ${r.external_id} | 마일리지=${r.mileage || '없음'} | 학년=[${r.target_grades.join(',')}] | 대상=${r.target_audience} | 주관=${r.department} | 신청=${r.apply_start_date}~${r.apply_end_date} | 운영=${r.operate_period} | ${r.title}`
+      );
+    }
+    return;
+  }
 
   const { data, error } = await supabase
     .from('wind_programs')

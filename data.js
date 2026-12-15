@@ -31,7 +31,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M02",
@@ -60,7 +60,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M03",
@@ -89,7 +89,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M04",
@@ -118,7 +118,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M05",
@@ -145,7 +145,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M06",
@@ -173,7 +173,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M07",
@@ -201,7 +201,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M08",
@@ -228,7 +228,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M09",
@@ -256,7 +256,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M10",
@@ -285,7 +285,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M11",
@@ -311,7 +311,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M12",
@@ -338,7 +338,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M13",
@@ -365,7 +365,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M14",
@@ -392,7 +392,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M15",
@@ -419,7 +419,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M16",
@@ -447,7 +447,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M17",
@@ -475,7 +475,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M18",
@@ -503,7 +503,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M19",
@@ -531,7 +531,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M20",
@@ -559,7 +559,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M21",
@@ -588,7 +588,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M22",
@@ -616,7 +616,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M23",
@@ -643,7 +643,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M24",
@@ -670,7 +670,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M25",
@@ -699,7 +699,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M26",
@@ -727,7 +727,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M27",
@@ -754,7 +754,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M28",
@@ -781,7 +781,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M29",
@@ -809,7 +809,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M30",
@@ -837,7 +837,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M31",
@@ -865,7 +865,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M32",
@@ -894,7 +894,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M33",
@@ -922,7 +922,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M34",
@@ -950,7 +950,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M35",
@@ -979,7 +979,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "M36",
@@ -1007,7 +1007,7 @@ const ROADMAP_ITEMS = [
     "approved": true,
     "source_name": "가천대학교 행정학과 교과과정 안내",
     "source_url": "https://ibook.gachon.ac.kr/Viewer/R6Y9FSYNJZMO",
-    "updated_at": "2026.12.13"
+    "updated_at": "2026.12.11"
   },
   {
     "id": "E01",
