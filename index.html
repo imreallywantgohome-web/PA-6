@@ -451,22 +451,35 @@
         right: 16px;
         bottom: calc(76px + env(safe-area-inset-bottom, 0px));
         transform: none;
-        width: auto;
+        width: fit-content;
         max-width: min(228px, calc(100vw - 32px));
         padding: 0;
         border-radius: 0;
         background: transparent;
+        border: 0;
         border-color: transparent;
         box-shadow: none;
         overflow: visible;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        filter: none;
+      }
+      #floating-scrollspy.is-mobile-open:not(.hidden) {
+        width: min(228px, calc(100vw - 32px));
       }
       #floating-scrollspy:hover,
       #floating-scrollspy:focus-within {
-        width: auto;
+        width: fit-content;
         padding: 0;
         background: transparent;
         border-color: transparent;
         box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      #floating-scrollspy.is-mobile-open:hover,
+      #floating-scrollspy.is-mobile-open:focus-within {
+        width: min(228px, calc(100vw - 32px));
       }
       #floating-scrollspy .scrollspy-header {
         display: none !important;
@@ -475,18 +488,21 @@
         display: flex;
         flex-direction: column;
         gap: 2px;
-        width: 100%;
+        width: 0;
+        min-width: 0;
+        max-width: 0;
         max-height: 0;
         opacity: 0;
         overflow: hidden;
         pointer-events: none;
         margin: 0;
-        padding: 0 8px;
-        border: 1px solid transparent;
+        padding: 0;
+        border: 0;
         border-radius: 16px;
-        background: #ffffff;
+        background: transparent;
         box-shadow: none;
         transform: translateY(8px);
+        visibility: hidden;
         transition:
           max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
           opacity 0.22s ease,
@@ -496,15 +512,19 @@
           border-color 0.22s ease;
       }
       #floating-scrollspy.is-mobile-open .scrollspy-list {
+        width: 100%;
+        max-width: none;
         max-height: 280px;
         opacity: 1;
         overflow: hidden;
         pointer-events: auto;
         margin: 0 0 8px;
         padding: 8px;
-        border-color: rgba(226, 232, 240, 0.95);
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        background: #ffffff;
         box-shadow: 0 12px 28px -10px rgba(0, 37, 84, 0.22);
         transform: translateY(0);
+        visibility: visible;
       }
       #floating-scrollspy .scrollspy-list > li {
         flex: none;
@@ -559,24 +579,32 @@
       }
     }
     @media (max-width: 767px) {
+      #main-app > header:has(#top-notif-popover:not(.hidden)) {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        overflow: visible;
+      }
       #top-notif-popover:not(.hidden) {
         position: fixed;
         left: 12px;
         right: 12px;
-        top: auto;
-        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        top: calc(env(safe-area-inset-top, 0px) + 7.25rem);
+        bottom: auto;
         width: auto;
         max-width: none;
-        max-height: min(70dvh, calc(100dvh - 5.5rem));
+        max-height: calc(100dvh - 8rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
         margin-top: 0;
         display: flex;
         flex-direction: column;
+        overflow: hidden;
         z-index: 60;
       }
       #top-notif-list {
         max-height: none;
         flex: 1 1 auto;
         min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -711,13 +739,23 @@
               <!-- 알림 타이틀 & 모두 읽음 버튼 -->
               <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-white">
                 <span class="text-xs sm:text-[13px] font-extrabold text-slate-900">알림</span>
-                <button
-                  id="top-notif-mark-all-btn"
-                  type="button"
-                  class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 transition"
-                >
-                  모두 읽은 상태로 표시
-                </button>
+                <div class="flex items-center gap-3 shrink-0">
+                  <button
+                    id="top-notif-mark-all-btn"
+                    type="button"
+                    class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 transition"
+                  >
+                    모두 읽은 상태로 표시
+                  </button>
+                  <button
+                    id="top-notif-close-btn"
+                    type="button"
+                    class="md:hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition"
+                    aria-label="알림 닫기"
+                  >
+                    닫기
+                  </button>
+                </div>
               </div>
 
               <!-- 새로운 알림 구분 바 -->
@@ -6141,6 +6179,7 @@
     const topNotifList = document.getElementById('top-notif-list');
     const topNotifUnreadLabel = document.getElementById('top-notif-unread-label');
     const topNotifMarkAllBtn = document.getElementById('top-notif-mark-all-btn');
+    const topNotifCloseBtn = document.getElementById('top-notif-close-btn');
     const topNotifFooterBtn = document.getElementById('top-notif-footer-btn');
     const NOTIF_READ_STORAGE_KEY = 'gachon_pa_read_notifs_v1';
 
@@ -6343,6 +6382,22 @@
       if (willOpen) renderNotificationPopover();
       topNotifPopover.classList.toggle('hidden', !willOpen);
       topNavNoticeBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      const isMobileNotif = window.matchMedia('(max-width: 767px)').matches;
+      if (isMobileNotif) {
+        if (willOpen) {
+          const headerEl = document.querySelector('#main-app > header');
+          const headerBottom = headerEl ? Math.ceil(headerEl.getBoundingClientRect().bottom) : 116;
+          const topOffset = headerBottom + 8;
+          topNotifPopover.style.top = `${topOffset}px`;
+          topNotifPopover.style.maxHeight = `calc(100dvh - ${topOffset + 12}px - env(safe-area-inset-bottom, 0px))`;
+        } else {
+          topNotifPopover.style.top = '';
+          topNotifPopover.style.maxHeight = '';
+        }
+        return;
+      }
+      topNotifPopover.style.top = '';
+      topNotifPopover.style.maxHeight = '';
       if (willOpen && !wasOpen) setBodyScrollLock(true);
       if (!willOpen && wasOpen) setBodyScrollLock(false);
     }
@@ -6357,6 +6412,12 @@
           buildAppNotifications().forEach((n) => readNotifIds.add(n.id));
           saveReadNotifIds();
           renderNotificationPopover();
+        });
+      }
+      if (topNotifCloseBtn) {
+        topNotifCloseBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleNotifPopover(false);
         });
       }
       if (topNotifFooterBtn) {
