@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>가천대 행정학과 「학년별 진로 경로 시스템」</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23004494'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='16' font-family='sans-serif' font-weight='700'%3E행%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -639,11 +639,20 @@
     }
     @media (max-width: 639px) {
       #user-auth-modal:not(.hidden) {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100dvh;
+        margin: 0;
         align-items: stretch;
         justify-content: stretch;
         padding: 0;
         overflow: hidden;
         overscroll-behavior: none;
+        background: #ffffff;
       }
       #user-auth-modal > div {
         width: 100%;
@@ -651,6 +660,7 @@
         max-height: 100%;
         min-height: 0;
         border-radius: 0;
+        border: 0;
       }
     }
     @media (max-width: 767px) {
@@ -9775,25 +9785,36 @@
       userAuthModal.style.height = '';
       userAuthModal.style.bottom = '';
       userAuthModal.style.right = '';
+      userAuthModal.style.transform = '';
+      userAuthModal.style.background = '';
       document.documentElement.classList.remove('auth-sheet-lock');
+    }
+
+    function isPhoneAuthLayout() {
+      return window.matchMedia('(max-width: 639px)').matches;
     }
 
     function syncUserAuthSheetToKeyboard() {
       if (!userAuthModal || userAuthModal.classList.contains('hidden')) return;
-      if (!isMobileAuthLayout()) {
+      if (!isPhoneAuthLayout()) {
         resetUserAuthSheetViewport();
         return;
       }
       const sheet = userAuthModal.firstElementChild;
       const vv = window.visualViewport;
+      const offsetTop = vv ? vv.offsetTop : 0;
+      const offsetLeft = vv ? vv.offsetLeft : 0;
+      const height = vv ? vv.height : window.innerHeight;
+      const width = vv ? vv.width : window.innerWidth;
       document.documentElement.classList.add('auth-sheet-lock');
-      if (!vv) return;
-      userAuthModal.style.top = (vv.offsetTop || 0) + 'px';
-      userAuthModal.style.left = (vv.offsetLeft || 0) + 'px';
-      userAuthModal.style.width = vv.width + 'px';
-      userAuthModal.style.height = vv.height + 'px';
-      userAuthModal.style.bottom = 'auto';
+      userAuthModal.style.top = '0px';
+      userAuthModal.style.left = '0px';
       userAuthModal.style.right = 'auto';
+      userAuthModal.style.bottom = 'auto';
+      userAuthModal.style.width = width + 'px';
+      userAuthModal.style.height = height + 'px';
+      userAuthModal.style.transform = 'translate(' + offsetLeft + 'px, ' + offsetTop + 'px)';
+      userAuthModal.style.background = '#ffffff';
       if (sheet) {
         sheet.style.height = '100%';
         sheet.style.maxHeight = '100%';
@@ -9820,7 +9841,7 @@
       if (wasHidden) {
         const y = window.scrollY || window.pageYOffset || 0;
         document.body.dataset.scrollY = String(y);
-        if (isMobileAuthLayout()) {
+        if (isPhoneAuthLayout()) {
           document.body.classList.add('modal-open');
           document.documentElement.classList.add('auth-sheet-lock');
           authScrollLockedWithoutFixed = true;
@@ -9855,6 +9876,11 @@
       window.visualViewport.addEventListener('resize', syncUserAuthSheetToKeyboard);
       window.visualViewport.addEventListener('scroll', syncUserAuthSheetToKeyboard);
     }
+    window.addEventListener('scroll', () => {
+      if (!authScrollLockedWithoutFixed) return;
+      const y = Number(document.body.dataset.scrollY || 0);
+      if (Math.abs((window.scrollY || 0) - y) > 1) window.scrollTo(0, y);
+    }, { passive: true });
     if (userAuthModal) {
       userAuthModal.addEventListener('focusin', (e) => {
         if (!isMobileAuthLayout()) return;
