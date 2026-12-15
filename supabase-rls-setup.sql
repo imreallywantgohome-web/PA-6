@@ -108,13 +108,17 @@ CREATE POLICY "my_career_roadmaps_update_own"
 
 -- =====================================================================
 -- 5) 공용 진로 로드맵 기준정보 (roadmap_items) RLS 정책
---    (모든 방문자 조회 가능 / 등록·수정은 DB 승인 관리자만 허용)
+--    (모든 방문자 조회 가능 / 등록·수정·삭제는 DB 승인 관리자(user_roles)만 허용)
 -- =====================================================================
 ALTER TABLE public.roadmap_items ENABLE ROW LEVEL SECURITY;
 
 GRANT SELECT ON public.roadmap_items TO anon, authenticated;
 REVOKE INSERT, UPDATE, DELETE ON public.roadmap_items FROM anon;
-GRANT INSERT, UPDATE ON public.roadmap_items TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.roadmap_items TO authenticated;
+
+-- 과거 정책(admin_users 참조) 정리
+DROP POLICY IF EXISTS "roadmap_public_read" ON public.roadmap_items;
+DROP POLICY IF EXISTS "roadmap_admin_write" ON public.roadmap_items;
 
 DROP POLICY IF EXISTS "roadmap_items_select_public" ON public.roadmap_items;
 CREATE POLICY "roadmap_items_select_public"
@@ -134,6 +138,12 @@ CREATE POLICY "roadmap_items_update_admin"
   TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "roadmap_items_delete_admin" ON public.roadmap_items;
+CREATE POLICY "roadmap_items_delete_admin"
+  ON public.roadmap_items FOR DELETE
+  TO authenticated
+  USING (public.is_admin());
 
 -- =====================================================================
 -- 6) 관리자 별도 승인 (관리자로 지정할 이메일로 바꿔 아래 3줄만 실행하세요)

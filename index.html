@@ -1079,7 +1079,7 @@
                   <span id="report-count-pill" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">접수 0건</span>
                 </div>
                 <p class="text-xs text-slate-500 leading-relaxed">
-                  깨진 링크·정보 수정과, 목록에 없는 비교과·실습 수요를 익명으로 남겨 주세요.
+                  깨진 링크·정보 수정, 원하는 프로그램, 졸업생 Q&A 신청을 익명으로 남겨 주세요.
                 </p>
               </div>
               <button
@@ -2745,16 +2745,25 @@
             <h3 class="text-sm font-extrabold text-gachon-900">회원 계정 관리</h3>
             <p class="text-xs text-slate-500 mt-0.5">가입된 이용자 계정의 비밀번호 초기화, 로드맵 초기화, 계정 삭제를 관리합니다.</p>
           </div>
-          <div class="relative w-full sm:w-56 shrink-0">
-            <svg class="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
-            </svg>
-            <input
-              id="admin-user-search-input"
-              type="text"
-              placeholder="아이디 / 이름 검색"
-              class="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-gachon-200 rounded-lg focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
-            />
+          <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+            <div class="relative flex-1 sm:w-56">
+              <svg class="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+              </svg>
+              <input
+                id="admin-user-search-input"
+                type="text"
+                placeholder="이메일 / 이름 / 학번 검색"
+                class="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-gachon-200 rounded-lg focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+              />
+            </div>
+            <button
+              id="admin-users-refresh-btn"
+              type="button"
+              class="px-2.5 py-1.5 text-xs font-semibold text-gachon-700 bg-white hover:bg-gachon-100 border border-gachon-200 rounded-lg transition whitespace-nowrap"
+            >
+              새로고침
+            </button>
           </div>
         </div>
 
@@ -3317,6 +3326,10 @@
                 <input type="radio" name="report-type" value="원하는 프로그램" class="accent-gachon-600" />
                 <span>원하는 프로그램</span>
               </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900 cursor-pointer hover:border-sky-300">
+                <input type="radio" name="report-type" value="졸업생 Q&A 신청" class="accent-gachon-600" />
+                <span>졸업생 Q&A 신청</span>
+              </label>
             </div>
           </div>
 
@@ -3494,9 +3507,10 @@
 
   </div><!-- /#main-app -->
 
-  <script src="./data.js?v=20261214a"></script>
+  <script src="./data.js?v=20261215c"></script>
   <script src="./field-practices.js?v=20261213a"></script>
-  <script src="./wind-programs-data.js"></script>
+  <script src="./alio-recruits.js?v=20261215a"></script>
+  <script src="./wind-programs-data.js?v=20261214a"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script>
@@ -3592,6 +3606,7 @@
     function roadmapCategoryShort(item) {
       if (!item) return '';
       if (item.category === '자격증·실습') {
+        if (item._isLiveAlio || (item.tags || []).includes('알리오')) return '공기업';
         return (item.tags || []).includes('실습') ? '실습' : '자격증';
       }
       const meta = MY_ROADMAP_CATEGORY_META[item.category];
@@ -3680,9 +3695,17 @@
       return migrated;
     }
 
+    const DUMMY_EXTRACURRICULAR_IDS = new Set(['E01', 'E02', 'E03', 'E04']);
+
+    function isDummyExtracurricular(item) {
+      if (!item || item.category !== '비교과' || item._isLiveWind) return false;
+      if (item.sync_source === 'admin_panel') return false;
+      return DUMMY_EXTRACURRICULAR_IDS.has(String(item.id || ''));
+    }
+
     function stripDummyExtracurriculars(items) {
       return Array.isArray(items)
-        ? items.filter(item => !(item && item.category === '비교과' && !item._isLiveWind))
+        ? items.filter(item => !isDummyExtracurricular(item))
         : [];
     }
 
@@ -3701,15 +3724,24 @@
     }
 
     function withPracticeGuides(items) {
-      const ids = new Set((items || []).map((it) => it && it.id));
+      const seeds = new Map(
+        INITIAL_ROADMAP_ITEMS
+          .filter((it) => it && (it.id === 'C60' || it.id === 'C61'))
+          .map((it) => [it.id, it])
+      );
+      const next = (items || []).map((it) => {
+        const seed = it && seeds.get(it.id);
+        return seed ? { ...it, tracks: [...seed.tracks], semester: seed.semester || it.semester } : it;
+      });
+      const ids = new Set(next.map((it) => it && it.id));
       const extras = INITIAL_ROADMAP_ITEMS.filter((it) => (it.id === 'C60' || it.id === 'C61') && !ids.has(it.id));
-      return extras.length ? items.concat(cloneRoadmapList(extras)) : items;
+      return extras.length ? next.concat(cloneRoadmapList(extras)) : next;
     }
 
     function saveRoadmapData(items) {
       try {
         const persistable = Array.isArray(items)
-          ? items.filter(it => !it || (!it._isLiveWind && !it._isLivePractice))
+          ? items.filter(it => !it || (!it._isLiveWind && !it._isLivePractice && !it._isLiveAlio))
           : items;
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
       } catch (err) {
@@ -3729,6 +3761,7 @@
       activeTab: 'home', // 'home' | 'explore' | 'reviews' | 'my-roadmap'
       sortMode: 'status', // 'status'(모집상태 우선) | 'semester'(학기순)
       includeGeneralEdu: false,
+      certPracticeFilter: 'all', // 'all' | 'cert' | 'practice'
       expandedSections: {}
     };
 
@@ -4327,6 +4360,8 @@
             item.summary,
             item.source_name,
             item.deadline,
+            item.mileage || '',
+            item.target_audience || '',
             ...(item.tags || []),
             ...(item.grades || []),
             ...(item.grades || []).map(getGradeLabel),
@@ -4817,8 +4852,66 @@
         return;
       }
 
+      const isPracticeRoadmapItem = (item) => {
+        if (!item || item.category !== '자격증·실습') return false;
+        if (item._isLivePractice) return true;
+        const tags = Array.isArray(item.tags) ? item.tags : [];
+        if (tags.some((t) => /실습|인턴|WESS/i.test(String(t)))) return true;
+        return /현장실습|실습학기제/.test(String(item.title || ''));
+      };
+
       container.innerHTML = SECTIONS.map((sec, secIdx) => {
-        const secItems = items.filter(i => i.category === sec.id);
+        const allSecItems = items.filter(i => i.category === sec.id);
+        const isCertPracticeSec = sec.id === '자격증·실습';
+        const isAlioRoadmapItem = (item) => Boolean(item && (item._isLiveAlio || (item.tags || []).includes('알리오')));
+        const isPublicPracticeItem = (item) => {
+          if (!item || item.category !== '자격증·실습') return false;
+          if (isAlioRoadmapItem(item)) return true;
+          return isPracticeRoadmapItem(item) && !item._isLivePractice && Array.isArray(item.tracks) && item.tracks.includes('공기업');
+        };
+        const isPrivatePracticeItem = (item) => {
+          if (!item || item.category !== '자격증·실습') return false;
+          if (item._isLivePractice) return true;
+          return isPracticeRoadmapItem(item) && !isAlioRoadmapItem(item) && Array.isArray(item.tracks) && item.tracks.includes('사기업');
+        };
+        const splitPracticeTabs = isCertPracticeSec && (state.track === '전체' || state.track === '진로 탐색 중');
+        const certCount = isCertPracticeSec ? allSecItems.filter(i => !isPracticeRoadmapItem(i) && !isAlioRoadmapItem(i)).length : 0;
+        const practiceCount = isCertPracticeSec ? allSecItems.filter(i => isPracticeRoadmapItem(i) || isAlioRoadmapItem(i)).length : 0;
+        const publicPracticeCount = splitPracticeTabs ? allSecItems.filter(isPublicPracticeItem).length : 0;
+        const privatePracticeCount = splitPracticeTabs ? allSecItems.filter(isPrivatePracticeItem).length : 0;
+
+        let activeCpFilter = isCertPracticeSec ? (state.certPracticeFilter || 'all') : 'all';
+        if (isCertPracticeSec) {
+          if (splitPracticeTabs && activeCpFilter === 'practice') {
+            activeCpFilter = 'all';
+            state.certPracticeFilter = 'all';
+          } else if (!splitPracticeTabs && (activeCpFilter === 'practice-public' || activeCpFilter === 'practice-private')) {
+            activeCpFilter = 'practice';
+            state.certPracticeFilter = 'practice';
+          }
+        }
+
+        const secItems = isCertPracticeSec
+          ? allSecItems.filter(i => {
+              if (activeCpFilter === 'cert') return !isPracticeRoadmapItem(i) && !isAlioRoadmapItem(i);
+              if (activeCpFilter === 'practice') return isPracticeRoadmapItem(i) || isAlioRoadmapItem(i);
+              if (activeCpFilter === 'practice-public') return isPublicPracticeItem(i);
+              if (activeCpFilter === 'practice-private') return isPrivatePracticeItem(i);
+              return true;
+            })
+          : allSecItems;
+        const cpFilterTabs = splitPracticeTabs
+          ? [
+              { key: 'all', label: '전체', count: allSecItems.length },
+              { key: 'cert', label: '자격증', count: certCount },
+              { key: 'practice-public', label: '실습[공기업]', count: publicPracticeCount },
+              { key: 'practice-private', label: '실습[사기업]', count: privatePracticeCount }
+            ]
+          : [
+              { key: 'all', label: '전체', count: allSecItems.length },
+              { key: 'cert', label: '자격증', count: certCount },
+              { key: 'practice', label: '실습', count: practiceCount }
+            ];
         const excludedByLeave = isLeaveStatus && allStatusItems && allStatusItems.some(i => i.category === sec.id);
         const previewLimit = 6;
         const sectionExpanded = Boolean(state.expandedSections && state.expandedSections[sec.id]);
@@ -4829,7 +4922,7 @@
 
         return `
           <div id="section-${secIdx}" class="scroll-mt-6">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div class="flex items-center gap-3">
                 <span class="w-9 h-9 rounded-xl ${sec.iconBg} flex items-center justify-center shadow-sm shrink-0">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -4845,6 +4938,24 @@
                   <p class="text-xs sm:text-sm text-slate-500">${sec.subtitle}</p>
                 </div>
               </div>
+              ${isCertPracticeSec ? `
+                <div class="inline-flex flex-wrap items-center rounded-xl border border-slate-200 bg-slate-50 p-1 self-start sm:self-center shrink-0" role="group" aria-label="자격증·실습 분류 필터">
+                  ${cpFilterTabs.map(tab => {
+                    const isActive = activeCpFilter === tab.key;
+                    return `
+                      <button
+                        type="button"
+                        data-cp-filter="${tab.key}"
+                        aria-pressed="${isActive ? 'true' : 'false'}"
+                        onclick="state.certPracticeFilter = '${tab.key}'; if (state.expandedSections) state.expandedSections['자격증·실습'] = false; renderAll();"
+                        class="px-3 py-1.5 text-xs font-bold rounded-lg transition cursor-pointer ${isActive ? 'bg-gachon-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white'}"
+                      >
+                        ${tab.label} <span class="${isActive ? 'text-blue-100' : 'text-slate-400'} ml-0.5">${tab.count}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
             </div>
 
             ${secItems.length === 0 ? `
@@ -4953,6 +5064,25 @@
                             <span class="text-slate-700">${escapeHtml(item._windOperatePeriod)}</span>
                           </div>
                         ` : ''}
+                      </div>
+                      ` : item._isLivePractice && item._practiceMeta ? `
+                      <div class="mb-3.5">
+                        <dl class="rounded-xl bg-slate-50/90 border border-slate-100 px-3 py-2.5 space-y-1.5 text-xs">
+                          <div class="grid grid-cols-[56px_1fr] items-start gap-2">
+                            <dt class="font-bold text-slate-500">실습기간</dt>
+                            <dd class="font-medium text-slate-800">${escapeHtml(item._practiceMeta.term || '일정 확인')}</dd>
+                          </div>
+                          ${item._practiceMeta.location ? `
+                            <div class="grid grid-cols-[56px_1fr] items-start gap-2">
+                              <dt class="font-bold text-slate-500">실습장소</dt>
+                              <dd class="font-medium text-slate-800 break-keep">${escapeHtml(item._practiceMeta.location)}</dd>
+                            </div>
+                          ` : ''}
+                          <div class="grid grid-cols-[56px_1fr] items-start gap-2">
+                            <dt class="font-bold text-slate-500">신청안내</dt>
+                            <dd class="text-slate-600">WESS 로그인 후 전공 일치·신청 확인</dd>
+                          </div>
+                        </dl>
                       </div>
                       ` : `
                       <div class="mb-3.5">
@@ -5219,6 +5349,7 @@
       state.includeGeneralEdu = false;
       state.keyword = '';
       state.sortMode = 'status';
+      state.certPracticeFilter = 'all';
       state.expandedSections = {};
       document.getElementById('search-input').value = '';
       renderAll();
@@ -6900,8 +7031,9 @@
       const targetCategory = category || getSelectedCategory();
       const prefix = CATEGORY_PREFIX_MAP[targetCategory] || 'X';
       const pattern = new RegExp(`^${prefix}(\\d+)$`, 'i');
-      const maxNum = roadmapData.reduce((max, item) => {
-        const match = String(item.id || '').match(pattern);
+      const allItems = [...INITIAL_ROADMAP_ITEMS, ...roadmapData];
+      const maxNum = allItems.reduce((max, item) => {
+        const match = String(item && item.id || '').match(pattern);
         return match ? Math.max(max, Number(match[1])) : max;
       }, 0);
       return `${prefix}${String(maxNum + 1).padStart(2, '0')}`;
@@ -7119,12 +7251,12 @@
       if (adminWindPane) adminWindPane.classList.add('hidden');
 
       if (mode === 'reports') {
-        studentReports = loadStudentReports();
         adminEditForm.classList.add('hidden');
         if (adminUsersPane) adminUsersPane.classList.add('hidden');
         if (adminLabNotesPane) adminLabNotesPane.classList.add('hidden');
         adminReportsPane.classList.remove('hidden');
         renderAdminReports();
+        if (typeof pullStudentRequests === 'function') pullStudentRequests();
         return;
       }
 
@@ -7133,7 +7265,11 @@
         adminReportsPane.classList.add('hidden');
         if (adminLabNotesPane) adminLabNotesPane.classList.add('hidden');
         if (adminUsersPane) adminUsersPane.classList.remove('hidden');
-        if (typeof renderAdminUsers === 'function') renderAdminUsers();
+        if (typeof loadAdminUsersFromSupabase === 'function') {
+          loadAdminUsersFromSupabase(true);
+        } else if (typeof renderAdminUsers === 'function') {
+          renderAdminUsers();
+        }
         return;
       }
 
@@ -7192,10 +7328,13 @@
 
     function openAdminPanel(targetId) {
       const currentId = targetId || adminItemSelect.value || (roadmapData[0] && roadmapData[0].id);
-      studentReports = loadStudentReports();
       populateAdminItemSelect(currentId);
       updateAdminReportBadge();
+      if (typeof pullStudentRequests === 'function') pullStudentRequests();
       if (typeof updateAdminUsersCountBadge === 'function') updateAdminUsersCountBadge();
+      if (isAdminAuthed && typeof loadAdminUsersFromSupabase === 'function') {
+        loadAdminUsersFromSupabase(true);
+      }
       setAdminPanelMode('edit');
       const wasHidden = adminPanelModal.classList.contains('hidden');
       adminPanelModal.classList.remove('hidden');
@@ -7520,7 +7659,7 @@
     adminDatePicker.addEventListener('change', applyDatePickerValue);
     adminDatePicker.addEventListener('input', applyDatePickerValue);
 
-    adminEditForm.addEventListener('submit', (e) => {
+    adminEditForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const selectedId = adminItemSelect.value;
       const title = adminFieldTitle.value.trim();
@@ -7638,29 +7777,44 @@
           approved,
           source_name: sourceName,
           source_url: sourceUrl,
-          updated_at: updatedAt
+          updated_at: updatedAt,
+          sync_source: 'admin_panel'
         };
-        roadmapData.push(newItem);
-        saveRoadmapData(roadmapData);
-        if (typeof syncRoadmapItemToSupabase === 'function') {
-          syncRoadmapItemToSupabase(newItem);
+        adminSaveBtn.disabled = true;
+        try {
+          const syncRes = typeof syncRoadmapItemToSupabase === 'function'
+            ? await syncRoadmapItemToSupabase(newItem)
+            : { ok: true, skipped: true };
+          if (!syncRes.ok) {
+            showAdminErrors(`Supabase 저장 실패 (다른 사용자에게 반영되지 않음): ${syncRes.error}`, []);
+            return;
+          }
+          roadmapData.push(newItem);
+          saveRoadmapData(roadmapData);
+          populateAdminItemSelect(newId);
+          renderAll();
+          clearAdminFormForCreate();
+          setSelectedCategory(category);
+          adminNextCodeBadge.textContent = getNextRoadmapId(category);
+          showAdminSuccess(
+            syncRes.skipped
+              ? `[${newId}] 신규 항목이 로컬에만 등록되었습니다. (Supabase 미연결)`
+              : `[${newId}] 신규 항목이 Supabase에 저장되어 모든 사용자 화면에 즉시 반영되었습니다.`
+          );
+        } finally {
+          adminSaveBtn.disabled = false;
         }
-        populateAdminItemSelect(newId);
-        renderAll();
-        clearAdminFormForCreate();
-        setSelectedCategory(category);
-        adminNextCodeBadge.textContent = getNextRoadmapId(category);
-        showAdminSuccess(`[${newId}] 신규 항목이 등록되어 학생 화면에 즉시 반영되었습니다.`);
         return;
       }
 
       const idx = roadmapData.findIndex(item => item.id === selectedId);
       if (idx === -1) return;
 
+      const prevId = roadmapData[idx].id;
       const prevCategory = roadmapData[idx].category;
-      const updatedId = prevCategory !== category ? getNextRoadmapId(category) : roadmapData[idx].id;
+      const updatedId = prevCategory !== category ? getNextRoadmapId(category) : prevId;
 
-      roadmapData[idx] = {
+      const updatedItem = {
         ...roadmapData[idx],
         id: updatedId,
         category,
@@ -7675,19 +7829,37 @@
         summary,
         source_name: sourceName,
         source_url: sourceUrl,
-        updated_at: updatedAt
+        updated_at: updatedAt,
+        sync_source: 'admin_panel'
       };
 
-      saveRoadmapData(roadmapData);
-      if (typeof syncRoadmapItemToSupabase === 'function') {
-        syncRoadmapItemToSupabase(roadmapData[idx]);
+      adminSaveBtn.disabled = true;
+      try {
+        const syncRes = typeof syncRoadmapItemToSupabase === 'function'
+          ? await syncRoadmapItemToSupabase(updatedItem)
+          : { ok: true, skipped: true };
+        if (!syncRes.ok) {
+          showAdminErrors(`Supabase 저장 실패 (다른 사용자에게 반영되지 않음): ${syncRes.error}`, []);
+          return;
+        }
+        if (prevId !== updatedId && typeof deleteRoadmapItemFromSupabase === 'function') {
+          await deleteRoadmapItemFromSupabase(prevId);
+        }
+        roadmapData[idx] = updatedItem;
+        saveRoadmapData(roadmapData);
+        populateAdminItemSelect(updatedId);
+        renderAll();
+        showAdminSuccess(
+          syncRes.skipped
+            ? `[${updatedId}] 항목이 로컬에만 저장되었습니다. (Supabase 미연결)`
+            : `[${updatedId}] 항목이 Supabase에 저장되어 모든 사용자 화면에 즉시 반영되었습니다.`
+        );
+      } finally {
+        adminSaveBtn.disabled = false;
       }
-      populateAdminItemSelect(updatedId);
-      renderAll();
-      showAdminSuccess(`[${updatedId}] 항목이 저장되어 학생 화면에 즉시 반영되었습니다.`);
     });
 
-    adminDeleteBtn.addEventListener('click', () => {
+    adminDeleteBtn.addEventListener('click', async () => {
       if (adminPanelMode !== 'edit') return;
       const selectedId = adminItemSelect.value;
       const idx = roadmapData.findIndex(item => item.id === selectedId);
@@ -7697,23 +7869,41 @@
       const confirmed = window.confirm(`[${target.id}] "${target.title}" 항목을 정말 삭제하시겠습니까?`);
       if (!confirmed) return;
 
-      roadmapData.splice(idx, 1);
-      saveRoadmapData(roadmapData);
+      adminDeleteBtn.disabled = true;
+      try {
+        const delRes = typeof deleteRoadmapItemFromSupabase === 'function'
+          ? await deleteRoadmapItemFromSupabase(target.id)
+          : { ok: true, skipped: true };
+        if (!delRes.ok) {
+          showAdminErrors(`Supabase 삭제 실패 (다른 사용자 화면에 남아 있을 수 있음): ${delRes.error}`, []);
+          return;
+        }
+        roadmapData.splice(idx, 1);
+        saveRoadmapData(roadmapData);
 
-      const nextTarget = roadmapData[idx] || roadmapData[idx - 1] || null;
-      populateAdminItemSelect(nextTarget ? nextTarget.id : '');
-      if (nextTarget) {
-        adminDeleteBtn.disabled = false;
-        adminSaveBtn.disabled = false;
-        fillAdminFormById(nextTarget.id);
-      } else {
-        adminDeleteBtn.disabled = true;
-        adminSaveBtn.disabled = true;
-        clearAdminFormForCreate();
+        const nextTarget = roadmapData[idx] || roadmapData[idx - 1] || null;
+        populateAdminItemSelect(nextTarget ? nextTarget.id : '');
+        if (nextTarget) {
+          adminDeleteBtn.disabled = false;
+          adminSaveBtn.disabled = false;
+          fillAdminFormById(nextTarget.id);
+        } else {
+          adminDeleteBtn.disabled = true;
+          adminSaveBtn.disabled = true;
+          clearAdminFormForCreate();
+        }
+
+        renderAll();
+        showAdminSuccess(
+          delRes.skipped
+            ? `[${target.id}] 항목이 로컬에서만 삭제되었습니다. (Supabase 미연결)`
+            : `[${target.id}] 항목이 Supabase에서 삭제되어 모든 사용자 화면에 반영되었습니다.`
+        );
+      } finally {
+        if (roadmapData.length > 0 && adminPanelMode === 'edit') {
+          adminDeleteBtn.disabled = false;
+        }
       }
-
-      renderAll();
-      showAdminSuccess(`[${target.id}] 항목이 삭제되어 학생 화면에 즉시 반영되었습니다.`);
     });
 
     adminRestoreBtn.addEventListener('click', () => {
@@ -7812,52 +8002,110 @@
 
     let studentReports = loadStudentReports();
 
-    function pushStudentRequest(report) {
+    async function pushStudentRequest(report) {
       const sb = typeof getSharedSupabaseClient === 'function' ? getSharedSupabaseClient() : null;
-      if (!sb || !report) return;
-      sb.from('student_requests').upsert({
-        report_id: report.reportId,
-        type: report.type || '',
-        item_id: report.itemId || '',
-        item_label: report.itemLabel || '',
-        detail: report.detail || '',
-        ref_url: report.refUrl || '',
-        submitted_at: report.submittedAt || ''
-      }, { onConflict: 'report_id' }).then(() => {}).catch(() => {});
+      if (!sb) return { ok: true, skipped: true };
+      if (!report) return { ok: false, error: '접수 데이터가 비어 있습니다.' };
+      try {
+        const { error } = await sb.from('student_requests').insert({
+          report_id: report.reportId,
+          type: report.type || '',
+          item_id: report.itemId || '',
+          item_label: report.itemLabel || '',
+          detail: report.detail || '',
+          ref_url: report.refUrl || '',
+          submitted_at: report.submittedAt || ''
+        });
+        if (error) {
+          console.error('[student_requests] insert failed:', error);
+          return { ok: false, error: error.message || error.code || 'DB 저장 오류' };
+        }
+        return { ok: true, skipped: false };
+      } catch (err) {
+        console.error('[student_requests] insert exception:', err);
+        return { ok: false, error: (err && err.message) || '네트워크 오류' };
+      }
     }
 
-    function pullStudentRequests() {
+    async function updateStudentRequestStatusInSupabase(reportId, nextStatus) {
+      const sb = typeof getSharedSupabaseClient === 'function' ? getSharedSupabaseClient() : null;
+      if (!sb) return { ok: true, skipped: true };
+      if (!isAdminAuthed) return { ok: false, error: '관리자 인증이 필요합니다.' };
+      try {
+        const { error } = await sb
+          .from('student_requests')
+          .update({ status: nextStatus })
+          .eq('report_id', reportId);
+        if (error) {
+          console.error('[student_requests] update failed:', error);
+          return { ok: false, error: error.message || error.code || 'RLS/DB 오류' };
+        }
+        return { ok: true, skipped: false };
+      } catch (err) {
+        console.error('[student_requests] update exception:', err);
+        return { ok: false, error: (err && err.message) || '네트워크 오류' };
+      }
+    }
+
+    async function deleteStudentRequestInSupabase(reportId) {
+      const sb = typeof getSharedSupabaseClient === 'function' ? getSharedSupabaseClient() : null;
+      if (!sb) return { ok: true, skipped: true };
+      if (!isAdminAuthed) return { ok: false, error: '관리자 인증이 필요합니다.' };
+      try {
+        const { error } = await sb
+          .from('student_requests')
+          .delete()
+          .eq('report_id', reportId);
+        if (error) {
+          console.error('[student_requests] delete failed:', error);
+          return { ok: false, error: error.message || error.code || 'RLS/DB 오류' };
+        }
+        return { ok: true, skipped: false };
+      } catch (err) {
+        console.error('[student_requests] delete exception:', err);
+        return { ok: false, error: (err && err.message) || '네트워크 오류' };
+      }
+    }
+
+    async function pullStudentRequests() {
       const sb = typeof getSharedSupabaseClient === 'function' ? getSharedSupabaseClient() : null;
       if (!sb) return;
-      sb.from('student_requests')
-        .select('report_id, type, item_id, item_label, detail, ref_url, submitted_at')
-        .order('created_at', { ascending: false })
-        .limit(200)
-        .then(({ data, error }) => {
-          if (error || !Array.isArray(data)) return;
-          const known = new Set(studentReports.map(r => r.reportId));
-          let added = false;
-          data.forEach((row) => {
-            if (!row || !row.report_id || known.has(row.report_id)) return;
-            studentReports.push({
-              reportId: row.report_id,
-              type: row.type || '원하는 프로그램',
-              itemId: row.item_id || '',
-              itemLabel: row.item_label || '',
-              detail: row.detail || '',
-              refUrl: row.ref_url || '',
-              submittedAt: row.submitted_at || '',
-              status: '미처리'
-            });
-            added = true;
-          });
-          if (!added) return;
-          saveStudentReports(studentReports);
-          renderReportHistory();
-          updateAdminReportBadge();
-          if (adminPanelMode === 'reports' && typeof renderAdminReports === 'function') renderAdminReports();
-        })
-        .catch(() => {});
+      try {
+        let res = await sb
+          .from('student_requests')
+          .select('report_id, type, item_id, item_label, detail, ref_url, submitted_at, status')
+          .order('created_at', { ascending: false })
+          .limit(200);
+        if (res.error && /status/i.test(String(res.error.message || ''))) {
+          res = await sb
+            .from('student_requests')
+            .select('report_id, type, item_id, item_label, detail, ref_url, submitted_at')
+            .order('created_at', { ascending: false })
+            .limit(200);
+        }
+        if (res.error || !Array.isArray(res.data)) {
+          if (res.error) console.error('[student_requests] select failed:', res.error);
+          return;
+        }
+        studentReports = res.data
+          .filter(row => row && row.report_id)
+          .map(row => ({
+            reportId: row.report_id,
+            type: row.type || '원하는 프로그램',
+            itemId: row.item_id || '',
+            itemLabel: row.item_label || '',
+            detail: row.detail || '',
+            refUrl: row.ref_url || '',
+            submittedAt: row.submitted_at || '',
+            status: row.status === '처리 완료' ? '처리 완료' : '미처리'
+          }));
+        saveStudentReports(studentReports);
+        renderReportHistory();
+        updateAdminReportBadge();
+        if (adminPanelMode === 'reports' && typeof renderAdminReports === 'function') renderAdminReports();
+      } catch (err) {
+        console.error('[student_requests] select exception:', err);
+      }
     }
 
     pullStudentRequests();
@@ -7866,6 +8114,7 @@
       if (type === '깨진 링크 신고') return 'bg-rose-50 text-rose-700 border-rose-200';
       if (type === '신규 프로그램 제보') return 'bg-violet-50 text-violet-700 border-violet-200';
       if (type === '원하는 프로그램') return 'bg-amber-50 text-amber-900 border-amber-200';
+      if (type === '졸업생 Q&A 신청') return 'bg-sky-50 text-sky-900 border-sky-200';
       return 'bg-blue-50 text-gachon-700 border-blue-200';
     }
 
@@ -7888,11 +8137,13 @@
       const doneCount = studentReports.filter(r => r.status === '처리 완료').length;
 
       const demandCount = studentReports.filter(r => r.type === '원하는 프로그램').length;
+      const alumniQnaCount = studentReports.filter(r => r.type === '졸업생 Q&A 신청').length;
       const filterOptions = [
         { key: '전체', label: '전체', count: totalCount },
         { key: '미처리', label: '미처리', count: pendingCount },
         { key: '처리 완료', label: '처리 완료', count: doneCount },
-        { key: '원하는 프로그램', label: '원하는 프로그램', count: demandCount }
+        { key: '원하는 프로그램', label: '원하는 프로그램', count: demandCount },
+        { key: '졸업생 Q&A 신청', label: '졸업생 Q&A', count: alumniQnaCount }
       ];
 
       adminReportStatusFilters.innerHTML = filterOptions.map(opt => {
@@ -7922,6 +8173,7 @@
         if (adminReportFilter === '미처리') return r.status !== '처리 완료';
         if (adminReportFilter === '처리 완료') return r.status === '처리 완료';
         if (adminReportFilter === '원하는 프로그램') return r.type === '원하는 프로그램';
+        if (adminReportFilter === '졸업생 Q&A 신청') return r.type === '졸업생 Q&A 신청';
         return true;
       });
 
@@ -8006,28 +8258,49 @@
       }).join('');
 
       adminReportsList.querySelectorAll('button[data-action="toggle-status"]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const targetId = btn.dataset.reportId;
           const item = studentReports.find(r => r.reportId === targetId);
           if (!item) return;
-          item.status = item.status === '처리 완료' ? '미처리' : '처리 완료';
-          saveStudentReports(studentReports);
-          renderAdminReports();
-          renderReportHistory();
+          const nextStatus = item.status === '처리 완료' ? '미처리' : '처리 완료';
+          btn.disabled = true;
+          try {
+            const res = await updateStudentRequestStatusInSupabase(targetId, nextStatus);
+            if (!res.ok) {
+              showAppToast(`상태 변경 실패 (Supabase): ${res.error}`, '⚠️');
+              return;
+            }
+            item.status = nextStatus;
+            saveStudentReports(studentReports);
+            renderAdminReports();
+            renderReportHistory();
+          } finally {
+            btn.disabled = false;
+          }
         });
       });
 
       adminReportsList.querySelectorAll('button[data-action="delete-report"]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const targetId = btn.dataset.reportId;
           const idx = studentReports.findIndex(r => r.reportId === targetId);
           if (idx === -1) return;
           const confirmed = window.confirm(`[${targetId}] 요청 내역을 삭제하시겠습니까?`);
           if (!confirmed) return;
-          studentReports.splice(idx, 1);
-          saveStudentReports(studentReports);
-          renderAdminReports();
-          renderReportHistory();
+          btn.disabled = true;
+          try {
+            const res = await deleteStudentRequestInSupabase(targetId);
+            if (!res.ok) {
+              showAppToast(`삭제 실패 (Supabase): ${res.error}`, '⚠️');
+              return;
+            }
+            studentReports.splice(idx, 1);
+            saveStudentReports(studentReports);
+            renderAdminReports();
+            renderReportHistory();
+          } finally {
+            btn.disabled = false;
+          }
         });
       });
     }
@@ -8073,6 +8346,7 @@
       reportFormError.classList.add('hidden');
       reportFormSuccess.classList.add('hidden');
       renderReportHistory();
+      if (typeof pullStudentRequests === 'function') pullStudentRequests();
       studentReportModal.classList.remove('hidden');
       window.setTimeout(() => reportDetail.focus(), 50);
     }
@@ -8088,7 +8362,7 @@
       if (e.target === studentReportModal) closeReportModal();
     });
 
-    studentReportForm.addEventListener('submit', (e) => {
+    studentReportForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       reportFormError.classList.add('hidden');
       reportFormSuccess.classList.add('hidden');
@@ -8121,8 +8395,8 @@
       const d = String(now.getDate()).padStart(2, '0');
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
-      const seq = String(studentReports.length + 1).padStart(2, '0');
-      const reportId = `RPT-${y}${m}${d}-${seq}`;
+      const randSuffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const reportId = `RPT-${y}${m}${d}-${randSuffix}`;
       const submittedAt = `${y}.${m}.${d} ${hh}:${mm}`;
 
       const newReport = {
@@ -8136,18 +8410,29 @@
         status: '미처리'
       };
 
-      studentReports.unshift(newReport);
-      saveStudentReports(studentReports);
-      pushStudentRequest(newReport);
-      renderReportHistory();
-      updateAdminReportBadge();
-      if (adminPanelMode === 'reports') renderAdminReports();
+      const submitBtn = studentReportForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const pushRes = await pushStudentRequest(newReport);
+        if (!pushRes.ok) {
+          reportFormError.textContent = `접수 저장에 실패했습니다 (Supabase): ${pushRes.error}`;
+          reportFormError.classList.remove('hidden');
+          return;
+        }
+        studentReports.unshift(newReport);
+        saveStudentReports(studentReports);
+        renderReportHistory();
+        updateAdminReportBadge();
+        if (adminPanelMode === 'reports') renderAdminReports();
 
-      reportSuccessMeta.textContent = `접수 번호: ${reportId} · 유형: ${type} · 접수 시각: ${submittedAt} (익명 처리)`;
-      reportFormSuccess.classList.remove('hidden');
-      reportDetail.value = '';
-      reportRefUrl.value = '';
-      reportTargetItem.value = '';
+        reportSuccessMeta.textContent = `접수 번호: ${reportId} · 유형: ${type} · 접수 시각: ${submittedAt} (익명 처리)`;
+        reportFormSuccess.classList.remove('hidden');
+        reportDetail.value = '';
+        reportRefUrl.value = '';
+        reportTargetItem.value = '';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
 
     // ESC 키로 열려있는 모달 닫기
@@ -8517,7 +8802,8 @@
 
     function updateAdminUsersCountBadge() {
       if (adminUsersCountBadge) {
-        adminUsersCountBadge.textContent = String(usersList.length);
+        const count = Array.isArray(remoteAdminUsers) ? remoteAdminUsers.length : usersList.length;
+        adminUsersCountBadge.textContent = String(count);
       }
     }
 
@@ -9491,7 +9777,11 @@
         }
         currentSupabaseRole = resolvedRole;
         isAdminAuthed = resolvedRole === 'admin';
-        if (!isAdminAuthed) closeAdminPanel();
+        if (!isAdminAuthed) {
+          remoteAdminUsers = null;
+          adminUsersLoadError = '';
+          closeAdminPanel();
+        }
 
         if (currentUserId !== nextId) {
           currentUserId = nextId;
@@ -9503,6 +9793,8 @@
       } else {
         currentSupabaseRole = 'student';
         isAdminAuthed = false;
+        remoteAdminUsers = null;
+        adminUsersLoadError = '';
         roadmapCloudSyncState = { status: 'idle', message: '' };
         closeAdminPanel();
         if (currentUserId !== '') {
@@ -9688,24 +9980,120 @@
       return uniqueIds.size;
     }
 
+    let remoteAdminUsers = null;
+    let adminUsersLoading = false;
+    let adminUsersLoadError = '';
+
+    function formatIsoToDotDate(isoStr) {
+      if (!isoStr) return '-';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return String(isoStr).slice(0, 10).replace(/-/g, '.');
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}.${m}.${day}`;
+    }
+
+    async function loadAdminUsersFromSupabase(force = false) {
+      const sb = getSharedSupabaseClient();
+      if (!sb || !isAdminAuthed) {
+        remoteAdminUsers = null;
+        adminUsersLoading = false;
+        adminUsersLoadError = '';
+        renderAdminUsers();
+        return;
+      }
+      if (adminUsersLoading && !force) return;
+      adminUsersLoading = true;
+      adminUsersLoadError = '';
+      if (adminPanelMode === 'users') renderAdminUsers();
+
+      try {
+        const { data, error } = await sb.rpc('admin_list_users');
+        if (error) {
+          console.error('[admin_list_users] rpc failed:', error);
+          adminUsersLoadError = error.message || error.code || 'Supabase 회원 목록 조회 실패';
+          remoteAdminUsers = null;
+        } else {
+          remoteAdminUsers = (Array.isArray(data) ? data : []).map(row => ({
+            id: row.user_id,
+            email: row.email || '',
+            name: row.name || (row.email ? row.email.split('@')[0] : '사용자'),
+            studentId: row.student_id || '',
+            department: row.department || '',
+            grade: row.grade || '',
+            track: row.track || '',
+            role: row.role === 'admin' ? 'admin' : 'student',
+            createdAt: formatIsoToDotDate(row.created_at),
+            roadmap: row.roadmap && typeof row.roadmap === 'object' ? row.roadmap : {},
+            savedRoadmaps: Array.isArray(row.saved_roadmaps) ? row.saved_roadmaps : [],
+            _isRemote: true
+          }));
+        }
+      } catch (err) {
+        console.error('[admin_list_users] exception:', err);
+        adminUsersLoadError = (err && err.message) || '네트워크 오류';
+        remoteAdminUsers = null;
+      } finally {
+        adminUsersLoading = false;
+        updateAdminUsersCountBadge();
+        if (adminPanelMode === 'users') renderAdminUsers();
+      }
+    }
+
+    const adminUsersRefreshBtn = document.getElementById('admin-users-refresh-btn');
+    if (adminUsersRefreshBtn) {
+      adminUsersRefreshBtn.addEventListener('click', () => {
+        loadAdminUsersFromSupabase(true);
+      });
+    }
+
     function renderAdminUsers() {
       if (!adminUsersTableWrap) return;
       updateAdminUsersCountBadge();
+
+      if (adminUsersLoading && !Array.isArray(remoteAdminUsers)) {
+        if (adminUsersSummary) adminUsersSummary.textContent = 'Supabase 회원 목록을 불러오는 중...';
+        adminUsersTableWrap.innerHTML = `
+          <div class="py-10 text-center text-xs text-slate-600">
+            Supabase에서 전체 회원 목록을 불러오는 중입니다...
+          </div>
+        `;
+        return;
+      }
+
+      if (adminUsersLoadError) {
+        if (adminUsersSummary) adminUsersSummary.textContent = 'Supabase 회원 목록 조회 오류';
+        adminUsersTableWrap.innerHTML = `
+          <div class="p-6 text-center space-y-2">
+            <p class="text-xs font-bold text-rose-700">Supabase 회원 목록을 불러오지 못했습니다.</p>
+            <p class="text-[11px] text-slate-600 font-mono break-all">${escapeHtml(adminUsersLoadError)}</p>
+            <p class="text-[11px] text-slate-500">Supabase SQL Editor에서 <code>supabase-admin-users.sql</code>을 실행했는지 확인해 주세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const sourceUsers = Array.isArray(remoteAdminUsers) ? remoteAdminUsers : usersList;
+      const isRemoteMode = Array.isArray(remoteAdminUsers);
       const keyword = (adminUserSearchInput ? adminUserSearchInput.value : '').trim().toLowerCase();
-      const filtered = usersList.filter(u => {
+      const filtered = sourceUsers.filter(u => {
         if (!keyword) return true;
         return (
-          u.id.toLowerCase().includes(keyword) ||
-          u.name.toLowerCase().includes(keyword) ||
+          (u.email || '').toLowerCase().includes(keyword) ||
+          (u.id || '').toLowerCase().includes(keyword) ||
+          (u.name || '').toLowerCase().includes(keyword) ||
           (u.studentId || '').toLowerCase().includes(keyword) ||
-          (u.department || '').toLowerCase().includes(keyword)
+          (u.department || '').toLowerCase().includes(keyword) ||
+          (u.role || '').toLowerCase().includes(keyword)
         );
       });
 
       if (adminUsersSummary) {
+        const modeLabel = isRemoteMode ? 'Supabase 실회원' : '로컬 저장 회원';
         adminUsersSummary.textContent = keyword
-          ? `검색 결과 ${filtered.length}명 / 전체 회원 ${usersList.length}명`
-          : `전체 회원 ${usersList.length}명`;
+          ? `${modeLabel} · 검색 결과 ${filtered.length}명 / 전체 ${sourceUsers.length}명`
+          : `${modeLabel} · 전체 회원 ${sourceUsers.length}명`;
       }
 
       if (filtered.length === 0) {
@@ -9721,7 +10109,7 @@
         <table class="w-full text-left border-collapse min-w-[640px]">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500">
-              <th class="py-2.5 px-3">아이디</th>
+              <th class="py-2.5 px-3">${isRemoteMode ? '이메일' : '아이디'}</th>
               <th class="py-2.5 px-3">이름</th>
               <th class="py-2.5 px-3">학번 / 학과 · 학년 / 트랙</th>
               <th class="py-2.5 px-3">가입일</th>
@@ -9734,12 +10122,15 @@
               const itemCount = countUserRoadmapItems(u);
               const savedCount = Array.isArray(u.savedRoadmaps) ? u.savedRoadmaps.length : 0;
               const isCurrent = u.id === currentUserId;
+              const isAdminRow = u.role === 'admin';
+              const accountLabel = u.email || u.id;
               const metaText = [u.studentId, u.department, u.grade, u.track].filter(Boolean).join(' · ') || '미입력';
               return `
                 <tr class="hover:bg-slate-50/70 transition">
                   <td class="py-2.5 px-3 font-mono font-bold text-slate-800 whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
-                      <span>${escapeHtml(u.id)}</span>
+                      <span>${escapeHtml(accountLabel)}</span>
+                      ${isAdminRow ? '<span class="px-1.5 py-0.5 rounded text-[11px] font-sans font-bold bg-blue-50 text-blue-700 border border-blue-200">관리자</span>' : ''}
                       ${isCurrent ? '<span class="px-1.5 py-0.5 rounded text-[11px] font-sans font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">로그인 중</span>' : ''}
                     </div>
                   </td>
@@ -9762,7 +10153,7 @@
                         data-user-id="${escapeHtml(u.id)}"
                         class="admin-user-action-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-gachon-50 hover:text-gachon-700 border border-slate-200 transition"
                       >
-                        비밀번호 초기화
+                        ${isRemoteMode ? '재설정 메일' : '비밀번호 초기화'}
                       </button>
                       <button
                         type="button"
@@ -9776,7 +10167,8 @@
                         type="button"
                         data-admin-user-action="delete"
                         data-user-id="${escapeHtml(u.id)}"
-                        class="admin-user-action-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition"
+                        ${isRemoteMode && isCurrent ? 'disabled title="현재 로그인된 관리자 본인 계정은 삭제할 수 없습니다."' : ''}
+                        class="admin-user-action-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         계정 삭제
                       </button>
@@ -9790,11 +10182,81 @@
       `;
 
       adminUsersTableWrap.querySelectorAll('.admin-user-action-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const action = btn.dataset.adminUserAction;
           const targetId = btn.dataset.userId;
-          const target = usersList.find(u => u.id === targetId);
+          const target = sourceUsers.find(u => u.id === targetId);
           if (!target) return;
+          const label = target.email || target.id;
+
+          if (isRemoteMode) {
+            const sb = getSharedSupabaseClient();
+            if (!sb) return;
+
+            if (action === 'reset-pw') {
+              if (!target.email) {
+                showAppToast('이메일 정보가 없는 계정입니다.', '⚠️');
+                return;
+              }
+              if (!window.confirm(`'${target.name}(${label})' 계정으로 비밀번호 재설정 메일을 발송할까요?`)) return;
+              btn.disabled = true;
+              try {
+                const { error } = await sb.auth.resetPasswordForEmail(target.email);
+                if (error) {
+                  showAppToast(`메일 발송 실패: ${error.message}`, '⚠️');
+                  return;
+                }
+                showAppToast(`${target.email}로 비밀번호 재설정 메일을 발송했습니다.`, '📧');
+              } finally {
+                btn.disabled = false;
+              }
+            } else if (action === 'reset-roadmap') {
+              if (!window.confirm(`'${target.name}(${label})' 계정의 Supabase 저장 로드맵을 모두 초기화할까요?`)) return;
+              btn.disabled = true;
+              try {
+                const { error } = await sb.rpc('admin_reset_user_roadmap', { target_user_id: target.id });
+                if (error) {
+                  showAppToast(`로드맵 초기화 실패: ${error.message}`, '⚠️');
+                  return;
+                }
+                const localTarget = usersList.find(u => u.id === target.id);
+                if (localTarget) {
+                  localTarget.roadmap = createEmptyMyRoadmap();
+                  localTarget.preset = '';
+                  localTarget.savedRoadmaps = [];
+                  saveUsersList(usersList);
+                }
+                if (currentUserId === target.id) {
+                  reloadActiveUserRoadmapState();
+                }
+                showAppToast(`${target.name}(${label}) 계정의 로드맵이 초기화되었습니다.`, '🧹');
+                await loadAdminUsersFromSupabase(true);
+              } finally {
+                btn.disabled = false;
+              }
+            } else if (action === 'delete') {
+              if (target.id === currentUserId) {
+                showAppToast('현재 로그인된 관리자 본인 계정은 삭제할 수 없습니다.', '🔒');
+                return;
+              }
+              if (!window.confirm(`'${target.name}(${label})' 계정을 Supabase에서 완전히 삭제할까요? 이 작업은 되돌릴 수 없습니다.`)) return;
+              btn.disabled = true;
+              try {
+                const { error } = await sb.rpc('admin_delete_user', { target_user_id: target.id });
+                if (error) {
+                  showAppToast(`계정 삭제 실패: ${error.message}`, '⚠️');
+                  return;
+                }
+                usersList = usersList.filter(u => u.id !== target.id);
+                saveUsersList(usersList);
+                showAppToast(`${target.name}(${label}) 계정이 Supabase에서 삭제되었습니다.`, '🗑️');
+                await loadAdminUsersFromSupabase(true);
+              } finally {
+                btn.disabled = false;
+              }
+            }
+            return;
+          }
 
           if (action === 'reset-pw') {
             if (!window.confirm(`'${target.name}(${target.id})' 계정의 비밀번호를 1234로 초기화할까요?`)) return;
@@ -10273,7 +10735,8 @@
     }
 
     function updateScrollspyActive() {
-      if (!floatingScrollspyEl || (mainApp && mainApp.classList.contains('hidden'))) return;
+      const mainAppEl = document.getElementById('main-app');
+      if (!floatingScrollspyEl || (mainAppEl && mainAppEl.classList.contains('hidden'))) return;
       if (scrollspyLockTarget) return;
 
       const visibleSections = getVisibleScrollspyElements();
@@ -10460,9 +10923,11 @@
     let liveWindSourceRows = [];
     let windClassificationById = new Map();
     let liveFieldPracticeItems = [];
+    let liveAlioRecruitItems = [];
 
     applyStateFromUrl();
     mergeFieldPracticesIntoRoadmap();
+    mergeAlioRecruitsIntoRoadmap();
     renderAll();
     refreshFloatingScrollspy();
 
@@ -10481,7 +10946,8 @@
         approved: row.review_status !== '숨김' && row.review_status !== '반려',
         source_name: row.source_name || '',
         source_url: row.source_url || '',
-        updated_at: row.updated_at || ''
+        updated_at: row.updated_at || '',
+        sync_source: row.sync_source || ''
       };
     }
 
@@ -10629,32 +11095,72 @@
       const updated = row.updated_at
         ? String(row.updated_at).slice(0, 10).replace(/-/g, '.')
         : '2026.12.13';
+      const termText = row.term || '일정 확인';
+      const locationText = row.location || '';
       return {
         id: String(row.external_id || row.id),
         category: '자격증·실습',
         semester: row.semester || '3-1',
         grades: ['2학년', '3학년', '4학년', '편입생'],
         statuses: ['재학', '복학'],
-        tracks: ['진로 탐색 중', '공무원', '공기업', '사기업', '대학원'],
+        tracks: ['사기업'],
         title: row.name,
-        summary: `실습기간 ${row.term || '일정 확인'}${row.location ? ` · 장소: ${row.location}` : ''}. 가천대 현장실습시스템(WESS) 메인에 공개된 참여기관입니다. 전공 일치와 신청은 로그인 후 확인하세요.`,
+        summary: `실습기간: ${termText}${locationText ? ` · 장소: ${locationText}` : ''}`,
         tags: ['실습', '현장실습', 'WESS'],
         deadline: '',
         approved: true,
         source_name: '가천대학교 현장실습시스템(WESS)',
         source_url: row.source_url || 'https://job.gachon.ac.kr/',
         updated_at: updated,
-        _isLivePractice: true
+        _isLivePractice: true,
+        _practiceMeta: {
+          term: termText,
+          location: locationText
+        }
       };
+    }
+
+    function practiceCompanyKey(name) {
+      return String(name || '').replace(/\s+/g, '').replace(/주식회사|\(주\)|㈜/g, '').toLowerCase();
+    }
+
+    function dedupePracticeItems(items) {
+      const groups = new Map();
+      (items || []).forEach((item) => {
+        if (!item || !item.title) return;
+        const key = practiceCompanyKey(item.title);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(item);
+      });
+      return [...groups.values()].map((group) => {
+        if (group.length === 1) return group[0];
+        const terms = [];
+        const locations = [];
+        group.forEach((item) => {
+          const term = item._practiceMeta && item._practiceMeta.term;
+          const location = item._practiceMeta && item._practiceMeta.location;
+          if (term && !terms.includes(term)) terms.push(term);
+          if (location && !locations.includes(location)) locations.push(location);
+        });
+        const termText = terms.join(' / ') || '일정 확인';
+        const locationText = locations.join(' / ');
+        return {
+          ...group[0],
+          semester: '상관없음',
+          summary: `실습기간: ${termText}${locationText ? ` · 장소: ${locationText}` : ''}`,
+          _practiceMeta: { term: termText, location: locationText }
+        };
+      });
     }
 
     function mergeFieldPracticesIntoRoadmap() {
       const fileRows = (typeof FIELD_PRACTICES !== 'undefined' && Array.isArray(FIELD_PRACTICES))
         ? FIELD_PRACTICES
         : [];
-      const source = liveFieldPracticeItems.length
+      const mapped = liveFieldPracticeItems.length
         ? liveFieldPracticeItems
         : fileRows.filter((row) => row && row.id && row.name).map(mapFieldPracticeToRoadmapItem);
+      const source = dedupePracticeItems(mapped);
       roadmapData = roadmapData.filter((item) => !item || !item._isLivePractice).concat(source);
     }
 
@@ -10672,15 +11178,87 @@
           .filter((row) => row && row.external_id && row.name)
           .map(mapFieldPracticeToRoadmapItem);
         mergeFieldPracticesIntoRoadmap();
+        mergeAlioRecruitsIntoRoadmap();
         renderAll();
       } catch (err) {
         // field_practices 미생성 시 field-practices.js 목록 유지
       }
     }
 
+    function mapAlioRecruitToRoadmapItem(row) {
+      const updated = row.updated_at
+        ? String(row.updated_at).slice(0, 10).replace(/-/g, '.')
+        : getTodayDotDate();
+      const org = row.organization || '공공기관';
+      const place = row.location ? ` · ${row.location}` : '';
+      const employ = row.employment_type ? ` · ${row.employment_type}` : '';
+      const period = row.deadline ? `마감 ${row.deadline}` : '마감일 확인';
+      return {
+        id: String(row.external_id || row.id),
+        category: '자격증·실습',
+        semester: '상관없음',
+        grades: [],
+        statuses: ['재학', '복학', '휴학'],
+        tracks: ['공기업'],
+        title: row.title,
+        summary: `${org}${place}${employ}. ${period}. 알리오 공공기관 채용정보 중 진행중인 청년인턴(체험형)입니다.`,
+        tags: ['알리오', '청년인턴(체험형)', '진행중'],
+        deadline: row.deadline || '',
+        open_date: row.registered_date || '',
+        approved: true,
+        source_name: '공공기관 채용정보시스템(알리오)',
+        source_url: row.detail_url || 'https://job.alio.go.kr/recruit.do',
+        updated_at: updated,
+        _isLiveAlio: true
+      };
+    }
+
+    function mergeAlioRecruitsIntoRoadmap() {
+      const fileRows = (typeof ALIO_RECRUITS !== 'undefined' && Array.isArray(ALIO_RECRUITS))
+        ? ALIO_RECRUITS
+        : [];
+      const source = liveAlioRecruitItems.length
+        ? liveAlioRecruitItems
+        : fileRows.filter((row) => row && (row.id || row.external_id) && row.title).map(mapAlioRecruitToRoadmapItem);
+      roadmapData = roadmapData.filter((item) => !item || !item._isLiveAlio).concat(source);
+    }
+
+    async function loadAlioRecruitsIntoRoadmap() {
+      mergeAlioRecruitsIntoRoadmap();
+      const sb = getSharedSupabaseClient();
+      if (!sb) {
+        renderAll();
+        return;
+      }
+      try {
+        const { data, error } = await sb
+          .from('alio_recruits')
+          .select('external_id, title, organization, location, employment_type, registered_date, deadline, status, detail_url, updated_at')
+          .eq('status', '진행중')
+          .order('deadline', { ascending: true })
+          .limit(800);
+        if (error || !Array.isArray(data) || data.length === 0) {
+          renderAll();
+          return;
+        }
+        liveAlioRecruitItems = data
+          .filter((row) => row && row.external_id && row.title && row.status === '진행중')
+          .map(mapAlioRecruitToRoadmapItem);
+        mergeAlioRecruitsIntoRoadmap();
+        renderAll();
+      } catch (err) {
+        renderAll();
+      }
+    }
+
     function mergeLiveWindIntoRoadmapData() {
-      // 기존 비교과 더미데이터(E01~E04 등)는 제외하고 크롤링된 실시간 WIND 비교과만 표시
-      const baseOnly = roadmapData.filter(item => item.category !== '비교과');
+      // 기존 비교과 더미데이터(E01~E04)와 이전 WIND 스냅샷만 제외하고, 관리자가 등록한 비교과 항목은 유지
+      const baseOnly = roadmapData.filter(item => {
+        if (!item) return false;
+        if (item._isLiveWind) return false;
+        if (isDummyExtracurricular(item)) return false;
+        return true;
+      });
       const existingIds = new Set(baseOnly.map(item => item.id));
       const dedupedLive = liveWindRoadmapItems.filter(item => !existingIds.has(item.id));
       roadmapData = [...baseOnly, ...dedupedLive];
@@ -11227,6 +11805,7 @@
         roadmapData = withPracticeGuides(normalizeRoadmapItems(data.map(mapSupabaseRoadmapRow)));
         saveRoadmapData(roadmapData);
         mergeFieldPracticesIntoRoadmap();
+        mergeAlioRecruitsIntoRoadmap();
         mergeLiveWindIntoRoadmapData();
         renderAll();
       } catch (err) {
@@ -11236,7 +11815,10 @@
 
     async function syncRoadmapItemToSupabase(item) {
       const sb = getSharedSupabaseClient();
-      if (!sb || !item || !isAdminAuthed) return;
+      if (!sb) return { ok: true, skipped: true };
+      if (!item || !isAdminAuthed) {
+        return { ok: false, error: '관리자 인증(user_roles)이 확인되지 않았습니다.' };
+      }
       try {
         const payload = {
           id: item.id,
@@ -11259,10 +11841,35 @@
           .from('roadmap_items')
           .upsert(payload, { onConflict: 'id' });
         if (error) {
-          showAdminError(`Supabase 반영 오류 (RLS/DB): ${error.message}`);
+          console.error('[roadmap_items] upsert failed:', error);
+          return { ok: false, error: error.message || error.code || 'RLS/DB 오류' };
         }
+        return { ok: true, skipped: false };
       } catch (err) {
-        // ignore network error; local state already saved
+        console.error('[roadmap_items] upsert exception:', err);
+        return { ok: false, error: (err && err.message) || '네트워크 오류' };
+      }
+    }
+
+    async function deleteRoadmapItemFromSupabase(itemId) {
+      const sb = getSharedSupabaseClient();
+      if (!sb) return { ok: true, skipped: true };
+      if (!itemId || !isAdminAuthed) {
+        return { ok: false, error: '관리자 인증(user_roles)이 확인되지 않았습니다.' };
+      }
+      try {
+        const { error } = await sb
+          .from('roadmap_items')
+          .delete()
+          .eq('id', itemId);
+        if (error) {
+          console.error('[roadmap_items] delete failed:', error);
+          return { ok: false, error: error.message || error.code || 'RLS/DB 오류' };
+        }
+        return { ok: true, skipped: false };
+      } catch (err) {
+        console.error('[roadmap_items] delete exception:', err);
+        return { ok: false, error: (err && err.message) || '네트워크 오류' };
       }
     }
 
@@ -11276,6 +11883,7 @@
       loadRoadmapItemsFromSupabase();
       loadWindProgramsIntoRoadmap();
       loadFieldPracticesIntoRoadmap();
+      loadAlioRecruitsIntoRoadmap();
       sb.auth.getSession().then(({ data }) => {
         syncSupabaseSessionToApp(data ? data.session : null);
       }).catch(() => {});

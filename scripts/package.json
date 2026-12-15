@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Gachon University WIND and WESS crawlers to Supabase",
+  "description": "Gachon University WIND, WESS, and ALIO crawlers to Supabase",
   "scripts": {
     "crawl": "node crawl-wind.mjs",
-    "crawl:wess": "node crawl-wess.mjs"
+    "crawl:wess": "node crawl-wess.mjs",
+    "crawl:alio": "node crawl-alio.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
