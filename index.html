@@ -1238,6 +1238,45 @@
       stroke-dasharray: 5 6;
       animation: introPathFlow 1.3s linear infinite;
     }
+    @keyframes introHeroDashFlow {
+      to { stroke-dashoffset: -28; }
+    }
+    @keyframes introHeroPulse {
+      0%, 100% { transform: scale(1); opacity: 0.45; }
+      50% { transform: scale(1.65); opacity: 0; }
+    }
+    .intro-hero-mask-path {
+      stroke-dasharray: 900;
+      stroke-dashoffset: 900;
+      transition: stroke-dashoffset 2.1s cubic-bezier(0.25, 0.9, 0.35, 1) 260ms;
+    }
+    .intro-slide.is-seq-visible .intro-hero-mask-path {
+      stroke-dashoffset: 0;
+    }
+    .intro-hero-dashed {
+      stroke-dasharray: 6 8;
+      animation: introHeroDashFlow 2.2s linear infinite;
+    }
+    .intro-hero-node {
+      opacity: 0;
+      transform: scale(0.55);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 420ms ease, transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .intro-slide.is-seq-visible .intro-hero-node {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .intro-slide.is-seq-visible .intro-hero-node-1 { transition-delay: 260ms; }
+    .intro-slide.is-seq-visible .intro-hero-node-2 { transition-delay: 820ms; }
+    .intro-slide.is-seq-visible .intro-hero-node-3 { transition-delay: 1380ms; }
+    .intro-slide.is-seq-visible .intro-hero-node-4 { transition-delay: 1920ms; }
+    .intro-hero-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: introHeroPulse 2.4s ease-out infinite 2.1s;
+    }
     .intro-bridge-line-light {
       stroke: #7DD3FC;
       stroke-width: 2;
@@ -1636,17 +1675,87 @@
 
         <!-- SLIDE 01: 처음 -->
         <div class="intro-slide is-current text-slate-900" data-intro-slide="0" data-intro-theme="light" data-intro-bg="228,240,255">
-          <div class="intro-slide-body max-w-5xl mx-auto px-6 sm:px-10 lg:px-14">
-            <p class="text-sm font-bold text-[#1D5FAD]">가천대학교 법과대학 행정학과</p>
-            <h1 class="mt-4 text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.15] text-slate-900 break-keep">
-              학년별 진로<br />경로 시스템
-            </h1>
-            <p class="mt-6 max-w-xl text-base sm:text-xl text-slate-600 leading-relaxed break-keep">
-              학년과 진로를 고르면, 지금 볼 과목·비교과·실습·채용이 한 화면에 모입니다.
-            </p>
-            <p class="mt-10 text-sm font-semibold text-[#2B6CB0]">
-              아래로 스크롤하면 만든 취지와 시작 순서가 나옵니다.
-            </p>
+          <div class="intro-slide-body max-w-5xl mx-auto px-6 sm:px-10 lg:px-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7">
+              <div class="intro-seq-item intro-seq-1">
+                <p class="text-sm font-bold text-[#1D5FAD]">가천대학교 법과대학 행정학과</p>
+                <h1 class="mt-4 text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.2] text-slate-900 break-keep">
+                  <span class="intro-blue-highlight">학년별 진로<br />경로 시스템</span>
+                </h1>
+              </div>
+              <p class="intro-seq-item intro-seq-2 mt-6 max-w-xl text-base sm:text-xl text-slate-600 leading-relaxed break-keep">
+                학년과 진로를 고르면, 지금 볼 과목·비교과·실습·채용이 한 화면에 모입니다.
+              </p>
+            </div>
+
+            <!-- 우측 꾸불꾸불 점선 진로 경로 일러스트 -->
+            <div class="hidden lg:flex lg:col-span-5 items-center justify-center" aria-hidden="true">
+              <svg viewBox="0 0 380 340" class="w-full max-w-[370px] h-auto overflow-visible" fill="none">
+                <defs>
+                  <mask id="intro-hero-path-mask">
+                    <path
+                      class="intro-hero-mask-path"
+                      d="M 68 54 C 175 18, 298 44, 292 124 C 286 196, 98 144, 94 210 C 90 274, 206 254, 286 286"
+                      stroke="white"
+                      stroke-width="10"
+                      stroke-linecap="round"
+                    />
+                  </mask>
+                </defs>
+
+                <!-- 은은한 기본 가이드 점선 -->
+                <path
+                  d="M 68 54 C 175 18, 298 44, 292 124 C 286 196, 98 144, 94 210 C 90 274, 206 254, 286 286"
+                  stroke="#BFDBFE"
+                  stroke-width="2.5"
+                  stroke-dasharray="6 8"
+                  stroke-linecap="round"
+                />
+
+                <!-- 마스크로 순차 그려지며 흐르는 메인 점선 경로 -->
+                <path
+                  class="intro-hero-dashed"
+                  d="M 68 54 C 175 18, 298 44, 292 124 C 286 196, 98 144, 94 210 C 90 274, 206 254, 286 286"
+                  stroke="#2563EB"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  mask="url(#intro-hero-path-mask)"
+                />
+
+                <!-- 원점 1: 1학년 · 탐색 -->
+                <g class="intro-hero-node intro-hero-node-1">
+                  <circle cx="68" cy="54" r="15" fill="#93C5FD" fill-opacity="0.32" />
+                  <circle cx="68" cy="54" r="7.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="3" />
+                  <rect x="92" y="39" width="92" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92" stroke="#BFDBFE" stroke-width="1.2" />
+                  <text x="138" y="57" text-anchor="middle" fill="#1E3A8A" font-size="11.5" font-weight="700" font-family="Pretendard, sans-serif">1학년 · 탐색</text>
+                </g>
+
+                <!-- 원점 2: 2학년 · 전공 -->
+                <g class="intro-hero-node intro-hero-node-2">
+                  <circle cx="292" cy="124" r="15" fill="#93C5FD" fill-opacity="0.32" />
+                  <circle cx="292" cy="124" r="7.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="3" />
+                  <rect x="176" y="109" width="92" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92" stroke="#BFDBFE" stroke-width="1.2" />
+                  <text x="222" y="127" text-anchor="middle" fill="#1E3A8A" font-size="11.5" font-weight="700" font-family="Pretendard, sans-serif">2학년 · 전공</text>
+                </g>
+
+                <!-- 원점 3: 3학년 · 실습 -->
+                <g class="intro-hero-node intro-hero-node-3">
+                  <circle cx="94" cy="210" r="15" fill="#93C5FD" fill-opacity="0.32" />
+                  <circle cx="94" cy="210" r="7.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="3" />
+                  <rect x="118" y="195" width="92" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92" stroke="#BFDBFE" stroke-width="1.2" />
+                  <text x="164" y="213" text-anchor="middle" fill="#1E3A8A" font-size="11.5" font-weight="700" font-family="Pretendard, sans-serif">3학년 · 실습</text>
+                </g>
+
+                <!-- 원점 4: 4학년 · 도약 -->
+                <g class="intro-hero-node intro-hero-node-4">
+                  <circle class="intro-hero-pulse" cx="286" cy="286" r="16" fill="#3B82F6" fill-opacity="0.35" />
+                  <circle cx="286" cy="286" r="15" fill="#60A5FA" fill-opacity="0.35" />
+                  <circle cx="286" cy="286" r="8.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="3" />
+                  <rect x="166" y="271" width="96" height="28" rx="14" fill="#2563EB" />
+                  <text x="214" y="289" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="Pretendard, sans-serif">4학년 · 도약</text>
+                </g>
+              </svg>
+            </div>
           </div>
           <button
             type="button"
