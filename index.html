@@ -618,6 +618,93 @@
       #roadmap-sections [id^="section-"] .grid > * {
         order: 0;
       }
+
+      /* 모바일: 보관함·추천 목록은 높이 유지, 가운데 글만 가로 스크롤 */
+      #my-roadmap-tray {
+        overflow-x: hidden;
+      }
+      #my-roadmap-tray .my-roadmap-draggable {
+        overflow: hidden;
+        max-width: 100%;
+      }
+      #my-roadmap-tray .my-roadmap-draggable > .min-w-0 {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow: hidden;
+      }
+      #my-roadmap-tray .my-roadmap-draggable > .flex.shrink-0 {
+        flex: 0 0 auto;
+      }
+      #my-roadmap-tray .my-roadmap-draggable > .min-w-0 > .truncate {
+        display: block;
+        flex: 1 1 auto;
+        width: 0;
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        text-overflow: clip;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        touch-action: pan-x pan-y;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      #my-roadmap-tray .my-roadmap-draggable > .min-w-0 > .truncate::-webkit-scrollbar {
+        display: none;
+        height: 0;
+        width: 0;
+      }
+      #home-activity-table-card .overflow-x-auto {
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+      #home-activity-table-card table {
+        width: 100%;
+        table-layout: fixed;
+      }
+      #home-activity-table-card td:nth-child(2),
+      #home-activity-table-card th:nth-child(2) {
+        max-width: 0;
+        overflow: hidden;
+      }
+      #home-activity-table-card td:nth-child(2) > div,
+      #home-activity-table-card td:nth-child(2) > p {
+        display: block;
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        touch-action: pan-x pan-y;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      #home-activity-table-card td:nth-child(2) > div::-webkit-scrollbar,
+      #home-activity-table-card td:nth-child(2) > p::-webkit-scrollbar {
+        display: none;
+        height: 0;
+        width: 0;
+      }
+      #home-activity-table-card td:nth-child(2) .line-clamp-1 {
+        display: inline-block !important;
+        width: max-content;
+        max-width: none;
+        overflow: visible !important;
+        white-space: nowrap !important;
+        text-overflow: clip !important;
+        -webkit-line-clamp: unset !important;
+        -webkit-box-orient: unset !important;
+        line-clamp: unset !important;
+      }
+      #home-activity-table-card td:nth-child(2) > p.truncate {
+        display: block !important;
+        width: auto;
+        white-space: nowrap !important;
+        text-overflow: clip !important;
+      }
     }
     /* 모바일 전용: 입력 자동확대 방지, 헤더 폭 고정, 로그인 시트, 계정 메뉴 */
     @media (max-width: 1023px) {
