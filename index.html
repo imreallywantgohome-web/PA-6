@@ -580,17 +580,10 @@
       }
     }
     @media (max-width: 767px) {
-      html.notif-sheet-lock,
-      html.notif-sheet-lock body {
-        overflow: hidden !important;
-        overscroll-behavior: none;
-      }
       #main-app > header:has(#top-notif-popover:not(.hidden)) {
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
         overflow: visible;
-        filter: none;
-        transform: none;
       }
       #top-notif-popover:not(.hidden) {
         position: fixed;
@@ -605,23 +598,14 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        overflow-x: hidden;
-        overscroll-behavior: none;
-        z-index: 70;
-        touch-action: pan-y;
-      }
-      #top-notif-popover:not(.hidden) > div:not(#top-notif-list) {
-        flex-shrink: 0;
+        z-index: 60;
       }
       #top-notif-list {
         max-height: none;
         flex: 1 1 auto;
         min-height: 0;
-        overflow-x: hidden;
         overflow-y: auto;
-        overscroll-behavior-y: contain;
         -webkit-overflow-scrolling: touch;
-        touch-action: pan-y;
       }
       #home-recommend-cards,
       #roadmap-flow-bar .grid,
@@ -6884,28 +6868,6 @@
       });
     }
 
-    let notifTouchStartY = 0;
-
-    function isMobileNotifLayout() {
-      return window.matchMedia('(max-width: 767px)').matches;
-    }
-
-    function syncMobileNotifSheet() {
-      if (!topNotifPopover) return;
-      if (!isMobileNotifLayout() || topNotifPopover.classList.contains('hidden')) {
-        topNotifPopover.style.top = '';
-        topNotifPopover.style.maxHeight = '';
-        document.documentElement.classList.remove('notif-sheet-lock');
-        return;
-      }
-      const headerEl = document.querySelector('#main-app > header');
-      const headerBottom = headerEl ? Math.ceil(headerEl.getBoundingClientRect().bottom) : 116;
-      const topOffset = headerBottom + 8;
-      topNotifPopover.style.top = `${topOffset}px`;
-      topNotifPopover.style.maxHeight = `calc(100dvh - ${topOffset + 12}px - env(safe-area-inset-bottom, 0px))`;
-      document.documentElement.classList.add('notif-sheet-lock');
-    }
-
     function toggleNotifPopover(forceState) {
       if (!topNotifPopover || !topNavNoticeBtn) return;
       const wasOpen = !topNotifPopover.classList.contains('hidden');
@@ -6913,13 +6875,22 @@
       if (willOpen) renderNotificationPopover();
       topNotifPopover.classList.toggle('hidden', !willOpen);
       topNavNoticeBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      if (isMobileNotifLayout()) {
-        syncMobileNotifSheet();
-      } else {
-        topNotifPopover.style.top = '';
-        topNotifPopover.style.maxHeight = '';
-        document.documentElement.classList.remove('notif-sheet-lock');
+      const isMobileNotif = window.matchMedia('(max-width: 767px)').matches;
+      if (isMobileNotif) {
+        if (willOpen) {
+          const headerEl = document.querySelector('#main-app > header');
+          const headerBottom = headerEl ? Math.ceil(headerEl.getBoundingClientRect().bottom) : 116;
+          const topOffset = headerBottom + 8;
+          topNotifPopover.style.top = `${topOffset}px`;
+          topNotifPopover.style.maxHeight = `calc(100dvh - ${topOffset + 12}px - env(safe-area-inset-bottom, 0px))`;
+        } else {
+          topNotifPopover.style.top = '';
+          topNotifPopover.style.maxHeight = '';
+        }
+        return;
       }
+      topNotifPopover.style.top = '';
+      topNotifPopover.style.maxHeight = '';
       if (willOpen && !wasOpen) setBodyScrollLock(true);
       if (!willOpen && wasOpen) setBodyScrollLock(false);
     }
@@ -6958,24 +6929,6 @@
           toggleNotifPopover(false);
         }
       });
-      document.addEventListener('touchstart', (e) => {
-        if (!isMobileNotifLayout() || !topNotifPopover || topNotifPopover.classList.contains('hidden')) return;
-        notifTouchStartY = e.touches && e.touches[0] ? e.touches[0].clientY : 0;
-      }, { passive: true });
-      document.addEventListener('touchmove', (e) => {
-        if (!isMobileNotifLayout() || !topNotifPopover || topNotifPopover.classList.contains('hidden')) return;
-        const list = topNotifList;
-        const inList = list && e.target && list.contains(e.target);
-        if (inList && list.scrollHeight > list.clientHeight + 1) {
-          const y = e.touches && e.touches[0] ? e.touches[0].clientY : notifTouchStartY;
-          const dy = y - notifTouchStartY;
-          const atTop = list.scrollTop <= 0;
-          const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
-          if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
-          return;
-        }
-        e.preventDefault();
-      }, { passive: false });
     }
 
     // =========================================================
