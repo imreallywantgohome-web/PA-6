@@ -225,6 +225,21 @@
                 }
               </div>
 
+              ${
+                item.image_url
+                  ? `<div class="overflow-hidden rounded-lg border border-slate-100 bg-slate-50 aspect-[16/9]">
+                      <img
+                        src="${escapeHtml(item.image_url)}"
+                        alt="${escapeHtml(item.title)}"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        onerror="this.parentElement.remove()"
+                        class="w-full h-full object-cover"
+                      />
+                    </div>`
+                  : ''
+              }
+
               <h3 class="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2">
                 ${escapeHtml(item.title)}
               </h3>
@@ -290,10 +305,22 @@
       let { data, error } = await client
         .from('wind_programs')
         .select(
-          'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, target_grades, target_audience, updated_at'
+          'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, image_url, target_grades, target_audience, updated_at'
         )
         .order('apply_end_date', { ascending: true, nullsFirst: false })
         .limit(200);
+
+      if (error && (error.code === '42703' || /image_url/i.test(error.message || ''))) {
+        const retryWithoutImg = await client
+          .from('wind_programs')
+          .select(
+            'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, target_grades, target_audience, updated_at'
+          )
+          .order('apply_end_date', { ascending: true, nullsFirst: false })
+          .limit(200);
+        data = retryWithoutImg.data;
+        error = retryWithoutImg.error;
+      }
 
       if (error && (error.code === '42703' || /target_grades|target_audience/i.test(error.message || ''))) {
         const fallbackRes = await client
@@ -325,7 +352,8 @@
         if (!snap) return row;
         const hasValidMileage = /\d/.test(String(row.mileage || ''));
         const hasAudience = Boolean(String(row.target_audience || '').trim());
-        if (hasValidMileage && hasAudience) return row;
+        const hasImage = Boolean(String(row.image_url || '').trim());
+        if (hasValidMileage && hasAudience && hasImage) return row;
         return {
           ...row,
           title: snap.title || row.title,
@@ -334,6 +362,7 @@
           apply_end_date: snap.apply_end_date || row.apply_end_date,
           operate_period: snap.operate_period || row.operate_period,
           mileage: hasValidMileage ? row.mileage : snap.mileage,
+          image_url: hasImage ? row.image_url : (snap.image_url || ''),
           target_audience: hasAudience ? row.target_audience : snap.target_audience,
           target_grades: hasAudience ? row.target_grades : snap.target_grades
         };

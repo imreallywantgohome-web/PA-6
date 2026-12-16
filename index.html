@@ -973,63 +973,60 @@
         white-space: nowrap;
       }
       #user-session-cluster {
-        display: inline-flex;
-        position: relative;
-        align-items: center;
-        min-width: 0;
         max-width: min(38vw, 9.5rem);
       }
-      #user-session-cluster:not(:has(#user-profile-badge:not(.hidden))) {
-        display: none;
-      }
-      #user-profile-badge {
-        max-width: 100%;
-        cursor: pointer;
-      }
-      #user-profile-badge .user-profile-chevron {
-        transition: transform 0.2s ease;
-      }
-      #user-session-cluster.is-menu-open .user-profile-chevron {
-        transform: rotate(180deg);
-      }
-      #user-account-menu {
-        display: none;
-      }
-      #user-session-cluster.is-menu-open #user-account-menu {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
-        position: absolute;
-        top: calc(100% + 8px);
-        right: 0;
-        z-index: 60;
-        min-width: 148px;
-        padding: 8px;
-        background: #ffffff;
-        border: 1px solid rgba(226, 232, 240, 0.95);
-        border-radius: 16px;
-        box-shadow: 0 12px 28px -10px rgba(0, 37, 84, 0.22);
-      }
-      #user-session-cluster.is-menu-open #admin-authed-controls:not(.hidden) {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        width: 100%;
-        gap: 6px;
-      }
-      #user-session-cluster.is-menu-open #admin-authed-controls:not(.hidden) > button:not(.hidden),
-      #user-session-cluster.is-menu-open #user-logout-btn:not(.hidden) {
-        display: inline-flex;
-        width: 100%;
-        justify-content: center;
-      }
     }
-    @media (min-width: 768px) {
-      #user-session-cluster,
-      #user-account-menu {
-        display: contents;
-      }
+    #user-session-cluster {
+      display: inline-flex;
+      position: relative;
+      align-items: center;
+      min-width: 0;
+    }
+    #user-session-cluster:not(:has(#user-profile-badge:not(.hidden))) {
+      display: none;
+    }
+    #user-profile-badge {
+      max-width: 100%;
+      cursor: pointer;
+    }
+    #user-profile-badge .user-profile-chevron {
+      transition: transform 0.2s ease;
+    }
+    #user-session-cluster.is-menu-open .user-profile-chevron {
+      transform: rotate(180deg);
+    }
+    #user-account-menu {
+      display: none;
+    }
+    #user-session-cluster.is-menu-open #user-account-menu {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 60;
+      min-width: 148px;
+      padding: 8px;
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: 16px;
+      box-shadow: 0 12px 28px -10px rgba(0, 37, 84, 0.22);
+    }
+    #user-session-cluster.is-menu-open #admin-authed-controls:not(.hidden) {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      gap: 6px;
+    }
+    #user-session-cluster.is-menu-open #admin-authed-controls:not(.hidden) > button:not(.hidden),
+    #user-session-cluster.is-menu-open #user-profile-edit-btn:not(.hidden),
+    #user-session-cluster.is-menu-open #user-logout-btn:not(.hidden) {
+      display: inline-flex;
+      width: 100%;
+      justify-content: center;
     }
     @media (prefers-reduced-motion: reduce) {
       #floating-scrollspy,
@@ -1222,12 +1219,12 @@
           <div id="user-session-cluster">
           <span
             id="user-profile-badge"
-            class="hidden inline-flex items-center gap-1.5 max-w-[42vw] sm:max-w-none px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-800 bg-slate-100 border border-slate-200 rounded-full"
+            class="hidden inline-flex items-center gap-1.5 max-w-[42vw] sm:max-w-none px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-800 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 rounded-full transition select-none"
           >
             <span id="user-profile-icon" aria-hidden="true">👤</span>
             <span id="user-profile-name" class="truncate">사용자님</span>
             <span id="user-role-pill" class="hidden sm:inline-flex text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-50 text-gachon-700 border border-blue-200/80">학생</span>
-            <svg class="user-profile-chevron md:hidden w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <svg class="user-profile-chevron w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
             </svg>
           </span>
@@ -1261,6 +1258,14 @@
               <span>로그아웃</span>
             </button>
           </div>
+
+          <button
+            id="user-profile-edit-btn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-gachon-700 bg-slate-50 hover:bg-gachon-50 border border-slate-200 rounded-full transition"
+          >
+            <span>개인정보 수정</span>
+          </button>
 
           <button
             id="user-logout-btn"
@@ -1417,8 +1422,12 @@
                 <span>전공</span>
                 <span class="home-cat-bar hidden absolute left-1 right-1 -bottom-[13px] h-[2px] rounded-full bg-blue-600"></span>
               </button>
-              <button type="button" data-home-cat="자격증·실습" class="home-cat-tab relative px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-900 whitespace-nowrap transition">
+              <button type="button" data-home-cat="자격증" class="home-cat-tab relative px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-900 whitespace-nowrap transition">
                 <span>자격증</span>
+                <span class="home-cat-bar hidden absolute left-1 right-1 -bottom-[13px] h-[2px] rounded-full bg-blue-600"></span>
+              </button>
+              <button type="button" data-home-cat="실습" class="home-cat-tab relative px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-900 whitespace-nowrap transition">
+                <span>실습</span>
                 <span class="home-cat-bar hidden absolute left-1 right-1 -bottom-[13px] h-[2px] rounded-full bg-blue-600"></span>
               </button>
               <button type="button" data-home-cat="비교과" class="home-cat-tab relative px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-900 whitespace-nowrap transition">
@@ -1714,7 +1723,7 @@
                     <span aria-hidden="true">🏛️</span>
                     <span>공무원 트랙</span>
                   </span>
-                  <span class="text-[11px] font-medium text-slate-600">10개</span>
+                  <span class="text-[11px] font-medium text-slate-600">28개</span>
                 </button>
                 <button
                   type="button"
@@ -1726,7 +1735,7 @@
                     <span aria-hidden="true">🏢</span>
                     <span>공기업 트랙</span>
                   </span>
-                  <span class="text-[11px] font-medium text-slate-600">13개</span>
+                  <span class="text-[11px] font-medium text-slate-600">29개</span>
                 </button>
                 <button
                   type="button"
@@ -1738,7 +1747,7 @@
                     <span aria-hidden="true">💼</span>
                     <span>사기업 트랙</span>
                   </span>
-                  <span class="text-[11px] font-medium text-slate-600">9개</span>
+                  <span class="text-[11px] font-medium text-slate-600">29개</span>
                 </button>
                 <button
                   type="button"
@@ -1750,7 +1759,7 @@
                     <span aria-hidden="true">🎓</span>
                     <span>대학원 트랙</span>
                   </span>
-                  <span class="text-[11px] font-medium text-slate-600">6개</span>
+                  <span class="text-[11px] font-medium text-slate-600">27개</span>
                 </button>
               </div>
             </div>
@@ -2719,7 +2728,7 @@
 
       <!-- 상단 모드 전환 탭 -->
       <div class="px-6 pt-5 pb-3 border-b border-slate-100 bg-white shrink-0">
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200/80" role="tablist" aria-label="관리자 작업 모드">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200/80" role="tablist" aria-label="관리자 작업 모드">
           <button
             id="admin-mode-edit-btn"
             type="button"
@@ -2772,15 +2781,6 @@
             class="px-2 sm:px-2.5 py-2 text-xs sm:text-[13px] font-semibold rounded-lg transition text-slate-600 hover:text-slate-900 inline-flex items-center justify-center gap-1"
           >
             <span>실습 노트</span>
-          </button>
-          <button
-            id="admin-mode-wind-btn"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            class="px-2 sm:px-2.5 py-2 text-xs sm:text-[13px] font-semibold rounded-lg transition text-slate-600 hover:text-slate-900"
-          >
-            비교과 관리
           </button>
         </div>
       </div>
@@ -3511,7 +3511,16 @@
           />
         </div>
         <div>
-          <label for="user-login-pw" class="block text-xs font-bold text-slate-700 mb-1.5">비밀번호</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="user-login-pw" class="block text-xs font-bold text-slate-700">비밀번호</label>
+            <button
+              type="button"
+              id="user-forgot-pw-btn"
+              class="text-[11px] font-semibold text-gachon-700 hover:text-gachon-900 hover:underline transition"
+            >
+              비밀번호를 잊으셨나요?
+            </button>
+          </div>
           <input
             id="user-login-pw"
             type="password"
@@ -3527,6 +3536,13 @@
         </div>
 
         <div id="user-login-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+        <button
+          type="button"
+          id="user-login-go-verify-btn"
+          class="hidden w-full py-2 px-3 text-xs font-bold text-gachon-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition"
+        >
+          인증 코드 입력 / 인증 메일 재발송하러 가기 →
+        </button>
 
         <div class="flex items-center justify-end gap-2 pt-1">
           <button
@@ -3639,7 +3655,7 @@
         </div>
 
         <p class="text-[11px] text-slate-600">
-          ※ 회원 정보와 로드맵은 외부 서버로 전송되지 않으며, 현재 브라우저(localStorage)에만 저장됩니다.
+          ※ 회원가입 시 입력하신 이메일로 6자리 인증 코드가 발송되며, 인증 완료 후 Supabase 계정으로 연동됩니다.
         </p>
 
         <div id="user-signup-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
@@ -3656,7 +3672,290 @@
             type="submit"
             class="px-5 py-2 text-sm font-bold text-white bg-gachon-600 hover:bg-gachon-700 rounded-xl transition shadow-sm"
           >
-            회원가입 완료
+            인증 메일 받기
+          </button>
+        </div>
+      </form>
+
+      <!-- 이메일 6자리 인증코드 확인 폼 (Supabase OTP verifyOtp) -->
+      <form id="user-verify-form" class="hidden p-4 sm:p-6 pt-3 space-y-4 overflow-y-auto" novalidate>
+        <div class="rounded-xl bg-blue-50/80 border border-blue-200/80 px-4 py-3.5 space-y-1.5 text-xs text-slate-700">
+          <div class="flex items-center gap-1.5 font-extrabold text-gachon-800 text-sm">
+            <span aria-hidden="true">📧</span>
+            <span>이메일 인증 코드를 입력해 주세요</span>
+          </div>
+          <p class="leading-relaxed">
+            <strong id="user-verify-email-display" class="text-slate-900 break-all"></strong> 으로 인증 메일을 보냈습니다.<br />
+            메일함(또는 스팸함)의 <strong>6자리 인증 코드</strong>를 아래에 입력해 주세요.
+          </p>
+        </div>
+
+        <div>
+          <label for="user-verify-code" class="block text-xs font-bold text-slate-700 mb-1.5">
+            인증 코드 (6자리 숫자) <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="user-verify-code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="8"
+            placeholder="000000"
+            class="w-full px-4 py-3 text-center text-lg font-extrabold tracking-[0.35em] border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+          />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+          <span>인증 메일이 오지 않았나요?</span>
+          <button
+            type="button"
+            id="user-verify-resend-btn"
+            class="font-bold text-gachon-700 hover:text-gachon-900 disabled:text-slate-400 disabled:cursor-not-allowed transition"
+          >
+            인증 메일 재발송
+          </button>
+        </div>
+
+        <div id="user-verify-info" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5"></div>
+        <div id="user-verify-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            id="user-verify-back-btn"
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+          >
+            ← 이전으로
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 text-sm font-bold text-white bg-gachon-600 hover:bg-gachon-700 rounded-xl transition shadow-sm"
+          >
+            인증 완료
+          </button>
+        </div>
+      </form>
+
+      <!-- 비밀번호 재설정 폼 (이메일 6자리 인증코드 → 새 비밀번호 변경) -->
+      <form id="user-reset-pw-form" class="hidden p-4 sm:p-6 pt-3 space-y-3.5 overflow-y-auto" novalidate>
+        <div class="rounded-xl bg-blue-50/80 border border-blue-200/80 px-4 py-3 space-y-1 text-xs text-slate-700">
+          <div class="flex items-center gap-1.5 font-extrabold text-gachon-800 text-sm">
+            <span aria-hidden="true">🔑</span>
+            <span>이메일 인증으로 비밀번호 재설정</span>
+          </div>
+          <p class="leading-relaxed">
+            가입한 이메일로 <strong>6자리 인증 코드</strong>를 받은 뒤, 코드와 새 비밀번호를 입력해 변경하세요.
+          </p>
+        </div>
+
+        <div>
+          <label for="user-reset-email" class="block text-xs font-bold text-slate-700 mb-1">
+            가입 이메일 <span class="text-red-500">*</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <input
+              id="user-reset-email"
+              type="email"
+              autocomplete="email"
+              placeholder="예: student@example.com"
+              class="flex-1 min-w-0 px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+            />
+            <button
+              type="button"
+              id="user-reset-send-btn"
+              class="shrink-0 px-3.5 py-2 text-xs font-bold text-gachon-800 bg-gachon-50 hover:bg-gachon-100 border border-gachon-200 rounded-xl disabled:text-slate-400 disabled:bg-slate-100 disabled:border-slate-200 disabled:cursor-not-allowed transition"
+            >
+              인증 코드 받기
+            </button>
+          </div>
+        </div>
+
+        <div id="user-reset-step2" class="hidden space-y-3 pt-1 border-t border-slate-100">
+          <div>
+            <label for="user-reset-code" class="block text-xs font-bold text-slate-700 mb-1">
+              인증 코드 (6자리 숫자) <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="user-reset-code"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="8"
+              placeholder="000000"
+              class="w-full px-4 py-2.5 text-center text-base font-extrabold tracking-[0.35em] border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+            />
+          </div>
+          <div>
+            <label for="user-reset-new-pw" class="block text-xs font-bold text-slate-700 mb-1">
+              새 비밀번호 <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="user-reset-new-pw"
+              type="password"
+              autocomplete="new-password"
+              placeholder="새 비밀번호 입력 (6자 이상)"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+            />
+          </div>
+          <div>
+            <label for="user-reset-new-pw-confirm" class="block text-xs font-bold text-slate-700 mb-1">
+              새 비밀번호 확인 <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="user-reset-new-pw-confirm"
+              type="password"
+              autocomplete="new-password"
+              placeholder="새 비밀번호를 한 번 더 입력"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+            />
+          </div>
+        </div>
+
+        <div id="user-reset-info" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5"></div>
+        <div id="user-reset-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            id="user-reset-back-btn"
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+          >
+            ← 로그인으로
+          </button>
+          <button
+            type="submit"
+            id="user-reset-submit-btn"
+            class="hidden px-5 py-2 text-sm font-bold text-white bg-gachon-600 hover:bg-gachon-700 rounded-xl transition shadow-sm"
+          >
+            비밀번호 변경
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 개인정보 수정 모달 (Supabase Auth user_metadata 연동) -->
+  <div id="user-profile-edit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden animate-fade-slide">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50/70 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-gachon-600 text-white flex items-center justify-center text-sm shadow-sm">👤</span>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">개인정보 수정</h3>
+            <p class="text-[11px] text-slate-600">변경한 정보는 Supabase 계정에 자동 저장됩니다.</p>
+          </div>
+        </div>
+        <button id="profile-edit-close-btn" type="button" class="text-slate-500 hover:text-slate-800 p-1 rounded-lg hover:bg-slate-100 transition" aria-label="개인정보 수정 닫기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="user-profile-edit-form" class="p-5 sm:p-6 space-y-3.5 overflow-y-auto" novalidate>
+        <div>
+          <label for="profile-edit-email" class="block text-xs font-bold text-slate-700 mb-1">이메일</label>
+          <input
+            id="profile-edit-email"
+            type="email"
+            disabled
+            class="w-full px-3.5 py-2 text-sm bg-slate-100 text-slate-500 border border-slate-200 rounded-xl cursor-not-allowed"
+          />
+        </div>
+        <div>
+          <label for="profile-edit-name" class="block text-xs font-bold text-slate-700 mb-1">
+            이름 <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="profile-edit-name"
+            type="text"
+            placeholder="예: 홍길동"
+            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="profile-edit-student-id" class="block text-xs font-bold text-slate-700 mb-1">
+              학번 <span class="text-slate-500 font-medium">(선택)</span>
+            </label>
+            <input
+              id="profile-edit-student-id"
+              type="text"
+              inputmode="numeric"
+              placeholder="예: 202631001"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+            />
+          </div>
+          <div>
+            <label for="profile-edit-department" class="block text-xs font-bold text-slate-700 mb-1">
+              학과 <span class="text-slate-500 font-medium">(선택)</span>
+            </label>
+            <input
+              id="profile-edit-department"
+              type="text"
+              placeholder="예: 행정학과"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+            />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="profile-edit-grade" class="block text-xs font-bold text-slate-700 mb-1">학년 (선택)</label>
+            <select
+              id="profile-edit-grade"
+              class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+            >
+              <option value="">선택 안 함</option>
+              <option value="1학년">1학년</option>
+              <option value="2학년">2학년</option>
+              <option value="3학년">3학년</option>
+              <option value="4학년">4학년</option>
+              <option value="편입생">편입생</option>
+            </select>
+          </div>
+          <div>
+            <label for="profile-edit-track" class="block text-xs font-bold text-slate-700 mb-1">희망 진로 트랙 (선택)</label>
+            <select
+              id="profile-edit-track"
+              class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+            >
+              <option value="">선택 안 함</option>
+              <option value="공무원">공무원</option>
+              <option value="공기업">공기업</option>
+              <option value="사기업">사기업</option>
+              <option value="대학원">대학원</option>
+              <option value="진로 탐색 중">진로 탐색 중</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="profile-edit-pw" class="block text-xs font-bold text-slate-700 mb-1">
+            새 비밀번호 <span class="text-slate-500 font-medium">(변경 시에만 입력, 6자 이상)</span>
+          </label>
+          <input
+            id="profile-edit-pw"
+            type="password"
+            autocomplete="new-password"
+            placeholder="변경하지 않으려면 비워두세요"
+            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 transition"
+          />
+        </div>
+
+        <div id="profile-edit-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            id="profile-edit-cancel-btn"
+            class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+          >
+            취소
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 text-sm font-bold text-white bg-gachon-600 hover:bg-gachon-700 rounded-xl transition shadow-sm"
+          >
+            저장하기
           </button>
         </div>
       </form>
@@ -4297,6 +4596,24 @@
       return null;
     }
 
+    function alioSummaryRows(item) {
+      if (!item || !item._isLiveAlio) return null;
+      const meta = item._alioMeta || {};
+      const org = meta.organization || '공공기관';
+      const loc = meta.location || '';
+      const employ = meta.employmentType || '청년인턴(체험형)';
+      const period = meta.registeredDate && meta.deadline
+        ? `${meta.registeredDate} ~ ${meta.deadline}`
+        : (meta.deadline ? `~ ${meta.deadline}` : '마감일 확인');
+      return [
+        ['기관명', org],
+        ...(loc ? [['근무지역', loc]] : []),
+        ['채용유형', employ],
+        ['접수기간', period],
+        ['신청안내', '알리오 원문에서 지원자격·접수 확인']
+      ];
+    }
+
     function getApplyStatus(item, today) {
       if (isMajorCourseItem(item)) {
         return {
@@ -4785,10 +5102,25 @@
       return textFields.some(field => String(field).toLowerCase().includes(q));
     }
 
+    function isCrawledItem(item) {
+      return Boolean(item && (item._isLiveWind || item._isLivePractice || item._isLiveAlio));
+    }
+
+    // 크롤링 공고(WIND·WESS·알리오)가 마감일로부터 1개월 경과했는지 판별
+    function isExpiredOverOneMonth(item, today) {
+      if (!isCrawledItem(item) || !item.deadline) return false;
+      const deadlineDt = parseDotDate(item.deadline);
+      if (!deadlineDt) return false;
+      const baseToday = today || getTodayMidnight();
+      const hideAfter = new Date(deadlineDt.getFullYear(), deadlineDt.getMonth() + 1, deadlineDt.getDate());
+      return baseToday.getTime() >= hideAfter.getTime();
+    }
+
     function getBaseFilteredRoadmap(statusOverride) {
       const effectiveStatus = statusOverride !== undefined ? statusOverride : state.status;
       return roadmapData.filter(item => {
         if (item.approved === false) return false;
+        if (isExpiredOverOneMonth(item)) return false;
         if (!state.includeGeneralEdu && isGeneralRequiredCourse(item)) return false;
         const gradeList = item.grades || [];
         const gradeOk = state.grade === '전체' || gradeList.length === 0 || gradeList.includes(state.grade) || gradeList.includes('상관없음');
@@ -5492,6 +5824,19 @@
                         </button>
                       </div>
 
+                      ${isLiveWind && item._windImageUrl ? `
+                      <div class="mb-3 overflow-hidden rounded-xl border border-slate-100 bg-slate-50 aspect-[16/9]">
+                        <img
+                          src="${escapeHtml(item._windImageUrl)}"
+                          alt="${escapeHtml(item.title)}"
+                          loading="lazy"
+                          referrerpolicy="no-referrer"
+                          onerror="this.parentElement.remove()"
+                          class="w-full h-full object-cover"
+                        />
+                      </div>
+                      ` : ''}
+
                       <!-- 제목 & 핵심 안내 -->
                       <h3 class="text-base font-bold text-slate-900 leading-snug mb-2">
                         ${escapeHtml(item.title)}
@@ -5517,10 +5862,10 @@
                           </div>
                         ` : ''}
                       </div>
-                      ` : (item._isLivePractice && item._practiceMeta) || practiceGuideRows(item) ? `
+                      ` : (item._isLivePractice && item._practiceMeta) || practiceGuideRows(item) || alioSummaryRows(item) ? `
                       <div class="mb-3.5">
                         <dl class="rounded-xl bg-slate-50/90 border border-slate-100 px-3 py-2.5 space-y-1.5 text-xs">
-                          ${(practiceGuideRows(item) || [
+                          ${(practiceGuideRows(item) || alioSummaryRows(item) || [
                             ['실습기간', (item._practiceMeta && item._practiceMeta.term) || '일정 확인'],
                             ...((item._practiceMeta && item._practiceMeta.location) ? [['실습장소', item._practiceMeta.location]] : []),
                             ['신청안내', 'WESS 로그인 후 전공 일치·신청 확인']
@@ -5982,15 +6327,11 @@
       const activeSlot = getHomeSelectedSlot();
       const activeSectorMeta = HOME_PROGRESS_SECTORS.find((s) => s.key === activeSlot) || HOME_PROGRESS_SECTORS[0];
 
-      // 선택 열(1-1학기 ~ 각 방학 ~ 4-2학기) 렌더링 + 각 섹터별 배치 개수 표시
+      // 선택 열(1-1학기 ~ 각 방학 ~ 4-2학기) 렌더링
       if (selectEl) {
-        selectEl.innerHTML = HOME_PROGRESS_SECTORS.map((sec) => {
-          const validCount = (Array.isArray(slotsObj[sec.key]) ? slotsObj[sec.key] : [])
-            .map((id) => itemMap.get(id))
-            .filter((it) => it && !getApplyStatus(it).isClosed).length;
-          const suffix = validCount > 0 ? ` (${validCount})` : '';
-          return `<option value="${sec.key}" ${sec.key === activeSlot ? 'selected' : ''}>${escapeHtml(sec.label + suffix)}</option>`;
-        }).join('');
+        selectEl.innerHTML = HOME_PROGRESS_SECTORS.map((sec) => (
+          `<option value="${sec.key}" ${sec.key === activeSlot ? 'selected' : ''}>${escapeHtml(sec.label)}</option>`
+        )).join('');
       }
 
       const slotIds = Array.isArray(slotsObj[activeSlot]) ? slotsObj[activeSlot] : [];
@@ -6600,6 +6941,15 @@
       return '상시·수시';
     }
 
+    function isHomePracticeItem(item) {
+      if (!item || item.category !== '자격증·실습') return false;
+      if (item._isLivePractice || item._isLiveAlio) return true;
+      const tags = Array.isArray(item.tags) ? item.tags : [];
+      if (tags.includes('알리오')) return true;
+      if (tags.some((t) => /실습|인턴|WESS/i.test(String(t)))) return true;
+      return /현장실습|실습학기제/.test(String(item.title || ''));
+    }
+
     function renderHomeActivityTable() {
       const tbody = document.getElementById('home-activity-table-body');
       if (!tbody) return;
@@ -6610,7 +6960,13 @@
       let list = approved.filter((it) => {
         if (!state.includeGeneralEdu && isGeneralRequiredCourse(it)) return false;
         if (getApplyStatus(it).isClosed) return false;
-        if (homeTableCategory !== '전체' && it.category !== homeTableCategory) return false;
+        if (homeTableCategory === '자격증') {
+          if (it.category !== '자격증·실습' || isHomePracticeItem(it)) return false;
+        } else if (homeTableCategory === '실습') {
+          if (it.category !== '자격증·실습' || !isHomePracticeItem(it)) return false;
+        } else if (homeTableCategory !== '전체' && it.category !== homeTableCategory) {
+          return false;
+        }
         const homeGrades = it.grades || [];
         if (state.grade !== '전체' && homeGrades.length > 0 && !homeGrades.includes(state.grade)) return false;
         if (state.track !== '전체' && !(it.tracks || []).includes(state.track)) return false;
@@ -6650,12 +7006,16 @@
       const placedMap = typeof getMyRoadmapPlacedMap === 'function' ? getMyRoadmapPlacedMap() : new Map();
       const catBadgeStyle = {
         '전공과목': { label: '전공', cls: 'bg-blue-50 text-blue-700 border-blue-200/70' },
-        '자격증·실습': { label: '자격증', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/70' },
+        '자격증': { label: '자격증', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/70' },
+        '실습': { label: '실습', cls: 'bg-violet-50 text-violet-700 border-violet-200/70' },
         '비교과': { label: '비교과', cls: 'bg-amber-50 text-amber-800 border-amber-200/70' }
       };
 
       tbody.innerHTML = visible.map((item) => {
-        const badge = catBadgeStyle[item.category] || { label: item.category || '활동', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+        const badgeKey = item.category === '자격증·실습'
+          ? (isHomePracticeItem(item) ? '실습' : '자격증')
+          : item.category;
+        const badge = catBadgeStyle[badgeKey] || { label: item.category || '활동', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
         const cleanTitle = String(item.title || '').replace(/^\[WIND\]\s*/i, '');
         const placedSlot = placedMap.get(item.id);
         const isDone = placedSlot ? Boolean(homeDoneMap[`${placedSlot}::${item.id}`]) : false;
@@ -6683,7 +7043,7 @@
               <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(item.summary || '')}</p>
             </td>
             <td class="py-3 pr-3 align-middle text-xs text-slate-500 whitespace-nowrap hidden sm:table-cell">
-              ${escapeHtml(item.category === '비교과' ? (item.deadline ? `~${item.deadline.slice(5)}` : '수시 모집') : formatSemesterReadable(item.semester))}
+              ${escapeHtml((item.category === '비교과' || item._isLiveAlio) ? (item.deadline ? `~${item.deadline.slice(5)}` : '수시 모집') : formatSemesterReadable(item.semester))}
             </td>
             <td class="py-3 pr-3 align-middle text-center whitespace-nowrap">
               ${statusBadgeHtml}
@@ -7044,7 +7404,7 @@
           {
             selector: '#home-activity-table-card',
             title: '추천 활동 목록',
-            desc: '전체 · 전공 · 자격증 · 비교과 탭과 검색 · 정렬 기능으로 활동을 빠르게 비교하고, 완료/진행 중/예정 상태와 하트 즐겨찾기를 한눈에 관리하세요.'
+            desc: '전체 · 전공 · 자격증 · 실습 · 비교과 탭과 검색 · 정렬 기능으로 활동을 빠르게 비교하고, 완료/진행 중/예정 상태와 하트 즐겨찾기를 한눈에 관리하세요.'
           },
           {
             selector: '#home-progress-widget',
@@ -7079,7 +7439,7 @@
           {
             selector: '#my-roadmap-tray',
             title: '항목 보관함 (여러 학기 중복 배치 지원)',
-            desc: '즐겨찾기 · 전공 · 비교과 · 자격증 탭에서 원하는 항목을 보드로 끌어다 놓거나 [+ 배치]로 추가하세요. 이미 배치된 항목도 다른 학기에 중복 추가할 수 있습니다.'
+            desc: '즐겨찾기 · 전공 · 비교과 · 자격증 · 실습 탭에서 원하는 항목을 보드로 끌어다 놓거나 [+ 배치]로 추가하세요. 이미 배치된 항목도 다른 학기에 중복 추가할 수 있습니다.'
           },
           {
             selector: '#career-dev-roadmap-panel',
@@ -8956,7 +9316,8 @@
       { id: '전체', label: '전체' },
       { id: '전공과목', label: '전공과목' },
       { id: '비교과', label: '비교과' },
-      { id: '자격증·실습', label: '자격증·실습' },
+      { id: '자격증', label: '자격증' },
+      { id: '실습', label: '실습' },
       { id: '지난 공고', label: '지난 공고' }
     ];
     const MY_ROADMAP_CATEGORY_META = {
@@ -8972,15 +9333,20 @@
         badgeText: '공무원 추천 적용됨',
         badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
         slots: {
-          '1-1': ['M02'],
-          '1-2': ['M03', 'E01'],
-          '1-winter': ['C01', 'C02'],
-          '2-1': ['M05', 'M08'],
-          '2-2': ['M11', 'M13'],
-          '2-winter': ['C05'],
-          '3-1': ['M18'],
-          '3-2': ['M24', 'E04'],
-          '4-1': ['M28']
+          '1-1': ['M01', 'M02'],
+          '1-summer': ['C01'],
+          '1-2': ['M03'],
+          '1-winter': ['C02', 'C05'],
+          '2-1': ['M05', 'M08', 'M09'],
+          '2-summer': ['C08'],
+          '2-2': ['M11', 'M13', 'M14'],
+          '2-winter': ['C07', 'C25'],
+          '3-1': ['M16', 'M17', 'M18'],
+          '3-summer': ['C06'],
+          '3-2': ['M21', 'M24', 'M25'],
+          '3-winter': ['C13', 'C45'],
+          '4-1': ['M27', 'M28', 'M31'],
+          '4-2': ['M35']
         }
       },
       '공기업': {
@@ -8990,15 +9356,20 @@
         badgeText: '공기업 추천 적용됨',
         badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         slots: {
-          '1-1': ['M02'],
-          '1-2': ['E01'],
-          '1-winter': ['C01', 'C02'],
-          '2-1': ['M05', 'M09'],
-          '2-2': ['M13', 'E02'],
-          '2-winter': ['C05', 'C25'],
-          '3-1': ['E03'],
-          '3-2': ['M23'],
-          '4-2': ['M33']
+          '1-1': ['M01', 'M02'],
+          '1-summer': ['C01'],
+          '1-2': ['M03'],
+          '1-winter': ['C02', 'C05'],
+          '2-1': ['M05', 'M08', 'M09'],
+          '2-summer': ['C31'],
+          '2-2': ['M10', 'M12', 'M13'],
+          '2-winter': ['C07', 'C25'],
+          '3-1': ['M16', 'M17', 'M20'],
+          '3-summer': ['C26', 'C38'],
+          '3-2': ['M21', 'M23', 'M26'],
+          '3-winter': ['C27', 'C37'],
+          '4-1': ['M27', 'M28'],
+          '4-2': ['M33', 'M35']
         }
       },
       '사기업': {
@@ -9008,15 +9379,21 @@
         badgeText: '사기업 추천 적용됨',
         badgeClass: 'bg-violet-50 text-violet-700 border-violet-200',
         slots: {
-          '1-2': ['E01'],
-          '1-winter': ['C02', 'C05'],
-          '2-1': ['M04', 'M09'],
-          '2-2': ['M10', 'E02'],
-          '2-winter': ['C26'],
-          '3-1': ['M20', 'E03'],
-          '3-2': ['M21', 'M22'],
-          '4-1': ['C37'],
-          '4-2': ['M33']
+          '1-1': ['M01', 'M02'],
+          '1-summer': ['C02'],
+          '1-2': ['M03'],
+          '1-winter': ['C05', 'C31'],
+          '2-1': ['M04', 'M05', 'M09'],
+          '2-summer': ['C38'],
+          '2-2': ['M10', 'M13'],
+          '2-winter': ['C26', 'C32'],
+          '3-1': ['M17', 'M20'],
+          '3-summer': ['C27', 'C30'],
+          '3-2': ['M21', 'M22', 'M26'],
+          '3-winter': ['C33', 'C37'],
+          '4-1': ['M27', 'M29'],
+          '4-summer': ['C28'],
+          '4-2': ['M32', 'M33', 'M35']
         }
       },
       '대학원': {
@@ -9026,14 +9403,20 @@
         badgeText: '대학원 추천 적용됨',
         badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
         slots: {
-          '1-1': ['M02'],
+          '1-1': ['M01', 'M02'],
           '1-2': ['M03'],
-          '2-1': ['M07'],
-          '2-2': ['M15', 'E02'],
-          '2-winter': ['C25'],
-          '3-1': ['M17', 'M20'],
-          '3-2': ['M26'],
-          '4-2': ['M35']
+          '1-winter': ['C05'],
+          '2-1': ['M06', 'M07', 'M09'],
+          '2-summer': ['C06'],
+          '2-2': ['M10', 'M13', 'M15'],
+          '2-winter': ['C25', 'C26'],
+          '3-1': ['M16', 'M17', 'M20'],
+          '3-summer': ['C27'],
+          '3-2': ['M21', 'M26'],
+          '3-winter': ['C39'],
+          '4-1': ['M29', 'M30', 'M31'],
+          '4-summer': ['C28'],
+          '4-2': ['M32', 'M34', 'M35']
         }
       }
     };
@@ -9265,6 +9648,7 @@
     function syncUserHeaderUi() {
       const loginBtn = document.getElementById('user-login-btn');
       const profileBadge = document.getElementById('user-profile-badge');
+      const userProfileEditBtn = document.getElementById('user-profile-edit-btn');
       const userLogoutBtn = document.getElementById('user-logout-btn');
       const profileNameEl = document.getElementById('user-profile-name');
       const profileIconEl = document.getElementById('user-profile-icon');
@@ -9277,6 +9661,7 @@
       if (user) {
         if (loginBtn) loginBtn.classList.add('hidden');
         if (profileBadge) profileBadge.classList.remove('hidden');
+        if (userProfileEditBtn) userProfileEditBtn.classList.remove('hidden');
         if (userLogoutBtn) userLogoutBtn.classList.remove('hidden');
         if (profileNameEl) profileNameEl.textContent = `${user.name}님`;
         if (profileIconEl) profileIconEl.textContent = isAdmin ? '🛡️' : '👤';
@@ -9289,6 +9674,7 @@
       } else {
         if (loginBtn) loginBtn.classList.remove('hidden');
         if (profileBadge) profileBadge.classList.add('hidden');
+        if (userProfileEditBtn) userProfileEditBtn.classList.add('hidden');
         if (userLogoutBtn) userLogoutBtn.classList.add('hidden');
       }
 
@@ -9921,7 +10307,7 @@
         </div>
       `;
 
-      // 2) 항목 보관함 필터 탭 (♥ 즐겨찾기 → 전체 → 전공과목 → 비교과 → 자격증·실습)
+      // 2) 항목 보관함 필터 탭 (♥ 즐겨찾기 → 전체 → 전공과목 → 비교과 → 자격증 → 실습 → 지난 공고)
       const matchesTrayTab = (item, tabId) => {
         const closed = getApplyStatus(item).isClosed;
         if (tabId === '지난 공고') return closed;
@@ -9929,6 +10315,8 @@
         if (!state.includeGeneralEdu && isGeneralRequiredCourse(item)) return false;
         if (tabId === '즐겨찾기') return myFavoriteIds.has(item.id);
         if (tabId === '전체') return true;
+        if (tabId === '자격증') return item.category === '자격증·실습' && !isHomePracticeItem(item);
+        if (tabId === '실습') return item.category === '자격증·실습' && isHomePracticeItem(item);
         return item.category === tabId;
       };
 
@@ -10038,8 +10426,85 @@
     const userAuthTabSignup = document.getElementById('user-auth-tab-signup');
     const userLoginForm = document.getElementById('user-login-form');
     const userSignupForm = document.getElementById('user-signup-form');
+    const userVerifyForm = document.getElementById('user-verify-form');
+    const userResetPwForm = document.getElementById('user-reset-pw-form');
+    const userForgotPwBtn = document.getElementById('user-forgot-pw-btn');
+    const userResetEmailInput = document.getElementById('user-reset-email');
+    const userResetSendBtn = document.getElementById('user-reset-send-btn');
+    const userResetStep2 = document.getElementById('user-reset-step2');
+    const userResetCodeInput = document.getElementById('user-reset-code');
+    const userResetNewPwInput = document.getElementById('user-reset-new-pw');
+    const userResetNewPwConfirmInput = document.getElementById('user-reset-new-pw-confirm');
+    const userResetInfo = document.getElementById('user-reset-info');
+    const userResetError = document.getElementById('user-reset-error');
+    const userResetBackBtn = document.getElementById('user-reset-back-btn');
+    const userResetSubmitBtn = document.getElementById('user-reset-submit-btn');
     const userLoginError = document.getElementById('user-login-error');
+    const userLoginGoVerifyBtn = document.getElementById('user-login-go-verify-btn');
     const userSignupError = document.getElementById('user-signup-error');
+    const userVerifyError = document.getElementById('user-verify-error');
+    const userVerifyInfo = document.getElementById('user-verify-info');
+    const userVerifyEmailDisplay = document.getElementById('user-verify-email-display');
+    const userVerifyCodeInput = document.getElementById('user-verify-code');
+    const userVerifyResendBtn = document.getElementById('user-verify-resend-btn');
+    const userVerifyBackBtn = document.getElementById('user-verify-back-btn');
+
+    let pendingVerifyEmail = '';
+    let pendingVerifyName = '';
+    let verifyResendTimer = null;
+    let verifyResendRemain = 0;
+
+    function clearVerifyResendCooldown() {
+      if (verifyResendTimer) {
+        window.clearInterval(verifyResendTimer);
+        verifyResendTimer = null;
+      }
+      verifyResendRemain = 0;
+      if (userVerifyResendBtn) {
+        userVerifyResendBtn.disabled = false;
+        userVerifyResendBtn.textContent = '인증 메일 재발송';
+      }
+    }
+
+    function startVerifyResendCooldown(seconds = 60) {
+      clearVerifyResendCooldown();
+      verifyResendRemain = seconds;
+      const renderBtn = () => {
+        if (!userVerifyResendBtn) return;
+        if (verifyResendRemain > 0) {
+          userVerifyResendBtn.disabled = true;
+          userVerifyResendBtn.textContent = `재발송 (${verifyResendRemain}초)`;
+        } else {
+          clearVerifyResendCooldown();
+        }
+      };
+      renderBtn();
+      verifyResendTimer = window.setInterval(() => {
+        verifyResendRemain -= 1;
+        renderBtn();
+      }, 1000);
+    }
+
+    function showUserVerifyStep(email, name = '', startCooldown = true) {
+      pendingVerifyEmail = String(email || '').trim();
+      pendingVerifyName = String(name || '').trim();
+      if (userLoginForm) userLoginForm.classList.add('hidden');
+      if (userSignupForm) userSignupForm.classList.add('hidden');
+      if (userResetPwForm) userResetPwForm.classList.add('hidden');
+      if (userVerifyForm) {
+        userVerifyForm.classList.remove('hidden');
+        userVerifyForm.scrollTop = 0;
+      }
+      if (userVerifyEmailDisplay) userVerifyEmailDisplay.textContent = pendingVerifyEmail;
+      if (userVerifyCodeInput) userVerifyCodeInput.value = '';
+      if (userVerifyError) userVerifyError.classList.add('hidden');
+      if (userVerifyInfo) userVerifyInfo.classList.add('hidden');
+      if (userLoginGoVerifyBtn) userLoginGoVerifyBtn.classList.add('hidden');
+      if (startCooldown) startVerifyResendCooldown(60);
+      if (userVerifyCodeInput) {
+        setTimeout(() => userVerifyCodeInput.focus(), 60);
+      }
+    }
 
     function setUserAuthTab(tab) {
       const isLogin = tab !== 'signup';
@@ -10056,10 +10521,17 @@
       }
       if (userLoginForm) userLoginForm.classList.toggle('hidden', !isLogin);
       if (userSignupForm) userSignupForm.classList.toggle('hidden', isLogin);
+      if (userVerifyForm) userVerifyForm.classList.add('hidden');
+      if (userResetPwForm) userResetPwForm.classList.add('hidden');
       if (userLoginForm) userLoginForm.scrollTop = 0;
       if (userSignupForm) userSignupForm.scrollTop = 0;
       if (userLoginError) userLoginError.classList.add('hidden');
+      if (userLoginGoVerifyBtn) userLoginGoVerifyBtn.classList.add('hidden');
       if (userSignupError) userSignupError.classList.add('hidden');
+      if (userVerifyError) userVerifyError.classList.add('hidden');
+      if (userVerifyInfo) userVerifyInfo.classList.add('hidden');
+      if (userResetError) userResetError.classList.add('hidden');
+      if (userResetInfo) userResetInfo.classList.add('hidden');
     }
 
     function isMobileAuthLayout() {
@@ -10298,23 +10770,27 @@
           existing.name = String(meta.name).trim();
           changed = true;
         }
-        if (meta.grade && existing.grade !== meta.grade) {
-          existing.grade = meta.grade;
+        if (Object.prototype.hasOwnProperty.call(meta, 'grade') && existing.grade !== (meta.grade || '')) {
+          existing.grade = meta.grade || '';
           changed = true;
         }
-        if (meta.track && existing.track !== meta.track) {
-          existing.track = meta.track;
+        if (Object.prototype.hasOwnProperty.call(meta, 'track') && existing.track !== (meta.track || '')) {
+          existing.track = meta.track || '';
           changed = true;
         }
-        const metaStudentId = String(meta.student_id || meta.studentId || '').trim();
-        if (metaStudentId && existing.studentId !== metaStudentId) {
-          existing.studentId = metaStudentId;
-          changed = true;
+        if (Object.prototype.hasOwnProperty.call(meta, 'student_id') || Object.prototype.hasOwnProperty.call(meta, 'studentId')) {
+          const metaStudentId = String(meta.student_id ?? meta.studentId ?? '').trim();
+          if (existing.studentId !== metaStudentId) {
+            existing.studentId = metaStudentId;
+            changed = true;
+          }
         }
-        const metaDept = String(meta.department || '').trim();
-        if (metaDept && existing.department !== metaDept) {
-          existing.department = metaDept;
-          changed = true;
+        if (Object.prototype.hasOwnProperty.call(meta, 'department')) {
+          const metaDept = String(meta.department || '').trim();
+          if (existing.department !== metaDept) {
+            existing.department = metaDept;
+            changed = true;
+          }
         }
         if (changed) saveUsersList(usersList);
       }
@@ -10482,64 +10958,207 @@
       });
     }
 
-    (function initMobileAccountMenu() {
+    (function initAccountMenu() {
       const sessionCluster = document.getElementById('user-session-cluster');
       const profileBadgeEl = document.getElementById('user-profile-badge');
       const accountMenu = document.getElementById('user-account-menu');
-      const mobileAccountMq = window.matchMedia('(max-width: 767px)');
       if (!sessionCluster || !profileBadgeEl || !accountMenu) return;
 
-      function closeMobileAccountMenu() {
+      function closeAccountMenu() {
         sessionCluster.classList.remove('is-menu-open');
         profileBadgeEl.setAttribute('aria-expanded', 'false');
       }
 
-      function syncMobileAccountA11y() {
-        if (mobileAccountMq.matches) {
-          profileBadgeEl.setAttribute('role', 'button');
-          profileBadgeEl.setAttribute('tabindex', '0');
-          profileBadgeEl.setAttribute('aria-haspopup', 'menu');
-          profileBadgeEl.setAttribute('aria-controls', 'user-account-menu');
-          if (!sessionCluster.classList.contains('is-menu-open')) {
-            profileBadgeEl.setAttribute('aria-expanded', 'false');
-          }
-        } else {
-          closeMobileAccountMenu();
-          profileBadgeEl.removeAttribute('role');
-          profileBadgeEl.removeAttribute('tabindex');
-          profileBadgeEl.removeAttribute('aria-haspopup');
-          profileBadgeEl.removeAttribute('aria-controls');
-          profileBadgeEl.removeAttribute('aria-expanded');
-        }
-      }
+      profileBadgeEl.setAttribute('role', 'button');
+      profileBadgeEl.setAttribute('tabindex', '0');
+      profileBadgeEl.setAttribute('aria-haspopup', 'menu');
+      profileBadgeEl.setAttribute('aria-controls', 'user-account-menu');
+      profileBadgeEl.setAttribute('aria-expanded', 'false');
 
       profileBadgeEl.addEventListener('click', (e) => {
-        if (!mobileAccountMq.matches || profileBadgeEl.classList.contains('hidden')) return;
+        if (profileBadgeEl.classList.contains('hidden')) return;
         e.stopPropagation();
         const willOpen = !sessionCluster.classList.contains('is-menu-open');
         sessionCluster.classList.toggle('is-menu-open', willOpen);
         profileBadgeEl.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
       });
       profileBadgeEl.addEventListener('keydown', (e) => {
-        if (!mobileAccountMq.matches) return;
         if (e.key !== 'Enter' && e.key !== ' ') return;
         e.preventDefault();
         profileBadgeEl.click();
       });
       document.addEventListener('click', (e) => {
-        if (!mobileAccountMq.matches || !sessionCluster.classList.contains('is-menu-open')) return;
-        if (!sessionCluster.contains(e.target)) closeMobileAccountMenu();
+        if (!sessionCluster.classList.contains('is-menu-open')) return;
+        if (!sessionCluster.contains(e.target)) closeAccountMenu();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sessionCluster.classList.contains('is-menu-open')) {
+          closeAccountMenu();
+        }
       });
       accountMenu.addEventListener('click', (e) => {
-        if (!mobileAccountMq.matches) return;
-        if (e.target.closest('button')) closeMobileAccountMenu();
+        if (e.target.closest('button')) closeAccountMenu();
       });
-      if (typeof mobileAccountMq.addEventListener === 'function') {
-        mobileAccountMq.addEventListener('change', syncMobileAccountA11y);
-      } else if (typeof mobileAccountMq.addListener === 'function') {
-        mobileAccountMq.addListener(syncMobileAccountA11y);
+    })();
+
+    (function initProfileEditModal() {
+      const openBtn = document.getElementById('user-profile-edit-btn');
+      const modal = document.getElementById('user-profile-edit-modal');
+      const form = document.getElementById('user-profile-edit-form');
+      const closeBtn = document.getElementById('profile-edit-close-btn');
+      const cancelBtn = document.getElementById('profile-edit-cancel-btn');
+      const errorEl = document.getElementById('profile-edit-error');
+      const emailEl = document.getElementById('profile-edit-email');
+      const nameEl = document.getElementById('profile-edit-name');
+      const studentIdEl = document.getElementById('profile-edit-student-id');
+      const deptEl = document.getElementById('profile-edit-department');
+      const gradeEl = document.getElementById('profile-edit-grade');
+      const trackEl = document.getElementById('profile-edit-track');
+      const pwEl = document.getElementById('profile-edit-pw');
+      if (!openBtn || !modal || !form) return;
+
+      function closeProfileEditModal() {
+        modal.classList.add('hidden');
+        if (errorEl) errorEl.classList.add('hidden');
+        if (pwEl) pwEl.value = '';
       }
-      syncMobileAccountA11y();
+
+      async function openProfileEditModal() {
+        const localUser = getCurrentUser();
+        if (!localUser) {
+          openUserAuthModal('login');
+          return;
+        }
+        if (errorEl) errorEl.classList.add('hidden');
+        if (pwEl) pwEl.value = '';
+
+        let sbUser = null;
+        const sb = getSharedSupabaseClient();
+        if (sb) {
+          try {
+            const { data } = await sb.auth.getUser();
+            sbUser = data && data.user ? data.user : null;
+          } catch (_) {
+            sbUser = null;
+          }
+        }
+        const meta = (sbUser && sbUser.user_metadata) || {};
+        if (emailEl) emailEl.value = (sbUser && sbUser.email) || '';
+        if (nameEl) nameEl.value = (meta.name !== undefined ? String(meta.name) : (localUser.name || '')).trim();
+        if (studentIdEl) studentIdEl.value = String(meta.student_id ?? meta.studentId ?? localUser.studentId ?? '').trim();
+        if (deptEl) deptEl.value = String(meta.department ?? localUser.department ?? '').trim();
+        if (gradeEl) gradeEl.value = String(meta.grade ?? localUser.grade ?? '');
+        if (trackEl) trackEl.value = String(meta.track ?? localUser.track ?? '');
+
+        modal.classList.remove('hidden');
+        if (nameEl) nameEl.focus();
+      }
+
+      openBtn.addEventListener('click', () => {
+        openProfileEditModal();
+      });
+      if (closeBtn) closeBtn.addEventListener('click', closeProfileEditModal);
+      if (cancelBtn) cancelBtn.addEventListener('click', closeProfileEditModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeProfileEditModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+          closeProfileEditModal();
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (errorEl) errorEl.classList.add('hidden');
+
+        const nameVal = (nameEl?.value || '').trim();
+        const studentIdVal = (studentIdEl?.value || '').trim();
+        const deptVal = (deptEl?.value || '').trim();
+        const gradeVal = gradeEl?.value || '';
+        const trackVal = trackEl?.value || '';
+        const pwVal = (pwEl?.value || '').trim();
+
+        if (!nameVal) {
+          if (errorEl) {
+            errorEl.textContent = '이름을 입력해 주세요.';
+            errorEl.classList.remove('hidden');
+          }
+          return;
+        }
+        if (pwVal && pwVal.length < 6) {
+          if (errorEl) {
+            errorEl.textContent = '새 비밀번호는 6자 이상 입력해 주세요.';
+            errorEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const sb = getSharedSupabaseClient();
+        if (!sb) {
+          if (errorEl) {
+            errorEl.textContent = 'Supabase 연결 설정(supabase-config.js)을 불러오지 못했습니다.';
+            errorEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const payload = {
+            data: {
+              name: nameVal,
+              student_id: studentIdVal,
+              department: deptVal,
+              grade: gradeVal,
+              track: trackVal
+            }
+          };
+          if (pwVal) payload.password = pwVal;
+
+          const { data, error } = await sb.auth.updateUser(payload);
+          if (error) {
+            if (errorEl) {
+              errorEl.textContent = `개인정보 수정 실패: ${error.message}`;
+              errorEl.classList.remove('hidden');
+            }
+            return;
+          }
+
+          if (data && data.user) {
+            ensureSupabaseUserInLocalList(data.user);
+          } else {
+            const localUser = getCurrentUser();
+            if (localUser) {
+              localUser.name = nameVal;
+              localUser.studentId = studentIdVal;
+              localUser.department = deptVal;
+              localUser.grade = gradeVal;
+              localUser.track = trackVal;
+              saveUsersList(usersList);
+            }
+          }
+
+          if (gradeVal && ['1학년', '2학년', '3학년', '4학년', '편입생'].includes(gradeVal)) {
+            state.grade = gradeVal;
+          }
+          if (trackVal && ['공무원', '공기업', '사기업', '대학원', '진로 탐색 중'].includes(trackVal)) {
+            state.track = trackVal;
+          }
+          syncUserHeaderUi();
+          renderAll();
+          closeProfileEditModal();
+          showAppToast(pwVal ? '개인정보와 비밀번호가 저장되었습니다.' : '개인정보가 저장되었습니다.', '✅');
+        } catch (err) {
+          if (errorEl) {
+            errorEl.textContent = `개인정보 수정 중 오류가 발생했습니다: ${err?.message || err}`;
+            errorEl.classList.remove('hidden');
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
     })();
     if (userAuthCloseBtn) userAuthCloseBtn.addEventListener('click', closeUserAuthModal);
     const userLoginCancelBtn = document.getElementById('user-login-cancel-btn');
@@ -10586,9 +11205,20 @@
             password: pwVal
           });
           if (error) {
+            const isUnconfirmed = /email not confirmed/i.test(error.message || '');
             if (userLoginError) {
-              userLoginError.textContent = `로그인 실패: ${error.message}`;
+              userLoginError.textContent = isUnconfirmed
+                ? '이메일 인증이 아직 완료되지 않았습니다. 메일함의 6자리 인증 코드를 입력해 주세요.'
+                : `로그인 실패: ${error.message}`;
               userLoginError.classList.remove('hidden');
+            }
+            if (userLoginGoVerifyBtn) {
+              if (isUnconfirmed) {
+                pendingVerifyEmail = emailVal;
+                userLoginGoVerifyBtn.classList.remove('hidden');
+              } else {
+                userLoginGoVerifyBtn.classList.add('hidden');
+              }
             }
             return;
           }
@@ -10666,13 +11296,19 @@
             return;
           }
 
+          if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+            userSignupError.textContent = '이미 가입된 이메일입니다. 로그인 탭에서 로그인해 주세요.';
+            userSignupError.classList.remove('hidden');
+            return;
+          }
+
           if (data.session) {
             syncSupabaseSessionToApp(data.session);
             closeUserAuthModal();
             showAppToast(`${nameVal}님, 회원가입이 완료되어 자동 로그인되었습니다.`, '🎉');
           } else {
-            userSignupError.textContent = '회원가입이 완료되었습니다. 이메일 인증이 켜져 있다면 메일함에서 인증 링크를 누른 뒤 로그인해 주세요.';
-            userSignupError.classList.remove('hidden');
+            showUserVerifyStep(emailVal, nameVal, true);
+            showAppToast(`${emailVal}로 6자리 인증 코드를 보냈습니다.`, '📧');
           }
         } catch (err) {
           userSignupError.textContent = `회원가입 중 오류가 발생했습니다: ${err?.message || err}`;
@@ -10682,6 +11318,355 @@
         }
       });
     }
+
+    if (userLoginGoVerifyBtn) {
+      userLoginGoVerifyBtn.addEventListener('click', () => {
+        const emailVal = pendingVerifyEmail || (document.getElementById('user-login-id')?.value || '').trim();
+        if (!emailVal) return;
+        showUserVerifyStep(emailVal, '', false);
+      });
+    }
+
+    if (userVerifyBackBtn) {
+      userVerifyBackBtn.addEventListener('click', () => {
+        setUserAuthTab('signup');
+      });
+    }
+
+    if (userVerifyCodeInput) {
+      userVerifyCodeInput.addEventListener('input', () => {
+        userVerifyCodeInput.value = userVerifyCodeInput.value.replace(/[^0-9]/g, '').slice(0, 8);
+      });
+    }
+
+    if (userVerifyResendBtn) {
+      userVerifyResendBtn.addEventListener('click', async () => {
+        if (!pendingVerifyEmail || verifyResendRemain > 0) return;
+        if (userVerifyError) userVerifyError.classList.add('hidden');
+        if (userVerifyInfo) userVerifyInfo.classList.add('hidden');
+        const sb = getSharedSupabaseClient();
+        if (!sb) return;
+        userVerifyResendBtn.disabled = true;
+        try {
+          const { error } = await sb.auth.resend({
+            type: 'signup',
+            email: pendingVerifyEmail
+          });
+          if (error) {
+            if (userVerifyError) {
+              userVerifyError.textContent = /rate limit|too many/i.test(error.message || '')
+                ? '잠시 후 다시 재발송해 주세요. (요청 횟수 제한)'
+                : `재발송 실패: ${error.message}`;
+              userVerifyError.classList.remove('hidden');
+            }
+            userVerifyResendBtn.disabled = false;
+            return;
+          }
+          if (userVerifyInfo) {
+            userVerifyInfo.textContent = '인증 메일을 다시 보냈습니다. 메일함(또는 스팸함)을 확인해 주세요.';
+            userVerifyInfo.classList.remove('hidden');
+          }
+          startVerifyResendCooldown(60);
+        } catch (err) {
+          if (userVerifyError) {
+            userVerifyError.textContent = `재발송 중 오류가 발생했습니다: ${err?.message || err}`;
+            userVerifyError.classList.remove('hidden');
+          }
+          userVerifyResendBtn.disabled = false;
+        }
+      });
+    }
+
+    if (userVerifyForm) {
+      userVerifyForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (userVerifyError) userVerifyError.classList.add('hidden');
+        if (userVerifyInfo) userVerifyInfo.classList.add('hidden');
+
+        const codeVal = (userVerifyCodeInput?.value || '').replace(/\s+/g, '');
+        if (!pendingVerifyEmail) {
+          setUserAuthTab('signup');
+          return;
+        }
+        if (!codeVal || codeVal.length < 6) {
+          if (userVerifyError) {
+            userVerifyError.textContent = '메일로 받은 6자리 인증 코드를 입력해 주세요.';
+            userVerifyError.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const sb = getSharedSupabaseClient();
+        if (!sb) {
+          if (userVerifyError) {
+            userVerifyError.textContent = 'Supabase 연결 설정(supabase-config.js)을 불러오지 못했습니다.';
+            userVerifyError.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const submitBtn = userVerifyForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const { data, error } = await sb.auth.verifyOtp({
+            email: pendingVerifyEmail,
+            token: codeVal,
+            type: 'signup'
+          });
+          if (error) {
+            if (userVerifyError) {
+              userVerifyError.textContent = /expired|invalid/i.test(error.message || '')
+                ? '인증 코드가 올바르지 않거나 만료되었습니다. 다시 확인하거나 재발송해 주세요.'
+                : `인증 실패: ${error.message}`;
+              userVerifyError.classList.remove('hidden');
+            }
+            return;
+          }
+
+          clearVerifyResendCooldown();
+          if (data && data.session) {
+            syncSupabaseSessionToApp(data.session);
+            closeUserAuthModal();
+            const profile = getCurrentUser();
+            const displayName = (profile && profile.name) || pendingVerifyName || pendingVerifyEmail;
+            showAppToast(`${displayName}님, 이메일 인증이 완료되어 로그인되었습니다!`, '🎉');
+          } else {
+            setUserAuthTab('login');
+            const loginIdEl = document.getElementById('user-login-id');
+            if (loginIdEl) loginIdEl.value = pendingVerifyEmail;
+            showAppToast('이메일 인증이 완료되었습니다. 로그인해 주세요.', '✅');
+          }
+        } catch (err) {
+          if (userVerifyError) {
+            userVerifyError.textContent = `인증 처리 중 오류가 발생했습니다: ${err?.message || err}`;
+            userVerifyError.classList.remove('hidden');
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+
+    (function initPasswordResetFlow() {
+      if (!userResetPwForm) return;
+      let resetCooldownTimer = null;
+      let resetCooldownRemain = 0;
+
+      function clearResetCooldown() {
+        if (resetCooldownTimer) {
+          window.clearInterval(resetCooldownTimer);
+          resetCooldownTimer = null;
+        }
+        resetCooldownRemain = 0;
+        if (userResetSendBtn) {
+          userResetSendBtn.disabled = false;
+          userResetSendBtn.textContent = '인증 코드 받기';
+        }
+      }
+
+      function startResetCooldown(seconds = 60) {
+        clearResetCooldown();
+        resetCooldownRemain = seconds;
+        const render = () => {
+          if (!userResetSendBtn) return;
+          if (resetCooldownRemain > 0) {
+            userResetSendBtn.disabled = true;
+            userResetSendBtn.textContent = `재발송 (${resetCooldownRemain}초)`;
+          } else {
+            clearResetCooldown();
+          }
+        };
+        render();
+        resetCooldownTimer = window.setInterval(() => {
+          resetCooldownRemain -= 1;
+          render();
+        }, 1000);
+      }
+
+      function openResetPwStep() {
+        if (userLoginForm) userLoginForm.classList.add('hidden');
+        if (userSignupForm) userSignupForm.classList.add('hidden');
+        if (userVerifyForm) userVerifyForm.classList.add('hidden');
+        userResetPwForm.classList.remove('hidden');
+        userResetPwForm.scrollTop = 0;
+        if (userResetError) userResetError.classList.add('hidden');
+        if (userResetInfo) userResetInfo.classList.add('hidden');
+        if (userResetStep2) userResetStep2.classList.add('hidden');
+        if (userResetSubmitBtn) userResetSubmitBtn.classList.add('hidden');
+        if (userResetCodeInput) userResetCodeInput.value = '';
+        if (userResetNewPwInput) userResetNewPwInput.value = '';
+        if (userResetNewPwConfirmInput) userResetNewPwConfirmInput.value = '';
+        const loginEmail = (document.getElementById('user-login-id')?.value || '').trim();
+        if (userResetEmailInput) {
+          if (loginEmail) userResetEmailInput.value = loginEmail;
+          setTimeout(() => userResetEmailInput.focus(), 60);
+        }
+      }
+
+      if (userForgotPwBtn) {
+        userForgotPwBtn.addEventListener('click', openResetPwStep);
+      }
+      if (userResetBackBtn) {
+        userResetBackBtn.addEventListener('click', () => setUserAuthTab('login'));
+      }
+      if (userResetCodeInput) {
+        userResetCodeInput.addEventListener('input', () => {
+          userResetCodeInput.value = userResetCodeInput.value.replace(/[^0-9]/g, '').slice(0, 8);
+        });
+      }
+
+      if (userResetSendBtn) {
+        userResetSendBtn.addEventListener('click', async () => {
+          if (resetCooldownRemain > 0) return;
+          if (userResetError) userResetError.classList.add('hidden');
+          if (userResetInfo) userResetInfo.classList.add('hidden');
+
+          const emailVal = (userResetEmailInput?.value || '').trim();
+          if (!emailVal || !emailVal.includes('@')) {
+            if (userResetError) {
+              userResetError.textContent = '올바른 이메일 주소를 입력해 주세요.';
+              userResetError.classList.remove('hidden');
+            }
+            return;
+          }
+
+          const sb = getSharedSupabaseClient();
+          if (!sb) {
+            if (userResetError) {
+              userResetError.textContent = 'Supabase 연결 설정(supabase-config.js)을 불러오지 못했습니다.';
+              userResetError.classList.remove('hidden');
+            }
+            return;
+          }
+
+          userResetSendBtn.disabled = true;
+          try {
+            const { error } = await sb.auth.resetPasswordForEmail(emailVal);
+            if (error) {
+              if (userResetError) {
+                userResetError.textContent = /rate limit|too many/i.test(error.message || '')
+                  ? '잠시 후 다시 시도해 주세요. (요청 횟수 제한)'
+                  : `인증 코드 발송 실패: ${error.message}`;
+                userResetError.classList.remove('hidden');
+              }
+              userResetSendBtn.disabled = false;
+              return;
+            }
+            if (userResetStep2) userResetStep2.classList.remove('hidden');
+            if (userResetSubmitBtn) userResetSubmitBtn.classList.remove('hidden');
+            if (userResetInfo) {
+              userResetInfo.textContent = `${emailVal}로 6자리 인증 코드를 보냈습니다. 메일함(또는 스팸함)을 확인해 주세요.`;
+              userResetInfo.classList.remove('hidden');
+            }
+            startResetCooldown(60);
+            if (userResetCodeInput) setTimeout(() => userResetCodeInput.focus(), 60);
+          } catch (err) {
+            if (userResetError) {
+              userResetError.textContent = `인증 코드 발송 중 오류가 발생했습니다: ${err?.message || err}`;
+              userResetError.classList.remove('hidden');
+            }
+            userResetSendBtn.disabled = false;
+          }
+        });
+      }
+
+      userResetPwForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (userResetError) userResetError.classList.add('hidden');
+        if (userResetInfo) userResetInfo.classList.add('hidden');
+
+        const emailVal = (userResetEmailInput?.value || '').trim();
+        const codeVal = (userResetCodeInput?.value || '').replace(/\s+/g, '');
+        const newPwVal = (userResetNewPwInput?.value || '').trim();
+        const confirmPwVal = (userResetNewPwConfirmInput?.value || '').trim();
+
+        if (!emailVal || !emailVal.includes('@')) {
+          if (userResetError) {
+            userResetError.textContent = '이메일 주소를 입력해 주세요.';
+            userResetError.classList.remove('hidden');
+          }
+          return;
+        }
+        if (!codeVal || codeVal.length < 6) {
+          if (userResetError) {
+            userResetError.textContent = '메일로 받은 6자리 인증 코드를 입력해 주세요.';
+            userResetError.classList.remove('hidden');
+          }
+          return;
+        }
+        if (!newPwVal || newPwVal.length < 6) {
+          if (userResetError) {
+            userResetError.textContent = '새 비밀번호는 6자 이상 입력해 주세요.';
+            userResetError.classList.remove('hidden');
+          }
+          return;
+        }
+        if (newPwVal !== confirmPwVal) {
+          if (userResetError) {
+            userResetError.textContent = '새 비밀번호와 확인 비밀번호가 일치하지 않습니다.';
+            userResetError.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const sb = getSharedSupabaseClient();
+        if (!sb) {
+          if (userResetError) {
+            userResetError.textContent = 'Supabase 연결 설정(supabase-config.js)을 불러오지 못했습니다.';
+            userResetError.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (userResetSubmitBtn) userResetSubmitBtn.disabled = true;
+        try {
+          const { data: verifyData, error: verifyErr } = await sb.auth.verifyOtp({
+            email: emailVal,
+            token: codeVal,
+            type: 'recovery'
+          });
+          if (verifyErr) {
+            if (userResetError) {
+              userResetError.textContent = /expired|invalid/i.test(verifyErr.message || '')
+                ? '인증 코드가 올바르지 않거나 만료되었습니다. 다시 확인하거나 재발송해 주세요.'
+                : `인증 실패: ${verifyErr.message}`;
+              userResetError.classList.remove('hidden');
+            }
+            return;
+          }
+
+          const { error: updateErr } = await sb.auth.updateUser({ password: newPwVal });
+          if (updateErr) {
+            if (userResetError) {
+              userResetError.textContent = `비밀번호 변경 실패: ${updateErr.message}`;
+              userResetError.classList.remove('hidden');
+            }
+            return;
+          }
+
+          clearResetCooldown();
+          const { data: sessionData } = await sb.auth.getSession();
+          const activeSession = (sessionData && sessionData.session) || (verifyData && verifyData.session);
+          if (activeSession) {
+            syncSupabaseSessionToApp(activeSession);
+            closeUserAuthModal();
+            showAppToast('비밀번호가 변경되어 자동 로그인되었습니다.', '🔑');
+          } else {
+            setUserAuthTab('login');
+            const loginIdEl = document.getElementById('user-login-id');
+            if (loginIdEl) loginIdEl.value = emailVal;
+            showAppToast('비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요.', '🔑');
+          }
+        } catch (err) {
+          if (userResetError) {
+            userResetError.textContent = `비밀번호 변경 중 오류가 발생했습니다: ${err?.message || err}`;
+            userResetError.classList.remove('hidden');
+          }
+        } finally {
+          if (userResetSubmitBtn) userResetSubmitBtn.disabled = false;
+        }
+      });
+    })();
 
     function countUserRoadmapItems(user) {
       if (!user || !user.roadmap) return 0;
@@ -11815,7 +12800,8 @@
         _windHost: cleanDept,
         _windApplyPeriod: applyPeriod,
         _windOperatePeriod: row.operate_period || '',
-        _windMileage: mileageLabel
+        _windMileage: mileageLabel,
+        _windImageUrl: row.image_url || ''
       };
     }
 
@@ -11872,7 +12858,7 @@
         title: row.name,
         summary: `${standard.summaryPrefix} · 신청 ${standard.semesterLabel} · 실습기간: ${termText}${locationText ? ` · 장소: ${locationText}` : ''}`,
         tags: ['실습', '현장실습', 'WESS', standard.kind],
-        deadline: '',
+        deadline: practiceStartDate(termText),
         approved: true,
         source_name: '가천대학교 현장실습시스템(WESS)',
         source_url: row.source_url || 'https://job.gachon.ac.kr/',
@@ -11944,10 +12930,9 @@
       const fileRows = (typeof FIELD_PRACTICES !== 'undefined' && Array.isArray(FIELD_PRACTICES))
         ? FIELD_PRACTICES
         : [];
-      const mapped = (liveFieldPracticeItems.length
+      const mapped = liveFieldPracticeItems.length
         ? liveFieldPracticeItems
-        : fileRows.filter((row) => row && row.id && row.name).map(mapFieldPracticeToRoadmapItem)
-      ).filter((item) => isPracticeStartOpen(item && item._practiceMeta && item._practiceMeta.term));
+        : fileRows.filter((row) => row && row.id && row.name).map(mapFieldPracticeToRoadmapItem);
       const source = dedupePracticeItems(mapped);
       roadmapData = roadmapData.filter((item) => !item || !item._isLivePractice).concat(source);
     }
@@ -11997,7 +12982,14 @@
         source_name: '공공기관 채용정보시스템(알리오)',
         source_url: row.detail_url || 'https://job.alio.go.kr/recruit.do',
         updated_at: updated,
-        _isLiveAlio: true
+        _isLiveAlio: true,
+        _alioMeta: {
+          organization: org,
+          location: row.location || '',
+          employmentType: row.employment_type || '청년인턴(체험형)',
+          registeredDate: row.registered_date || '',
+          deadline: row.deadline || ''
+        }
       };
     }
 
@@ -12022,7 +13014,6 @@
         const { data, error } = await sb
           .from('alio_recruits')
           .select('external_id, title, organization, location, employment_type, registered_date, deadline, status, detail_url, updated_at')
-          .eq('status', '진행중')
           .order('deadline', { ascending: true })
           .limit(800);
         if (error || !Array.isArray(data) || data.length === 0) {
@@ -12030,7 +13021,7 @@
           return;
         }
         liveAlioRecruitItems = data
-          .filter((row) => row && row.external_id && row.title && row.status === '진행중')
+          .filter((row) => row && row.external_id && row.title)
           .map(mapAlioRecruitToRoadmapItem);
         mergeAlioRecruitsIntoRoadmap();
         renderAll();
@@ -12068,6 +13059,7 @@
         operate_period: hasOperate ? row.operate_period : (snap.operate_period || ''),
         mileage: hasValidMileage ? row.mileage : snap.mileage,
         detail_url: row.detail_url || snap.detail_url,
+        image_url: row.image_url || snap.image_url || '',
         target_audience: hasAudience ? row.target_audience : snap.target_audience,
         target_grades: (Array.isArray(row.target_grades) && row.target_grades.length)
           ? row.target_grades
@@ -12181,10 +13173,20 @@
         let res = await sb
           .from('wind_programs')
           .select(
-            'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, target_grades, target_audience, updated_at'
+            'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, image_url, target_grades, target_audience, updated_at'
           )
           .order('apply_end_date', { ascending: true, nullsFirst: false })
           .limit(200);
+
+        if (res.error && (res.error.code === '42703' || /image_url/i.test(res.error.message || ''))) {
+          res = await sb
+            .from('wind_programs')
+            .select(
+              'external_id, title, department, apply_start_date, apply_end_date, operate_period, mileage, detail_url, target_grades, target_audience, updated_at'
+            )
+            .order('apply_end_date', { ascending: true, nullsFirst: false })
+            .limit(200);
+        }
 
         if (res.error && (res.error.code === '42703' || /target_grades|target_audience/i.test(res.error.message || ''))) {
           res = await sb

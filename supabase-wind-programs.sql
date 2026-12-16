@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS public.wind_programs (
   operate_period text NOT NULL DEFAULT '',          -- 운영기간
   mileage text NOT NULL DEFAULT '',                 -- 마일리지
   detail_url text NOT NULL,                         -- 상세페이지 링크
+  image_url text NOT NULL DEFAULT '',               -- 프로그램 대표 이미지(썸네일/포스터) URL
   target_grades text[] NOT NULL DEFAULT ARRAY['1학년','2학년','3학년','4학년','편입생'], -- 실제 대상 학년 목록
   target_audience text NOT NULL DEFAULT '',         -- WIND 원문 모집대상 텍스트
   updated_at timestamptz NOT NULL DEFAULT now()     -- 업데이트 일시
@@ -23,6 +24,9 @@ ALTER TABLE public.wind_programs
 
 ALTER TABLE public.wind_programs
   ADD COLUMN IF NOT EXISTS target_audience text NOT NULL DEFAULT '';
+
+ALTER TABLE public.wind_programs
+  ADD COLUMN IF NOT EXISTS image_url text NOT NULL DEFAULT '';
 
 -- 마감일 기준 정렬 속도 향상을 위한 인덱스
 CREATE INDEX IF NOT EXISTS idx_wind_programs_apply_end_date
