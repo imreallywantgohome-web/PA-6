@@ -5111,7 +5111,8 @@
       if (!isCrawledItem(item) || !item.deadline) return false;
       const deadlineDt = parseDotDate(item.deadline);
       if (!deadlineDt) return false;
-      const baseToday = today || getTodayMidnight();
+      const baseToday = today instanceof Date ? new Date(today.getTime()) : new Date();
+      baseToday.setHours(0, 0, 0, 0);
       const hideAfter = new Date(deadlineDt.getFullYear(), deadlineDt.getMonth() + 1, deadlineDt.getDate());
       return baseToday.getTime() >= hideAfter.getTime();
     }
