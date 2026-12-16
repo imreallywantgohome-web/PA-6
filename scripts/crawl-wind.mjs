@@ -401,8 +401,21 @@ async function extractProgramsFromPage(page) {
           }
           if (timeEls[1]) {
             const dt = timeEls[1].getAttribute('datetime') || '';
-            const m = dt.match(/^(\d{4}-\d{2}-\d{2})/);
-            if (m) applyEndIso = m[1];
+            const m = dt.match(/^(\d{4}-\d{2}-\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?/);
+            if (m) {
+              let endIso = m[1];
+              // WIND에서 마감 시각이 00:00:00인 경우(예: 12.18 00:00 마감 = 12.17 23:59까지 신청 가능)
+              // WIND 자체 D-day 계산과 일치하도록 전날로 보정
+              if (m[2] === '00' && m[3] === '00' && (!m[4] || m[4] === '00')) {
+                const [yy, mm, dd] = endIso.split('-').map(Number);
+                const prev = new Date(Date.UTC(yy, mm - 1, dd - 1));
+                const prevIso = prev.toISOString().slice(0, 10);
+                if (!applyStartIso || prevIso >= applyStartIso) {
+                  endIso = prevIso;
+                }
+              }
+              applyEndIso = endIso;
+            }
           }
         } else if (/운영|교육|활동|진행/.test(labelText)) {
           operateText = layerFull;
