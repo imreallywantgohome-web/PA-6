@@ -260,6 +260,49 @@ async function extractProgramsFromPage(page) {
         return '';
       }
     };
+    const isUsableImageUrl = (raw) => {
+      const s = String(raw || '').trim();
+      if (!s || s === 'none' || /^data:image\/svg/i.test(s)) return false;
+      if (/(?:no[_-]?img|noimage|blank\.|spacer\.|loading\.|icon[_-]?|logo[_-]?|favicon)/i.test(s)) return false;
+      return true;
+    };
+    const extractBgImageUrl = (node) => {
+      if (!node) return '';
+      const inlineBg = node.style && node.style.backgroundImage ? node.style.backgroundImage : '';
+      const computedBg = (!inlineBg || inlineBg === 'none') ? window.getComputedStyle(node).backgroundImage : inlineBg;
+      if (!computedBg || computedBg === 'none') return '';
+      const matches = [...computedBg.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)];
+      for (const m of matches) {
+        const candidate = String(m[1] || '').trim();
+        if (isUsableImageUrl(candidate)) return toAbsUrl(candidate);
+      }
+      return '';
+    };
+    const extractCardImageUrl = (root) => {
+      if (!root) return '';
+      // 1) WIND 카드 썸네일/커버 영역 background-image 우선 탐색
+      const bgNodes = root.querySelectorAll('.cover, .thumb, .thumbnail, .img, .image, .photo, .poster, figure, [style*="background-image"]');
+      for (const node of bgNodes) {
+        const bgUrl = extractBgImageUrl(node);
+        if (bgUrl) return bgUrl;
+      }
+      // 2) <img> 태그 탐색 (아이콘/로고 제외)
+      const imgs = root.querySelectorAll('img');
+      for (const img of imgs) {
+        const rawSrc =
+          img.getAttribute('data-src') ||
+          img.getAttribute('data-original') ||
+          img.getAttribute('data-lazy-src') ||
+          img.currentSrc ||
+          img.getAttribute('src') ||
+          '';
+        if (!isUsableImageUrl(rawSrc)) continue;
+        if (img.naturalWidth > 0 && img.naturalWidth < 40 && img.naturalHeight > 0 && img.naturalHeight < 40) continue;
+        const abs = toAbsUrl(rawSrc);
+        if (abs) return abs;
+      }
+      return '';
+    };
 
     // 1) WIND(iModule eco) 실제 카드 리스트 셀렉터 우선
     const itemSelectors = [
@@ -383,6 +426,8 @@ async function extractProgramsFromPage(page) {
         }
       }
 
+      const imageUrl = extractCardImageUrl(el);
+
       seenUrls.add(detailUrl);
       results.push({
         title,
@@ -393,6 +438,7 @@ async function extractProgramsFromPage(page) {
         operatePeriod: operateText,
         mileage,
         detailUrl,
+        imageUrl,
         isClosed
       });
     }
@@ -411,9 +457,35 @@ async function extractDetailsFromDetailPage(page, detailUrl) {
     if (!res || res.status() >= 400) return null;
     await page.waitForTimeout(350);
 
-    return await page.evaluate(() => {
+    return await page.evaluate((baseUrl) => {
       const clean = (str) => String(str || '').replace(/\s+/g, ' ').trim();
       const inSearchbox = (el) => Boolean(el && el.closest('[data-role="searchbox"], .searchbox'));
+      const toAbsUrl = (href) => {
+        if (!href) return '';
+        try {
+          return new URL(href, baseUrl).href;
+        } catch (_) {
+          return '';
+        }
+      };
+      const isUsableImageUrl = (raw) => {
+        const s = String(raw || '').trim();
+        if (!s || s === 'none' || /^data:image\/svg/i.test(s)) return false;
+        if (/(?:no[_-]?img|noimage|blank\.|spacer\.|loading\.|icon[_-]?|logo[_-]?|favicon)/i.test(s)) return false;
+        return true;
+      };
+      const extractBgImageUrl = (node) => {
+        if (!node) return '';
+        const inlineBg = node.style && node.style.backgroundImage ? node.style.backgroundImage : '';
+        const computedBg = (!inlineBg || inlineBg === 'none') ? window.getComputedStyle(node).backgroundImage : inlineBg;
+        if (!computedBg || computedBg === 'none') return '';
+        const matches = [...computedBg.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)];
+        for (const m of matches) {
+          const candidate = String(m[1] || '').trim();
+          if (isUsableImageUrl(candidate)) return toAbsUrl(candidate);
+        }
+        return '';
+      };
 
       // 1) 프로그램 제목 (상세 상단 <h4>)
       const h4 = Array.from(document.querySelectorAll('h4')).find((el) => !inSearchbox(el) && clean(el.textContent));
@@ -493,16 +565,57 @@ async function extractDetailsFromDetailPage(page, detailUrl) {
         }
       }
 
+      // 5) 대표 이미지/포스터 추출 (커버 background-image → 커버/본문 img → og:image)
+      let imageUrl = '';
+      const coverNodes = Array.from(
+        document.querySelectorAll('.box .cover, .view .cover, [data-module="eco"] .cover, .cover, .poster, .thumb, [style*="background-image"]')
+      ).filter((el) => !inSearchbox(el) && !el.closest('header, footer, nav'));
+      for (const node of coverNodes) {
+        const bgUrl = extractBgImageUrl(node);
+        if (bgUrl) {
+          imageUrl = bgUrl;
+          break;
+        }
+      }
+      if (!imageUrl) {
+        const detailImgs = Array.from(
+          document.querySelectorAll('.box img, .view img, [data-module="eco"] img, [data-role="description"] img, .content img')
+        ).filter((img) => !inSearchbox(img) && !img.closest('header, footer, nav'));
+        for (const img of detailImgs) {
+          const rawSrc =
+            img.getAttribute('data-src') ||
+            img.getAttribute('data-original') ||
+            img.currentSrc ||
+            img.getAttribute('src') ||
+            '';
+          if (!isUsableImageUrl(rawSrc)) continue;
+          if (img.naturalWidth > 0 && img.naturalWidth < 60 && img.naturalHeight > 0 && img.naturalHeight < 60) continue;
+          const abs = toAbsUrl(rawSrc);
+          if (abs) {
+            imageUrl = abs;
+            break;
+          }
+        }
+      }
+      if (!imageUrl) {
+        const ogImg = document.querySelector('meta[property="og:image"]');
+        const ogContent = ogImg ? ogImg.getAttribute('content') : '';
+        if (isUsableImageUrl(ogContent)) {
+          imageUrl = toAbsUrl(ogContent);
+        }
+      }
+
       return {
         title,
         department,
         mileageRaw,
+        imageUrl,
         gradeGender: meta['학년/성별'] || meta['대상학년'] || meta['대상 학년'] || '',
         recruitTarget: meta['모집대상'] || meta['모집 대상'] || meta['신청대상'] || '',
         campus: meta['캠퍼스'] || '',
         majorDept: meta['학과'] || ''
       };
-    });
+    }, WIND_BASE_URL);
   } catch (err) {
     console.log(`[WARN] 상세 페이지 조회 실패 (${detailUrl}): ${err.message}`);
     return null;
@@ -549,6 +662,7 @@ function buildRowFromListItem(item) {
     operate_period: localizeDayOfWeek(item.operatePeriod || ''),
     mileage: normalizeMileage(item.mileage),
     detail_url: item.detailUrl,
+    image_url: item.imageUrl || '',
     target_audience: '',
     target_grades: parsedGrades || [],
     updated_at: new Date().toISOString()
@@ -664,6 +778,7 @@ async function crawlWindPrograms() {
 
       if (detail.title) row.title = detail.title;
       if (detail.department) row.department = detail.department;
+      if (!row.image_url && detail.imageUrl) row.image_url = detail.imageUrl;
 
       // 마일리지: 상세 페이지 값 우선, 없으면 목록 카드 값 유지
       const detailMileage = normalizeMileage(detail.mileageRaw);
@@ -708,16 +823,29 @@ async function main() {
   if (DRY_RUN) {
     for (const r of rows) {
       console.log(
-        `  - ${r.external_id} | 마일리지=${r.mileage || '없음'} | 학년=[${r.target_grades.join(',')}] | 대상=${r.target_audience} | 주관=${r.department} | 신청=${r.apply_start_date}~${r.apply_end_date} | 운영=${r.operate_period} | ${r.title}`
+        `  - ${r.external_id} | 마일리지=${r.mileage || '없음'} | 이미지=${r.image_url ? '있음' : '없음'} | 학년=[${r.target_grades.join(',')}] | 대상=${r.target_audience} | 주관=${r.department} | 신청=${r.apply_start_date}~${r.apply_end_date} | 운영=${r.operate_period} | ${r.title}`
       );
     }
     return;
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from('wind_programs')
     .upsert(rows, { onConflict: 'external_id' })
     .select('external_id');
+
+  if (error && (error.code === '42703' || error.code === 'PGRST204' || /image_url/i.test(error.message || ''))) {
+    console.warn(
+      '[WARN] wind_programs 테이블에 image_url 컬럼이 없어 image_url 없이 저장합니다. supabase-wind-programs.sql의 ALTER TABLE을 실행해 주세요.'
+    );
+    const rowsWithoutImage = rows.map(({ image_url, ...rest }) => rest);
+    const retry = await supabase
+      .from('wind_programs')
+      .upsert(rowsWithoutImage, { onConflict: 'external_id' })
+      .select('external_id');
+    data = retry.data;
+    error = retry.error;
+  }
 
   if (error) {
     console.error('[ERROR] Supabase wind_programs upsert 실패:', error);
