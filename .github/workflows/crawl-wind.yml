@@ -46,5 +46,5 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          WIND_MAX_PAGES: '3'
+          WIND_MAX_PAGES: '15'
         run: npm run crawl
