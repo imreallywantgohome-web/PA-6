@@ -823,6 +823,7 @@
       }
       #admin-edit-form,
       #admin-reports-pane,
+      #admin-grad-requests-pane,
       #admin-users-pane,
       #admin-wind-pane,
       #lab-notes-modal {
@@ -854,6 +855,7 @@
       #admin-new-code-box,
       #admin-edit-form > div,
       #admin-reports-pane > div,
+      #admin-grad-requests-pane > div,
       #admin-users-pane > div,
       #admin-wind-pane > div,
       #lab-notes-modal > div,
@@ -865,6 +867,7 @@
       #admin-edit-form .flex.gap-1\.5,
       #admin-new-code-box,
       #admin-report-status-filters,
+      #admin-grad-request-filters,
       #admin-users-pane .flex,
       #admin-wind-pane .flex,
       #lab-notes-modal .flex {
@@ -1030,9 +1033,266 @@
     }
     @media (prefers-reduced-motion: reduce) {
       #floating-scrollspy,
-      #floating-scrollspy * {
+      #floating-scrollspy *,
+      #panel-intro,
+      #panel-intro * {
+        animation: none !important;
         transition-duration: 0.01ms !important;
       }
+    }
+    @keyframes introPathFlow {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    body.is-intro-mode {
+      overflow: hidden;
+    }
+    body.is-intro-mode footer,
+    body.is-intro-mode #qna-floating-btn {
+      display: none !important;
+    }
+    #panel-intro {
+      position: fixed;
+      top: var(--intro-top, 64px);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      background-color: #E4F0FF;
+    }
+    #intro-snap-container {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    #intro-snap-container::-webkit-scrollbar {
+      display: none;
+    }
+    .intro-slide {
+      width: 100%;
+      min-height: 74vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 4.5rem 0;
+    }
+    .intro-slide[data-intro-slide="0"] {
+      min-height: calc(100vh - var(--intro-top, 64px));
+    }
+    @keyframes introScrollWheel {
+      0% { transform: translateY(0); opacity: 0.95; }
+      65% { transform: translateY(9px); opacity: 0.25; }
+      100% { transform: translateY(0); opacity: 0.95; }
+    }
+    @keyframes introScrollBounce {
+      0%, 100% { transform: translateY(0); opacity: 0.55; }
+      50% { transform: translateY(4px); opacity: 1; }
+    }
+    .intro-scroll-dot {
+      animation: introScrollWheel 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+    .intro-scroll-chevron {
+      animation: introScrollBounce 1.9s ease-in-out infinite;
+    }
+    .top-nav-slider {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      border-radius: 9999px;
+      background-color: #2563eb;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+      will-change: transform, width;
+    }
+    .top-nav-slider.is-no-transition {
+      transition: none;
+    }
+    .intro-slide-body {
+      width: 100%;
+      will-change: opacity, transform;
+      transition: opacity 140ms linear, transform 180ms ease-out;
+    }
+    .intro-seq-item {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 540ms cubic-bezier(0.16, 1, 0.3, 1), transform 540ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .intro-slide.is-seq-visible .intro-seq-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .intro-slide.is-seq-visible .intro-seq-2 {
+      transition-delay: 280ms;
+    }
+    .intro-slide.is-seq-visible .intro-seq-2b {
+      transition-delay: 400ms;
+    }
+    .intro-slide.is-seq-visible .intro-seq-2c {
+      transition-delay: 520ms;
+    }
+    .intro-slide.is-seq-visible .intro-seq-2d {
+      transition-delay: 640ms;
+    }
+    .intro-slide.is-seq-visible .intro-seq-3 {
+      transition-delay: 560ms;
+    }
+    .intro-red-highlight {
+      display: inline;
+      padding: 0 0.08em;
+      background-image: linear-gradient(
+        transparent 56%,
+        rgba(239, 68, 68, 0.28) 56%,
+        rgba(239, 68, 68, 0.28) 94%,
+        transparent 94%
+      );
+      background-repeat: no-repeat;
+      background-position: left bottom;
+      background-size: 0% 100%;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      transition: background-size 780ms cubic-bezier(0.22, 1, 0.36, 1) 260ms;
+    }
+    .intro-slide.is-seq-visible .intro-red-highlight {
+      background-size: 100% 100%;
+    }
+    .intro-blue-highlight {
+      display: inline;
+      padding: 0 0.08em;
+      background-image: linear-gradient(
+        transparent 56%,
+        rgba(37, 99, 235, 0.22) 56%,
+        rgba(37, 99, 235, 0.22) 94%,
+        transparent 94%
+      );
+      background-repeat: no-repeat;
+      background-position: left bottom;
+      background-size: 0% 100%;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      transition: background-size 780ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+    }
+    .intro-slide.is-seq-visible .intro-blue-highlight {
+      background-size: 100% 100%;
+    }
+    .intro-sky-highlight {
+      display: inline;
+      padding: 0 0.08em;
+      background-image: linear-gradient(
+        transparent 56%,
+        rgba(96, 165, 250, 0.34) 56%,
+        rgba(96, 165, 250, 0.34) 94%,
+        transparent 94%
+      );
+      background-repeat: no-repeat;
+      background-position: left bottom;
+      background-size: 0% 100%;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      transition: background-size 680ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+    }
+    .intro-slide.is-seq-visible .intro-sky-highlight {
+      background-size: 100% 100%;
+    }
+    .intro-slide.is-seq-visible .intro-step-1 {
+      transition-delay: 380ms;
+    }
+    .intro-slide.is-seq-visible .intro-step-2 {
+      transition-delay: 640ms;
+    }
+    .intro-slide.is-seq-visible .intro-step-3 {
+      transition-delay: 900ms;
+    }
+    .intro-step-dot {
+      opacity: 0.25;
+      transform: scale(0.7);
+      transition: opacity 260ms ease, transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 320ms ease;
+    }
+    .intro-slide.is-seq-visible .intro-step-dot {
+      opacity: 1;
+      transform: scale(1);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.22);
+    }
+    .intro-slide.is-seq-visible .intro-step-dot-1 { transition-delay: 380ms; }
+    .intro-slide.is-seq-visible .intro-step-dot-2 { transition-delay: 640ms; }
+    .intro-slide.is-seq-visible .intro-step-dot-3 { transition-delay: 900ms; }
+    .intro-step-line-fill {
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .intro-slide.is-seq-visible .intro-step-line-fill {
+      transform: scaleX(1);
+    }
+    .intro-slide.is-seq-visible .intro-step-line-1 { transition-delay: 400ms; }
+    .intro-slide.is-seq-visible .intro-step-line-2 { transition-delay: 660ms; }
+    .intro-bridge-line {
+      stroke: #60A5FA;
+      stroke-width: 2;
+      stroke-dasharray: 5 6;
+      animation: introPathFlow 1.3s linear infinite;
+    }
+    .intro-bridge-line-light {
+      stroke: #7DD3FC;
+      stroke-width: 2;
+      stroke-dasharray: 5 6;
+      animation: introPathFlow 1.3s linear infinite;
+    }
+    .intro-svg-path {
+      stroke: #CBD5E1;
+      stroke-width: 1.5;
+      transition: stroke 320ms cubic-bezier(0.16, 1, 0.3, 1), stroke-width 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
+      opacity: 0.55;
+    }
+    .intro-svg-path.is-active {
+      stroke: #004E9A;
+      stroke-width: 2.25;
+      stroke-dasharray: 5 7;
+      opacity: 1;
+      animation: introPathFlow 1.2s linear infinite;
+    }
+    .intro-svg-node {
+      cursor: pointer;
+      transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease;
+    }
+    .intro-svg-node rect {
+      transition: fill 240ms ease, stroke 240ms ease;
+    }
+    .intro-svg-node.is-active rect {
+      fill: #EFF6FF;
+      stroke: #004E9A;
+      stroke-width: 1.75;
+    }
+    .intro-svg-node.is-dimmed {
+      opacity: 0.45;
+    }
+    .intro-svg-out rect {
+      transition: fill 240ms ease, stroke 240ms ease, opacity 240ms ease;
+    }
+    .intro-svg-out.is-active rect {
+      fill: #002554;
+      stroke: #002554;
+    }
+    .intro-svg-out.is-active .out-title {
+      fill: #FFFFFF;
+    }
+    .intro-svg-out.is-active .out-sub {
+      fill: #BFDBFE;
+    }
+    .intro-svg-out.is-dimmed {
+      opacity: 0.45;
+    }
+    .intro-row-arrow {
+      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .group:hover .intro-row-arrow {
+      transform: translateX(4px);
     }
   </style>
 </head>
@@ -1063,14 +1323,20 @@
 
           <span class="hidden md:inline-block h-5 w-px bg-slate-200 shrink-0" aria-hidden="true"></span>
 
-          <nav id="top-main-nav" class="hidden md:flex items-center gap-1 h-16" aria-label="상단 주 메뉴">
+          <nav id="top-main-nav" class="relative hidden md:flex items-center gap-1 h-16" aria-label="상단 주 메뉴">
+            <button
+              type="button"
+              data-top-nav="intro"
+              class="top-nav-link relative h-16 px-3.5 inline-flex items-center text-sm font-bold text-blue-600 transition"
+            >
+              <span>소개</span>
+            </button>
             <button
               type="button"
               data-top-nav="home"
-              class="top-nav-link relative h-16 px-3.5 inline-flex items-center text-sm font-bold text-blue-600 transition"
+              class="top-nav-link relative h-16 px-3.5 inline-flex items-center text-sm font-semibold text-slate-600 hover:text-slate-900 transition"
             >
               <span>홈</span>
-              <span class="top-nav-indicator absolute left-2 right-2 bottom-0 h-[2.5px] rounded-full bg-blue-600"></span>
             </button>
             <button
               type="button"
@@ -1078,7 +1344,6 @@
               class="top-nav-link relative h-16 px-3.5 inline-flex items-center text-sm font-semibold text-slate-600 hover:text-slate-900 transition"
             >
               <span>내 로드맵</span>
-              <span class="top-nav-indicator hidden absolute left-2 right-2 bottom-0 h-[2.5px] rounded-full bg-blue-600"></span>
             </button>
             <button
               type="button"
@@ -1086,7 +1351,6 @@
               class="top-nav-link relative h-16 px-3.5 inline-flex items-center text-sm font-semibold text-slate-600 hover:text-slate-900 transition"
             >
               <span>활동 탐색</span>
-              <span class="top-nav-indicator hidden absolute left-2 right-2 bottom-0 h-[2.5px] rounded-full bg-blue-600"></span>
             </button>
             <button
               type="button"
@@ -1094,8 +1358,8 @@
               class="top-nav-link relative h-16 px-3.5 inline-flex items-center text-sm font-semibold text-slate-600 hover:text-slate-900 transition"
             >
               <span>졸업생 이야기</span>
-              <span class="top-nav-indicator hidden absolute left-2 right-2 bottom-0 h-[2.5px] rounded-full bg-blue-600"></span>
             </button>
+            <span class="top-nav-slider h-[2.5px]" aria-hidden="true"></span>
           </nav>
         </div>
 
@@ -1280,23 +1544,23 @@
       </div>
 
       <!-- 모바일 전용 상단 네비게이션 바 -->
-      <nav id="top-mobile-nav" class="flex md:hidden items-center gap-1 overflow-x-auto border-t border-slate-100 -mx-4 px-4" aria-label="모바일 주 메뉴">
-        <button type="button" data-top-nav="home" class="top-nav-link relative py-2.5 px-3 text-xs font-bold text-blue-600 whitespace-nowrap">
+      <nav id="top-mobile-nav" class="relative flex md:hidden items-center gap-1 overflow-x-auto border-t border-slate-100 -mx-4 px-4" aria-label="모바일 주 메뉴">
+        <button type="button" data-top-nav="intro" class="top-nav-link relative py-2.5 px-3 text-xs font-bold text-blue-600 whitespace-nowrap">
+          <span>소개</span>
+        </button>
+        <button type="button" data-top-nav="home" class="top-nav-link relative py-2.5 px-3 text-xs font-semibold text-slate-600 whitespace-nowrap">
           <span>홈</span>
-          <span class="top-nav-indicator absolute left-2 right-2 bottom-0 h-[2px] rounded-full bg-blue-600"></span>
         </button>
         <button type="button" data-top-nav="my-roadmap" class="top-nav-link relative py-2.5 px-3 text-xs font-semibold text-slate-600 whitespace-nowrap">
           <span>내 로드맵</span>
-          <span class="top-nav-indicator hidden absolute left-2 right-2 bottom-0 h-[2px] rounded-full bg-blue-600"></span>
         </button>
         <button type="button" data-top-nav="explore" class="top-nav-link relative py-2.5 px-3 text-xs font-semibold text-slate-600 whitespace-nowrap">
           <span>활동 탐색</span>
-          <span class="top-nav-indicator hidden absolute left-2 right-2 bottom-0 h-[2px] rounded-full bg-blue-600"></span>
         </button>
         <button type="button" data-top-nav="reviews" class="top-nav-link relative py-2.5 px-3 text-xs font-semibold text-slate-600 whitespace-nowrap">
           <span>졸업생 이야기</span>
-          <span class="top-nav-indicator hidden absolute left-2 right-2 bottom-0 h-[2px] rounded-full bg-blue-600"></span>
         </button>
+        <span class="top-nav-slider h-[2px]" aria-hidden="true"></span>
       </nav>
 
       <!-- 접이식 필수 안내 배너 (종 아이콘 클릭 시 토글) -->
@@ -1332,8 +1596,298 @@
       <!-- 왼쪽 메인 콘텐츠 영역 -->
       <div class="flex-1 min-w-0">
 
+    <!-- 탭: 사이트 소개 페이지 (intro.html 원문 6장면 + 풀페이지 스냅 전환 & 연결선 디자인) -->
+    <section id="panel-intro" aria-label="사이트 소개" style="background-color: rgb(228, 240, 255);">
+      <!-- 우측 고정 진행 레일 (6장면 연결선 + 클릭 이동) -->
+      <nav id="intro-progress-rail" aria-label="소개 위치" class="hidden md:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col items-end">
+        <div class="relative flex flex-col items-end gap-3.5">
+          <div class="absolute right-[4px] top-1.5 bottom-1.5 w-[2px] bg-slate-300/60 rounded-full overflow-hidden" aria-hidden="true">
+            <div id="intro-rail-fill" class="w-full h-full bg-[#004E9A] origin-top transition-transform duration-500 ease-out" style="transform: scaleY(0.167);"></div>
+          </div>
+          <button type="button" data-intro-slide-btn="0" aria-label="Overview" class="intro-rail-btn relative z-10 flex items-center gap-2.5 focus:outline-none">
+            <span class="intro-rail-label text-[11px] font-bold tracking-wider uppercase transition">Overview</span>
+            <span class="intro-rail-dot w-2.5 h-2.5 rounded-full transition-all duration-300"></span>
+          </button>
+          <button type="button" data-intro-slide-btn="1" aria-label="Why" class="intro-rail-btn relative z-10 flex items-center gap-2.5 focus:outline-none">
+            <span class="intro-rail-label text-[11px] font-bold tracking-wider uppercase transition">Why</span>
+            <span class="intro-rail-dot w-2.5 h-2.5 rounded-full transition-all duration-300"></span>
+          </button>
+          <button type="button" data-intro-slide-btn="2" aria-label="Purpose" class="intro-rail-btn relative z-10 flex items-center gap-2.5 focus:outline-none">
+            <span class="intro-rail-label text-[11px] font-bold tracking-wider uppercase transition">Purpose</span>
+            <span class="intro-rail-dot w-2.5 h-2.5 rounded-full transition-all duration-300"></span>
+          </button>
+          <button type="button" data-intro-slide-btn="3" aria-label="How To" class="intro-rail-btn relative z-10 flex items-center gap-2.5 focus:outline-none">
+            <span class="intro-rail-label text-[11px] font-bold tracking-wider uppercase transition">How To</span>
+            <span class="intro-rail-dot w-2.5 h-2.5 rounded-full transition-all duration-300"></span>
+          </button>
+          <button type="button" data-intro-slide-btn="4" aria-label="Menu" class="intro-rail-btn relative z-10 flex items-center gap-2.5 focus:outline-none">
+            <span class="intro-rail-label text-[11px] font-bold tracking-wider uppercase transition">Menu</span>
+            <span class="intro-rail-dot w-2.5 h-2.5 rounded-full transition-all duration-300"></span>
+          </button>
+          <button type="button" data-intro-slide-btn="5" aria-label="Start" class="intro-rail-btn relative z-10 flex items-center gap-2.5 focus:outline-none">
+            <span class="intro-rail-label text-[11px] font-bold tracking-wider uppercase transition">Start</span>
+            <span class="intro-rail-dot w-2.5 h-2.5 rounded-full transition-all duration-300"></span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- 풀페이지 스냅 스크롤 컨테이너 -->
+      <div id="intro-snap-container">
+
+        <!-- SLIDE 01: 처음 -->
+        <div class="intro-slide is-current text-slate-900" data-intro-slide="0" data-intro-theme="light" data-intro-bg="228,240,255">
+          <div class="intro-slide-body max-w-5xl mx-auto px-6 sm:px-10 lg:px-14">
+            <p class="text-sm font-bold text-[#1D5FAD]">가천대학교 법과대학 행정학과</p>
+            <h1 class="mt-4 text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.15] text-slate-900 break-keep">
+              학년별 진로<br />경로 시스템
+            </h1>
+            <p class="mt-6 max-w-xl text-base sm:text-xl text-slate-600 leading-relaxed break-keep">
+              학년과 진로를 고르면, 지금 볼 과목·비교과·실습·채용이 한 화면에 모입니다.
+            </p>
+            <p class="mt-10 text-sm font-semibold text-[#2B6CB0]">
+              아래로 스크롤하면 만든 취지와 시작 순서가 나옵니다.
+            </p>
+          </div>
+          <button
+            type="button"
+            data-intro-slide-next
+            aria-label="아래로 스크롤"
+            class="group absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[#2B6CB0]/80 hover:text-[#004494] transition focus:outline-none"
+          >
+            <span class="text-[11px] font-bold tracking-[0.22em] uppercase">Scroll Down</span>
+            <span class="w-5 h-8 rounded-full border border-[#2B6CB0]/45 group-hover:border-[#004494]/80 flex justify-center pt-1.5 transition" aria-hidden="true">
+              <span class="intro-scroll-dot w-1 h-2 rounded-full bg-[#3B82F6]"></span>
+            </span>
+            <svg class="intro-scroll-chevron w-3.5 h-3.5 text-[#2B6CB0]/80 group-hover:text-[#004494]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- SLIDE 02: 만든 이유 -->
+        <div class="intro-slide text-slate-900" data-intro-slide="1" data-intro-theme="light" data-intro-bg="252,248,246">
+          <div class="intro-slide-body max-w-5xl mx-auto px-6 sm:px-10 lg:px-14 space-y-6">
+            <div class="intro-seq-item intro-seq-1">
+              <p class="text-sm font-bold text-[#2563EB]">왜 만들었나</p>
+              <h2 class="mt-3 text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 break-keep">
+                <span class="intro-red-highlight">진로 정보가 여러 곳에 흩어져 있습니다.</span>
+              </h2>
+              <p class="mt-4 max-w-2xl text-base sm:text-lg text-slate-600 leading-relaxed break-keep">
+                학과 공지, 교과과정, 비교과, 현장실습, 채용 공고를 사이트를 옮겨 다니며 찾아야 했습니다. 편입생과 저학년은 어디부터 볼지 더 알기 어려웠습니다.
+              </p>
+            </div>
+
+            <!-- 4개 분산 정보 → 한 화면 연결 다이어그램 -->
+            <div class="space-y-1">
+              <ul class="intro-seq-item intro-seq-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <li class="rounded-2xl bg-white border border-slate-200/80 px-5 py-4 shadow-xs">
+                  <p class="text-sm font-extrabold text-slate-900">학과 안내</p>
+                  <p class="mt-1 text-sm text-slate-500">교과, 졸업요건, 공지</p>
+                </li>
+                <li class="rounded-2xl bg-white border border-slate-200/80 px-5 py-4 shadow-xs">
+                  <p class="text-sm font-extrabold text-slate-900">WIND</p>
+                  <p class="mt-1 text-sm text-slate-500">비교과 모집 공고</p>
+                </li>
+                <li class="rounded-2xl bg-white border border-slate-200/80 px-5 py-4 shadow-xs">
+                  <p class="text-sm font-extrabold text-slate-900">현장실습</p>
+                  <p class="mt-1 text-sm text-slate-500">단기·장기, 참여기관</p>
+                </li>
+                <li class="rounded-2xl bg-white border border-slate-200/80 px-5 py-4 shadow-xs">
+                  <p class="text-sm font-extrabold text-slate-900">공공채용</p>
+                  <p class="mt-1 text-sm text-slate-500">진행 중 청년인턴</p>
+                </li>
+              </ul>
+
+              <div class="intro-seq-item intro-seq-3 flex flex-col items-center">
+                <svg viewBox="0 0 920 52" class="hidden lg:block w-full h-12" aria-hidden="true">
+                  <path d="M 115 0 C 115 28, 460 16, 460 44" fill="none" class="intro-bridge-line" />
+                  <path d="M 345 0 C 345 26, 460 16, 460 44" fill="none" class="intro-bridge-line" />
+                  <path d="M 575 0 C 575 26, 460 16, 460 44" fill="none" class="intro-bridge-line" />
+                  <path d="M 805 0 C 805 28, 460 16, 460 44" fill="none" class="intro-bridge-line" />
+                  <path d="M 454 40 L 460 47 L 466 40" fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <svg width="24" height="34" viewBox="0 0 24 34" fill="none" class="lg:hidden my-1" aria-hidden="true">
+                  <line x1="12" y1="0" x2="12" y2="26" class="intro-bridge-line" />
+                  <path d="M 7 22 L 12 28 L 17 22" fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <div class="w-full min-h-[78px] rounded-2xl bg-[#DCEBFF] border border-[#BBD6FB] text-[#0F2F5E] px-6 py-4 shadow-xs flex flex-col items-center justify-center gap-1 text-center">
+                  <div class="inline-flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#2563EB] shrink-0"></span>
+                    <span class="text-sm sm:text-base font-extrabold tracking-tight">학년별 진로 경로 시스템</span>
+                  </div>
+                  <span class="text-xs sm:text-sm font-medium text-[#2B5999]">흩어진 4곳의 정보를 한 화면에 통합</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 03: 취지 -->
+        <div class="intro-slide text-slate-900" data-intro-slide="2" data-intro-theme="light" data-intro-bg="255,255,255">
+          <div class="intro-slide-body max-w-5xl mx-auto px-6 sm:px-10 lg:px-14 space-y-7">
+            <div class="intro-seq-item intro-seq-1">
+              <p class="text-sm font-bold text-[#2563EB]">이 사이트의 취지</p>
+              <h2 class="mt-3 text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.24] text-slate-900 break-keep">
+                <span class="intro-blue-highlight">내 상황에 맞는 경로를 한눈에 찾고,<br />공식 신청 페이지까지 바로 이어집니다.</span>
+              </h2>
+              <p class="mt-6 text-base sm:text-lg text-slate-600 leading-relaxed break-keep">
+                학년·학적과 희망 진로에 맞는 전공·비교과·자격증·실습을 한곳에서 설계하고, 각 카드에서 공식 원문으로 바로 신청할 수 있습니다.
+              </p>
+            </div>
+
+            <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <li class="intro-seq-item intro-seq-2 rounded-2xl bg-[#F0F6FF] border border-[#D8E7FD] px-5 py-5 text-center shadow-xs">
+                <p class="text-sm sm:text-base font-extrabold text-[#163A6B]">상황별 맞춤 탐색</p>
+              </li>
+              <li class="intro-seq-item intro-seq-2b rounded-2xl bg-[#F0F6FF] border border-[#D8E7FD] px-5 py-5 text-center shadow-xs">
+                <p class="text-sm sm:text-base font-extrabold text-[#163A6B]">매일 최신 공고 자동 반영</p>
+              </li>
+              <li class="intro-seq-item intro-seq-2c rounded-2xl bg-[#F0F6FF] border border-[#D8E7FD] px-5 py-5 text-center shadow-xs">
+                <p class="text-sm sm:text-base font-extrabold text-[#163A6B]">원클릭 공식 원문 연결</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- SLIDE 04: 시작 방법 -->
+        <div class="intro-slide text-slate-900" data-intro-slide="3" data-intro-theme="light" data-intro-bg="233,240,254">
+          <div class="intro-slide-body max-w-5xl mx-auto px-6 sm:px-10 lg:px-14 space-y-6">
+            <div class="intro-seq-item intro-seq-1">
+              <p class="text-sm font-bold text-[#2563EB]">처음이라면 이 순서입니다</p>
+              <h2 class="mt-3 text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 break-keep">
+                <span class="intro-sky-highlight">세 단계만</span> 하면 됩니다.
+              </h2>
+            </div>
+
+            <!-- 3단계 로딩 연결선 (01 → 02 → 03 카드 등장에 맞춰 순차 채움) -->
+            <div class="hidden lg:grid grid-cols-3 gap-0 items-center px-6" aria-hidden="true">
+              <div class="flex items-center">
+                <span class="intro-step-dot intro-step-dot-1 w-3.5 h-3.5 rounded-full bg-[#3B82F6] shrink-0"></span>
+                <span class="h-[2.5px] flex-1 bg-[#BFDBFE]/80 rounded-full overflow-hidden mx-1">
+                  <span class="intro-step-line-fill intro-step-line-1 block w-full h-full bg-gradient-to-r from-[#60A5FA] to-[#2563EB]"></span>
+                </span>
+              </div>
+              <div class="flex items-center">
+                <span class="intro-step-dot intro-step-dot-2 w-3.5 h-3.5 rounded-full bg-[#3B82F6] shrink-0"></span>
+                <span class="h-[2.5px] flex-1 bg-[#BFDBFE]/80 rounded-full overflow-hidden mx-1">
+                  <span class="intro-step-line-fill intro-step-line-2 block w-full h-full bg-gradient-to-r from-[#60A5FA] to-[#2563EB]"></span>
+                </span>
+              </div>
+              <div class="flex items-center">
+                <span class="intro-step-dot intro-step-dot-3 w-3.5 h-3.5 rounded-full bg-[#3B82F6] shrink-0"></span>
+              </div>
+            </div>
+
+            <ol class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <li class="intro-seq-item intro-step-1 rounded-2xl bg-white/85 border border-[#CFE0FC] px-5 py-6 shadow-xs">
+                <p class="text-sm font-extrabold text-[#2563EB] tabular-nums">01</p>
+                <h3 class="mt-3 text-xl font-extrabold text-slate-900">학년과 진로를 고릅니다</h3>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                  홈이나 활동 탐색에서 학년, 재학·복학·휴학, 공무원·공기업·사기업·대학원을 고릅니다.
+                </p>
+              </li>
+              <li class="intro-seq-item intro-step-2 rounded-2xl bg-white/85 border border-[#CFE0FC] px-5 py-6 shadow-xs">
+                <p class="text-sm font-extrabold text-[#2563EB] tabular-nums">02</p>
+                <h3 class="mt-3 text-xl font-extrabold text-slate-900">활동을 살펴봅니다</h3>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                  전공과목, 비교과, 자격증·실습 카드를 보고 마감일과 출처를 확인합니다.
+                </p>
+              </li>
+              <li class="intro-seq-item intro-step-3 rounded-2xl bg-white/85 border border-[#CFE0FC] px-5 py-6 shadow-xs">
+                <p class="text-sm font-extrabold text-[#2563EB] tabular-nums">03</p>
+                <h3 class="mt-3 text-xl font-extrabold text-slate-900">내 로드맵에 담습니다</h3>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                  원하는 항목을 학년·학기 칸에 넣고 저장합니다. 계정으로 로그인하면 다음에도 남습니다.
+                </p>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- SLIDE 05: 메뉴 -->
+        <div class="intro-slide text-slate-900" data-intro-slide="4" data-intro-theme="light" data-intro-bg="241,247,252">
+          <div class="intro-slide-body max-w-5xl mx-auto px-6 sm:px-10 lg:px-14 space-y-6">
+            <div class="intro-seq-item intro-seq-1">
+              <p class="text-sm font-bold text-[#004494]">화면은 네 메뉴입니다</p>
+              <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 break-keep">
+                <span class="intro-blue-highlight">상단 메뉴 이름 그대로</span> 들어가면 됩니다.
+              </h2>
+            </div>
+
+            <div class="space-y-2.5">
+              <button
+                type="button"
+                data-intro-go-tab="home"
+                class="intro-seq-item intro-seq-2 group w-full text-left px-5 sm:px-6 py-4 bg-white rounded-2xl border border-slate-200 shadow-xs hover:bg-slate-50 hover:border-[#004494]/30 transition grid grid-cols-1 sm:grid-cols-[150px_1fr_auto] items-baseline gap-2 sm:gap-4"
+              >
+                <span class="text-base font-extrabold text-slate-900 group-hover:text-[#004494]">홈</span>
+                <span class="text-sm text-slate-600">학년·진로에 맞춘 추천과 다가오는 일정을 봅니다.</span>
+                <span class="intro-row-arrow text-xs font-bold text-[#004494]" aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
+                data-intro-go-tab="my-roadmap"
+                class="intro-seq-item intro-seq-2b group w-full text-left px-5 sm:px-6 py-4 bg-white rounded-2xl border border-slate-200 shadow-xs hover:bg-slate-50 hover:border-[#004494]/30 transition grid grid-cols-1 sm:grid-cols-[150px_1fr_auto] items-baseline gap-2 sm:gap-4"
+              >
+                <span class="text-base font-extrabold text-slate-900 group-hover:text-[#004494]">내 로드맵</span>
+                <span class="text-sm text-slate-600">학기 칸에 항목을 배치하고 저장합니다.</span>
+                <span class="intro-row-arrow text-xs font-bold text-[#004494]" aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
+                data-intro-go-tab="explore"
+                class="intro-seq-item intro-seq-2c group w-full text-left px-5 sm:px-6 py-4 bg-white rounded-2xl border border-slate-200 shadow-xs hover:bg-slate-50 hover:border-[#004494]/30 transition grid grid-cols-1 sm:grid-cols-[150px_1fr_auto] items-baseline gap-2 sm:gap-4"
+              >
+                <span class="text-base font-extrabold text-slate-900 group-hover:text-[#004494]">활동 탐색</span>
+                <span class="text-sm text-slate-600">조건에 맞는 전공·비교과·자격증·실습을 찾습니다.</span>
+                <span class="intro-row-arrow text-xs font-bold text-[#004494]" aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
+                data-intro-go-tab="reviews"
+                class="intro-seq-item intro-seq-2d group w-full text-left px-5 sm:px-6 py-4 bg-white rounded-2xl border border-slate-200 shadow-xs hover:bg-slate-50 hover:border-[#004494]/30 transition grid grid-cols-1 sm:grid-cols-[150px_1fr_auto] items-baseline gap-2 sm:gap-4"
+              >
+                <span class="text-base font-extrabold text-slate-900 group-hover:text-[#004494]">졸업생 이야기</span>
+                <span class="text-sm text-slate-600">진로 분야별 준비 이야기를 비교합니다.</span>
+                <span class="intro-row-arrow text-xs font-bold text-[#004494]" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 06: 들어가기 -->
+        <div class="intro-slide text-slate-900" data-intro-slide="5" data-intro-theme="light" data-intro-bg="255,255,255">
+          <div class="intro-slide-body max-w-5xl mx-auto px-6 sm:px-10 lg:px-14">
+            <div class="intro-seq-item intro-seq-1">
+              <p class="text-sm font-bold text-[#004494]">준비되면</p>
+              <h2 class="mt-3 text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 break-keep">
+                홈에서 <span class="intro-blue-highlight">학년을 고르며 시작하면 됩니다.</span>
+              </h2>
+            </div>
+            <p class="intro-seq-item intro-seq-2 mt-5 max-w-xl text-base text-slate-600 leading-relaxed break-keep">
+              막히면 화면 오른쪽 아래 이용 안내를 열면 됩니다. 링크가 다르거나 잘못된 정보가 있으면 오류 신고로 남길 수 있습니다.
+            </p>
+            <div class="intro-seq-item intro-seq-2b">
+              <button
+                type="button"
+                data-intro-go-tab="home"
+                class="mt-8 inline-flex items-center gap-2 px-6 py-3.5 text-base font-extrabold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-2xl shadow-sm transition"
+              >
+                <span>시스템 시작하기</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <p class="mt-6 text-xs text-slate-400">
+                6조 맞춤형 진로 로드맵 · 본 안내는 권장 가이드이며 공식 원문을 기준으로 합니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
     <!-- 탭 0: 홈 화면 (2단 대시보드 레이아웃) -->
-    <section id="panel-home" aria-label="홈 화면" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <section id="panel-home" aria-label="홈 화면" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- 홈 좌측 메인 영역 (~67%) -->
       <div class="lg:col-span-8 space-y-6 min-w-0">
         <!-- 상단 타이틀 + 학년/트랙 드롭다운 2개 -->
@@ -1519,7 +2073,7 @@
                   <span id="report-count-pill" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">접수 0건</span>
                 </div>
                 <p class="text-xs text-slate-500 leading-relaxed">
-                  깨진 링크·정보 수정, 원하는 프로그램, 졸업생 Q&A 신청을 익명으로 남겨 주세요.
+                  깨진 링크나 잘못된 정보 수정이 필요하면 익명으로 신고해 주세요.
                 </p>
               </div>
               <button
@@ -1530,7 +2084,7 @@
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
                 </svg>
-                <span>오류 신고 · 원하는 프로그램</span>
+                <span>오류 신고</span>
               </button>
               <p class="text-[11px] text-slate-600 text-center">개인정보 미수집 · 익명 처리</p>
             </div>
@@ -2420,6 +2974,26 @@
       </div>
 
       <div id="reviews-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+      <!-- 졸업생 이야기 요청 배너 -->
+      <div class="bg-gradient-to-r from-[#EFF6FF] via-white to-[#F8FAFC] border border-blue-200/80 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+            더 많은 이야기를 듣고 싶어요
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600">
+            궁금한 직무나 진로 준비 과정이 있다면 듣고 싶은 졸업생 이야기를 요청해 주세요.
+          </p>
+        </div>
+        <button
+          id="open-grad-request-modal-btn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-gachon-600 hover:bg-gachon-700 rounded-xl transition shadow-sm shrink-0 cursor-pointer"
+        >
+          <span>졸업생 이야기 신청하기</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
     </section>
 
       </div><!-- /왼쪽 메인 콘텐츠 영역 -->
@@ -2761,6 +3335,19 @@
             >0</span>
           </button>
           <button
+            id="admin-mode-grad-requests-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="px-2 sm:px-2.5 py-2 text-xs sm:text-[13px] font-semibold rounded-lg transition text-slate-600 hover:text-slate-900 inline-flex items-center justify-center gap-1"
+          >
+            <span>졸업자 이야기 요청</span>
+            <span
+              id="admin-grad-requests-unread-badge"
+              class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold text-white bg-gachon-600 rounded-full leading-none shadow-sm"
+            >0</span>
+          </button>
+          <button
             id="admin-mode-users-btn"
             type="button"
             role="tab"
@@ -2772,15 +3359,6 @@
               id="admin-users-count-badge"
               class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold text-gachon-700 bg-gachon-50 border border-gachon-200 rounded-full leading-none"
             >0</span>
-          </button>
-          <button
-            id="lab-notes-open-btn"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            class="px-2 sm:px-2.5 py-2 text-xs sm:text-[13px] font-semibold rounded-lg transition text-slate-600 hover:text-slate-900 inline-flex items-center justify-center gap-1"
-          >
-            <span>실습 노트</span>
           </button>
         </div>
       </div>
@@ -3161,6 +3739,29 @@
         <div class="pt-4 border-t border-slate-200 flex items-center justify-end">
           <button
             id="admin-reports-close-btn"
+            type="button"
+            class="px-4 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+          >
+            닫기
+          </button>
+        </div>
+      </div>
+
+      <!-- 패널 본문 (졸업자 이야기 요청 수요 관리 탭) -->
+      <div id="admin-grad-requests-pane" class="hidden p-6 space-y-4 max-h-[68vh] overflow-y-auto flex-1">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gachon-50/70 border border-gachon-200/80 rounded-xl px-4 py-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-gachon-900">졸업생 이야기 수요 관리</h3>
+            <p class="text-xs text-slate-500 mt-0.5">졸업생 이야기 탭에서 접수된 재학생 요청을 확인하고 섭외·반영 상태를 관리합니다.</p>
+          </div>
+          <div id="admin-grad-request-filters" class="flex items-center gap-1.5 shrink-0"></div>
+        </div>
+
+        <div id="admin-grad-requests-list" class="space-y-3"></div>
+
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end">
+          <button
+            id="admin-grad-requests-close-btn"
             type="button"
             class="px-4 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
           >
@@ -3984,8 +4585,8 @@
     <div class="w-full max-w-lg max-h-[90vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden animate-fade-slide">
       <div class="bg-gradient-to-r from-gachon-900 to-gachon-700 text-white px-6 py-4 flex items-center justify-between shrink-0">
         <div>
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">Anonymous Feedback</div>
-          <h2 id="student-report-title" class="text-base sm:text-lg font-extrabold">오류 신고 · 원하는 프로그램</h2>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">Anonymous Error Report</div>
+          <h2 id="student-report-title" class="text-base sm:text-lg font-extrabold">오류 신고</h2>
         </div>
         <button id="report-modal-close-btn" type="button" aria-label="신고 모달 닫기" class="text-blue-200 hover:text-white p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -4038,7 +4639,7 @@
 
         <form id="student-report-form" class="space-y-4" novalidate>
           <div>
-            <span class="block text-xs font-bold text-slate-700 mb-2">요청 유형 <span class="text-red-500">*</span></span>
+            <span class="block text-xs font-bold text-slate-700 mb-2">오류 유형 <span class="text-red-500">*</span></span>
             <div class="flex flex-wrap gap-2">
               <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:border-gachon-300">
                 <input type="radio" name="report-type" value="깨진 링크 신고" class="accent-gachon-600" checked />
@@ -4047,18 +4648,6 @@
               <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:border-gachon-300">
                 <input type="radio" name="report-type" value="정보 수정·보완 요청" class="accent-gachon-600" />
                 <span>정보 수정·보완 요청</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:border-gachon-300">
-                <input type="radio" name="report-type" value="신규 프로그램 제보" class="accent-gachon-600" />
-                <span>신규 프로그램 제보</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 cursor-pointer hover:border-amber-300">
-                <input type="radio" name="report-type" value="원하는 프로그램" class="accent-gachon-600" />
-                <span>원하는 프로그램</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900 cursor-pointer hover:border-sky-300">
-                <input type="radio" name="report-type" value="졸업생 Q&A 신청" class="accent-gachon-600" />
-                <span>졸업생 Q&A 신청</span>
               </label>
             </div>
           </div>
@@ -4080,7 +4669,7 @@
             <textarea
               id="report-detail"
               rows="3"
-              placeholder="예: 현장실습 단기 과정 모집 공지가 목록에 없습니다. / 행정법 총론 원문 링크가 수납안내로 열립니다."
+              placeholder="예: 행정법 총론 원문 링크가 열리지 않습니다. / OO 프로그램 마감일이 변경되었습니다."
               class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 leading-relaxed"
             ></textarea>
           </div>
@@ -4124,6 +4713,158 @@
           <div id="report-history-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- 졸업생 이야기 요청 모달 -->
+  <div
+    id="grad-story-request-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="grad-story-request-title"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-lg max-h-[90vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden animate-fade-slide">
+      <div class="bg-gradient-to-r from-gachon-900 to-gachon-700 text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">Graduate Story Request</div>
+          <h2 id="grad-story-request-title" class="text-base sm:text-lg font-extrabold">졸업생 이야기 요청</h2>
+        </div>
+        <button id="grad-req-close-btn" type="button" aria-label="졸업생 이야기 요청 모달 닫기" class="text-blue-200 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex-1 space-y-4">
+        <div class="bg-blue-50 border border-blue-200/80 text-gachon-900 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed">
+          요청해 주신 내용은 관리자 패널에 집계되어 다음 졸업생 인터뷰·후기 섭외에 반영됩니다. (익명 접수)
+        </div>
+
+        <div id="grad-req-error" role="alert" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+
+        <div id="grad-req-success" role="status" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-1.5">
+          <div class="flex items-center gap-2 text-sm font-extrabold text-emerald-800">
+            <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>졸업생 이야기 요청이 접수되었습니다.</span>
+          </div>
+          <p id="grad-req-success-meta" class="text-xs text-emerald-700 pl-7"></p>
+        </div>
+
+        <form id="grad-story-request-form" class="space-y-4" novalidate>
+          <div>
+            <span class="block text-xs font-bold text-slate-700 mb-2">희망 진로 분야 <span class="text-red-500">*</span></span>
+            <div class="flex flex-wrap gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:border-gachon-300">
+                <input type="radio" name="grad-req-track" value="공무원" class="accent-gachon-600" checked />
+                <span>공무원</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:border-gachon-300">
+                <input type="radio" name="grad-req-track" value="공기업" class="accent-gachon-600" />
+                <span>공기업</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:border-gachon-300">
+                <input type="radio" name="grad-req-track" value="사기업" class="accent-gachon-600" />
+                <span>사기업</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:border-gachon-300">
+                <input type="radio" name="grad-req-track" value="대학원" class="accent-gachon-600" />
+                <span>대학원</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:border-gachon-300">
+                <input type="radio" name="grad-req-track" value="기타" class="accent-gachon-600" />
+                <span>기타</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="grad-req-role" class="block text-xs font-bold text-slate-700 mb-1.5">
+              희망 직무·기관 <span class="text-slate-500 font-medium">(선택)</span>
+            </label>
+            <input
+              id="grad-req-role"
+              type="text"
+              placeholder="예: 국가직 7급, 한국전력공사, HR 직무, 행정대학원 등"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100"
+            />
+          </div>
+
+          <div>
+            <label for="grad-req-detail" class="block text-xs font-bold text-slate-700 mb-1.5">
+              듣고 싶은 이야기 / 궁금한 점 <span class="text-red-500">* (필수)</span>
+            </label>
+            <textarea
+              id="grad-req-detail"
+              rows="3"
+              placeholder="예: 3~4학년 때 학점 관리와 시험 준비를 어떻게 병행했는지, 어떤 비교과나 실습이 도움이 되었는지 궁금합니다."
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-gachon-600 focus:ring-2 focus:ring-gachon-100 leading-relaxed"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <button
+              id="grad-req-cancel-btn"
+              type="button"
+              class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+            >
+              닫기
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2 text-sm font-bold text-white bg-gachon-600 hover:bg-gachon-700 rounded-xl transition shadow-sm"
+            >
+              요청 접수하기
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 접속 시 상단 가이드북 버튼 유도 말풍선 박스 -->
+  <div
+    id="guide-prompt-box"
+    role="dialog"
+    aria-label="화면 가이드북 안내"
+    class="hidden fixed z-[60] w-[min(288px,calc(100vw-24px))] bg-white rounded-2xl border border-blue-200/90 shadow-xl p-4 animate-fade-slide"
+  >
+    <span
+      id="guide-prompt-arrow"
+      aria-hidden="true"
+      class="absolute -top-[7px] w-3.5 h-3.5 bg-white border-l border-t border-blue-200/90 rotate-45"
+    ></span>
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-50 text-blue-600 shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </span>
+        <span class="text-xs font-extrabold text-slate-900">화면 가이드북 안내</span>
+      </div>
+      <button
+        id="guide-prompt-close-btn"
+        type="button"
+        aria-label="안내 닫기"
+        class="w-6 h-6 -mr-1 -mt-1 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <p class="mt-2 text-xs text-slate-600 leading-relaxed break-keep">
+      처음 이용하신다면 각 탭(홈·내 로드맵·활동 탐색·졸업생 이야기)에서 위 <strong class="text-blue-700">가이드북 버튼</strong>을 눌러 사용법을 확인해 보세요!
+    </p>
+    <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+      <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 hover:text-slate-700 cursor-pointer select-none">
+        <input id="guide-prompt-hide-today" type="checkbox" class="rounded accent-blue-600 cursor-pointer" />
+        <span>오늘 하루 보지 않기</span>
+      </label>
     </div>
   </div>
 
@@ -4317,7 +5058,7 @@
       },
       {
         q: '카드와 학교 공지가 다르거나, 필요한 프로그램이 없으면요?',
-        a: "전공 카드의 공식 원문은 가천대학교 행정학과 교과과정 안내 원문으로 연결됩니다. 링크가 깨졌거나 내용이 다르면 '오류·정보 수정'으로, 목록에 없는 비교과·실습이 필요하면 '원하는 프로그램'으로 접수하면 관리자 화면에서 유형별로 볼 수 있습니다."
+        a: "전공 카드의 공식 원문은 가천대학교 행정학과 교과과정 안내 원문으로 연결됩니다. 링크가 깨졌거나 내용이 다르면 홈 하단의 '오류 신고' 버튼으로 접수하면 관리자 화면에서 바로 확인하고 수정할 수 있습니다."
       },
       {
         q: '신청이 끝난 WIND 공고는 내 로드맵에서 어떻게 되나요?',
@@ -4488,7 +5229,7 @@
       reviewTrack: '전체',
       urgentOnly: false,
       keyword: '',
-      activeTab: 'home', // 'home' | 'explore' | 'reviews' | 'my-roadmap'
+      activeTab: 'intro', // 'intro' | 'home' | 'explore' | 'reviews' | 'my-roadmap'
       sortMode: 'status', // 'status'(모집상태 우선) | 'semester'(학기순)
       includeGeneralEdu: false,
       certPracticeFilter: 'all', // 'all' | 'cert' | 'practice'
@@ -5032,7 +5773,9 @@
       if (reviewTrack && REVIEW_TRACKS.includes(reviewTrack)) state.reviewTrack = reviewTrack;
       state.urgentOnly = urgent === '1' || urgent === 'true';
       state.includeGeneralEdu = params.get('gened') === '1';
-      state.activeTab = 'home';
+      const view = params.get('view');
+      const allowedViews = ['intro', 'home', 'my-roadmap', 'explore', 'reviews'];
+      state.activeTab = allowedViews.includes(view) ? view : 'intro';
       state.sortMode = sort === 'semester' ? 'semester' : 'status';
       state.keyword = params.get('q') || '';
       document.getElementById('search-input').value = state.keyword;
@@ -5046,7 +5789,7 @@
       if (state.reviewTrack !== '전체') params.set('reviewTrack', state.reviewTrack);
       if (state.urgentOnly) params.set('urgent', '1');
       if (state.includeGeneralEdu) params.set('gened', '1');
-      if (state.activeTab !== 'home') params.set('tab', state.activeTab);
+      if (state.activeTab !== 'intro') params.set('tab', state.activeTab);
       if (state.sortMode === 'semester') params.set('sort', 'semester');
       const keyword = state.keyword.trim();
       if (keyword) params.set('q', keyword);
@@ -5328,6 +6071,7 @@
       const badgeRoadmap = document.getElementById('roadmap-count-badge');
       const badgeReviews = document.getElementById('reviews-count-badge');
 
+      const panelIntro = document.getElementById('panel-intro');
       const panelHome = document.getElementById('panel-home');
       const myRoadmapSection = document.getElementById('my-roadmap-section');
       const careerDevPanel = document.getElementById('career-dev-roadmap-panel');
@@ -5343,11 +6087,14 @@
 
       const currentTab = state.activeTab === 'roadmap' ? 'explore' : state.activeTab;
 
+      const isIntro = currentTab === 'intro';
       const isHome = currentTab === 'home';
       const isExplore = currentTab === 'explore';
       const isReviews = currentTab === 'reviews';
       const isMyRoadmap = currentTab === 'my-roadmap';
 
+      document.body.classList.toggle('is-intro-mode', isIntro);
+      if (panelIntro) panelIntro.classList.toggle('hidden', !isIntro);
       if (panelHome) panelHome.classList.toggle('hidden', !isHome);
       if (recentUpdatesSection) recentUpdatesSection.classList.toggle('hidden', !isHome);
 
@@ -5373,6 +6120,24 @@
 
       if (typeof setTopNavActive === 'function') {
         setTopNavActive(currentTab);
+      }
+      const guideBtn = document.getElementById('top-nav-guide-btn');
+      if (guideBtn) {
+        guideBtn.disabled = isIntro;
+        guideBtn.setAttribute('aria-disabled', isIntro ? 'true' : 'false');
+        guideBtn.classList.toggle('opacity-35', isIntro);
+        guideBtn.classList.toggle('cursor-not-allowed', isIntro);
+        guideBtn.classList.toggle('pointer-events-none', isIntro);
+        guideBtn.title = isIntro ? '소개 페이지에서는 가이드북을 사용할 수 없습니다' : '현재 화면 가이드북 보기';
+      }
+      if (isIntro && typeof closeGuidebook === 'function') {
+        closeGuidebook();
+      }
+      if (typeof syncGuidePromptBox === 'function') {
+        syncGuidePromptBox();
+      }
+      if (isIntro && typeof renderIntroView === 'function') {
+        renderIntroView();
       }
     }
 
@@ -6186,15 +6951,57 @@
       });
     });
 
+    let topNavSliderInitialized = false;
+
+    function updateTopNavSliders(key, instant = false) {
+      ['top-main-nav', 'top-mobile-nav'].forEach((navId) => {
+        const nav = document.getElementById(navId);
+        if (!nav) return;
+        const slider = nav.querySelector('.top-nav-slider');
+        const activeBtn = nav.querySelector(`.top-nav-link[data-top-nav="${key}"]`);
+        if (!slider || !activeBtn) return;
+        const width = activeBtn.offsetWidth;
+        if (!width) return;
+        const inset = 8;
+        const barLeft = activeBtn.offsetLeft + inset;
+        const barWidth = Math.max(12, width - inset * 2);
+
+        if (instant) {
+          slider.classList.add('is-no-transition');
+          slider.style.transform = `translateX(${barLeft}px)`;
+          slider.style.width = `${barWidth}px`;
+          slider.style.opacity = '1';
+          void slider.offsetWidth;
+          slider.classList.remove('is-no-transition');
+        } else {
+          slider.style.transform = `translateX(${barLeft}px)`;
+          slider.style.width = `${barWidth}px`;
+          slider.style.opacity = '1';
+        }
+      });
+    }
+
     function setTopNavActive(key) {
       document.querySelectorAll('.top-nav-link').forEach((btn) => {
         const isActive = btn.dataset.topNav === key;
-        const indicator = btn.querySelector('.top-nav-indicator');
         btn.classList.toggle('text-blue-600', isActive);
         btn.classList.toggle('font-bold', isActive);
         btn.classList.toggle('text-slate-600', !isActive);
         btn.classList.toggle('font-semibold', !isActive);
-        if (indicator) indicator.classList.toggle('hidden', !isActive);
+      });
+      const isFirst = !topNavSliderInitialized;
+      topNavSliderInitialized = true;
+      window.requestAnimationFrame(() => updateTopNavSliders(key, isFirst));
+    }
+
+    window.addEventListener('resize', () => {
+      const currentTab = state.activeTab === 'roadmap' ? 'explore' : (state.activeTab || 'intro');
+      updateTopNavSliders(currentTab, true);
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        const currentTab = state.activeTab === 'roadmap' ? 'explore' : (state.activeTab || 'intro');
+        updateTopNavSliders(currentTab, true);
       });
     }
 
@@ -6232,6 +7039,333 @@
         if (target) switchMainTab(target);
       });
     });
+
+    // 소개 페이지(탭) 인터랙티브 다이어그램 + 실시간 수치 + 진로 빠른 선택
+    const INTRO_SOURCE_META = {
+      dept: {
+        title: '학과 안내 — 교과, 졸업요건, 공지',
+        desc: '전공 교과과정과 졸업 참고 기준을 학년·학기별로 정리해, 편입생과 저학년도 한눈에 볼 수 있습니다.',
+        outputs: ['explore', 'roadmap'],
+        ctaLabel: '활동 탐색에서 보기',
+        targetTab: 'explore'
+      },
+      wind: {
+        title: 'WIND — 비교과 모집 공고',
+        desc: '가천대 WIND의 모집 중인 비교과 공고(신청·운영 기간, 마일리지, 대표 이미지)를 매일 자동 수집해 마감 임박순으로 보여줍니다.',
+        outputs: ['explore', 'home'],
+        ctaLabel: '비교과 공고 보기',
+        targetTab: 'explore'
+      },
+      wess: {
+        title: '현장실습 — 단기·장기, 참여기관',
+        desc: '단기·장기 현장실습학기제 안내와 WESS 참여기관의 실습 기간·장소를 요약 카드로 정리해 제공합니다.',
+        outputs: ['explore', 'roadmap'],
+        ctaLabel: '현장실습 확인하기',
+        targetTab: 'explore'
+      },
+      alio: {
+        title: '공공채용 — 진행 중 청년인턴',
+        desc: '알리오(ALIO) 공공기관 채용정보 중 진행 중인 체험형 청년인턴 공고를 기관명·지역·접수기간으로 정리해 보여줍니다.',
+        outputs: ['explore', 'home'],
+        ctaLabel: '공공채용 인턴 보기',
+        targetTab: 'explore'
+      }
+    };
+
+    let activeIntroSource = 'dept';
+    let selectedIntroTrack = '공무원';
+    let currentIntroSlideIdx = 0;
+    let introWheelLock = false;
+
+    function syncIntroViewportTop() {
+      const header = document.querySelector('header');
+      const panel = document.getElementById('panel-intro');
+      if (header && panel) {
+        panel.style.setProperty('--intro-top', `${Math.round(header.getBoundingClientRect().height)}px`);
+      }
+    }
+
+    function syncIntroSlideUi(idx) {
+      const slides = Array.from(document.querySelectorAll('#intro-snap-container .intro-slide'));
+      const clamped = Math.max(0, Math.min(slides.length - 1, idx));
+      currentIntroSlideIdx = clamped;
+      const isDark = slides[clamped] && slides[clamped].dataset.introTheme === 'dark';
+
+      const fillEl = document.getElementById('intro-rail-fill');
+      if (fillEl) {
+        fillEl.style.transform = `scaleY(${((clamped + 1) / Math.max(1, slides.length)).toFixed(3)})`;
+        fillEl.className = `w-full h-full origin-top transition-transform duration-500 ease-out ${isDark ? 'bg-sky-300' : 'bg-[#004E9A]'}`;
+      }
+
+      document.querySelectorAll('#intro-progress-rail .intro-rail-btn').forEach((btn, i) => {
+        const active = i === clamped;
+        const passed = i <= clamped;
+        const dot = btn.querySelector('.intro-rail-dot');
+        const lbl = btn.querySelector('.intro-rail-label');
+        if (dot) {
+          dot.className = active
+            ? `intro-rail-dot w-2.5 h-2.5 rounded-full ring-4 transition-all duration-300 ${isDark ? 'bg-sky-300 ring-sky-300/30' : 'bg-[#002554] ring-blue-200'}`
+            : passed
+              ? `intro-rail-dot w-2.5 h-2.5 rounded-full transition-all duration-300 ${isDark ? 'bg-sky-200/80' : 'bg-[#004E9A]'}`
+              : `intro-rail-dot w-2.5 h-2.5 rounded-full transition-all duration-300 ${isDark ? 'bg-white/30' : 'bg-slate-300'}`;
+        }
+        if (lbl) {
+          lbl.className = `intro-rail-label text-[11px] font-bold tracking-wider uppercase transition ${active ? 'opacity-100' : 'opacity-50 hover:opacity-100'} ${isDark ? 'text-sky-100' : 'text-[#002554]'}`;
+        }
+      });
+    }
+
+    function goToIntroSlide(idx) {
+      const snapEl = document.getElementById('intro-snap-container');
+      const slides = Array.from(document.querySelectorAll('#intro-snap-container .intro-slide'));
+      if (!snapEl || !slides.length) return;
+      const targetIdx = Math.max(0, Math.min(slides.length - 1, idx));
+      slides[targetIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      syncIntroSlideUi(targetIdx);
+    }
+
+    function parseIntroRgb(str) {
+      const parts = String(str || '255,255,255').split(',').map((n) => Number(n.trim()));
+      return parts.length === 3 && parts.every((n) => !Number.isNaN(n)) ? parts : [255, 255, 255];
+    }
+
+    function updateIntroPhaseFade() {
+      const panelEl = document.getElementById('panel-intro');
+      const snapEl = document.getElementById('intro-snap-container');
+      const slides = Array.from(document.querySelectorAll('#intro-snap-container .intro-slide'));
+      if (!panelEl || !snapEl || !slides.length) return;
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const snapRect = snapEl.getBoundingClientRect();
+      const viewH = Math.max(1, snapRect.height);
+      const centerY = snapRect.top + viewH / 2;
+
+      let bestIdx = currentIntroSlideIdx;
+      let bestDist = Infinity;
+      const centers = [];
+
+      slides.forEach((slide, idx) => {
+        const r = slide.getBoundingClientRect();
+        const slideCenter = (r.top + r.bottom) / 2;
+        centers.push(slideCenter);
+        const signed = (slideCenter - centerY) / viewH;
+        const absDist = Math.abs(signed);
+
+        if (absDist < bestDist) {
+          bestDist = absDist;
+          bestIdx = idx;
+        }
+
+        // 순차 등장 요소(.intro-seq-item)가 있는 슬라이드 제어
+        if (slide.querySelector('.intro-seq-item')) {
+          if (absDist < 0.52) {
+            slide.classList.add('is-seq-visible');
+          } else if (absDist > 0.85) {
+            slide.classList.remove('is-seq-visible');
+          }
+        }
+
+        const body = slide.querySelector('.intro-slide-body');
+        if (!body) return;
+        if (reduced) {
+          body.style.opacity = '1';
+          body.style.transform = 'none';
+          return;
+        }
+        const fadeProgress = Math.max(0, Math.min(1, (absDist - 0.16) / 0.52));
+        const opacity = Math.max(0.05, 1 - fadeProgress * 0.95);
+        const shiftY = Math.max(-28, Math.min(28, signed * 32));
+        const scale = 1 - fadeProgress * 0.02;
+
+        body.style.opacity = opacity.toFixed(3);
+        body.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+      });
+
+      // 스크롤 위치에 따라 전체 배경색을 남색 ↔ 흰색으로 연속 RGB 보간(페이드)
+      let bgRgb = parseIntroRgb(slides[bestIdx].dataset.introBg);
+      if (centers.length >= 2) {
+        if (centerY <= centers[0]) {
+          bgRgb = parseIntroRgb(slides[0].dataset.introBg);
+        } else if (centerY >= centers[centers.length - 1]) {
+          bgRgb = parseIntroRgb(slides[slides.length - 1].dataset.introBg);
+        } else {
+          for (let i = 0; i < centers.length - 1; i++) {
+            if (centerY >= centers[i] && centerY <= centers[i + 1]) {
+              const span = Math.max(1, centers[i + 1] - centers[i]);
+              const rawT = Math.max(0, Math.min(1, (centerY - centers[i]) / span));
+              // 부드러운 smoothstep 곡선으로 배경색 전환
+              const t = rawT * rawT * (3 - 2 * rawT);
+              const c1 = parseIntroRgb(slides[i].dataset.introBg);
+              const c2 = parseIntroRgb(slides[i + 1].dataset.introBg);
+              bgRgb = [
+                Math.round(c1[0] + (c2[0] - c1[0]) * t),
+                Math.round(c1[1] + (c2[1] - c1[1]) * t),
+                Math.round(c1[2] + (c2[2] - c1[2]) * t)
+              ];
+              break;
+            }
+          }
+        }
+      }
+      panelEl.style.backgroundColor = `rgb(${bgRgb[0]}, ${bgRgb[1]}, ${bgRgb[2]})`;
+
+      if (bestIdx !== currentIntroSlideIdx) {
+        syncIntroSlideUi(bestIdx);
+      }
+    }
+
+    (function initIntroFullpageSnap() {
+      const snapEl = document.getElementById('intro-snap-container');
+      const slides = Array.from(document.querySelectorAll('#intro-snap-container .intro-slide'));
+      if (!snapEl || !slides.length) return;
+
+      let rafPending = false;
+      const scheduleFadeUpdate = () => {
+        if (rafPending) return;
+        rafPending = true;
+        window.requestAnimationFrame(() => {
+          rafPending = false;
+          updateIntroPhaseFade();
+        });
+      };
+
+      snapEl.addEventListener('scroll', scheduleFadeUpdate, { passive: true });
+
+      document.querySelectorAll('[data-intro-slide-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => goToIntroSlide(Number(btn.dataset.introSlideBtn || 0)));
+      });
+      document.querySelectorAll('[data-intro-slide-next]').forEach((btn) => {
+        btn.addEventListener('click', () => goToIntroSlide(currentIntroSlideIdx + 1));
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.activeTab === 'intro') {
+          syncIntroViewportTop();
+          scheduleFadeUpdate();
+        }
+      });
+      if ('ResizeObserver' in window) {
+        const headerEl = document.querySelector('header');
+        if (headerEl) {
+          new ResizeObserver(() => {
+            if (state.activeTab === 'intro') {
+              syncIntroViewportTop();
+              scheduleFadeUpdate();
+            }
+          }).observe(headerEl);
+        }
+      }
+    })();
+
+    function setActiveIntroSource(key) {
+      const meta = INTRO_SOURCE_META[key];
+      if (!meta) return;
+      activeIntroSource = key;
+
+      document.querySelectorAll('#intro-arch-svg [data-intro-src]').forEach((node) => {
+        const match = node.getAttribute('data-intro-src') === key;
+        node.classList.toggle('is-active', match);
+        node.classList.toggle('is-dimmed', !match);
+      });
+      document.querySelectorAll('#intro-arch-svg [data-intro-path]').forEach((path) => {
+        path.classList.toggle('is-active', path.getAttribute('data-intro-path') === key);
+      });
+      document.querySelectorAll('#intro-arch-svg [data-intro-out]').forEach((node) => {
+        const match = meta.outputs.includes(node.getAttribute('data-intro-out'));
+        node.classList.toggle('is-active', match);
+        node.classList.toggle('is-dimmed', !match);
+      });
+      document.querySelectorAll('#intro-arch-svg [data-intro-out-path]').forEach((path) => {
+        path.classList.toggle('is-active', meta.outputs.includes(path.getAttribute('data-intro-out-path')));
+      });
+      document.querySelectorAll('.intro-mobile-src').forEach((btn) => {
+        const match = btn.dataset.introSrc === key;
+        btn.className = match
+          ? 'intro-mobile-src text-left px-3 py-2.5 rounded-xl border border-[#004E9A] bg-blue-50 text-[#002554]'
+          : 'intro-mobile-src text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700';
+      });
+
+      const titleEl = document.getElementById('intro-diagram-title');
+      const descEl = document.getElementById('intro-diagram-desc');
+      const ctaEl = document.getElementById('intro-diagram-cta');
+      if (titleEl) titleEl.textContent = meta.title;
+      if (descEl) descEl.textContent = meta.desc;
+      if (ctaEl) {
+        const span = ctaEl.querySelector('span');
+        if (span) span.textContent = meta.ctaLabel;
+        ctaEl.dataset.targetTab = meta.targetTab;
+      }
+    }
+
+    function renderIntroView() {
+      syncIntroViewportTop();
+      const approved = (Array.isArray(roadmapData) ? roadmapData : []).filter((it) => it && it.approved !== false);
+      const majorCount = approved.filter((it) => it.category === '전공과목').length;
+      const certCount = approved.filter((it) => it.category === '자격증·실습' && !isHomePracticeItem(it)).length;
+      const liveCount = approved.filter((it) => (it._isLiveWind || it._isLivePractice || it._isLiveAlio) && !getApplyStatus(it).isClosed).length;
+
+      const majorEl = document.getElementById('intro-stat-major');
+      const certEl = document.getElementById('intro-stat-cert');
+      const liveEl = document.getElementById('intro-stat-live');
+      if (majorEl) majorEl.textContent = String(majorCount);
+      if (certEl) certEl.textContent = String(certCount);
+      if (liveEl) liveEl.textContent = String(liveCount);
+
+      setActiveIntroSource(activeIntroSource);
+      syncIntroSlideUi(currentIntroSlideIdx);
+      window.requestAnimationFrame(updateIntroPhaseFade);
+    }
+
+    document.querySelectorAll('[data-intro-src]').forEach((el) => {
+      const key = el.getAttribute('data-intro-src');
+      el.addEventListener('mouseenter', () => setActiveIntroSource(key));
+      el.addEventListener('click', () => setActiveIntroSource(key));
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setActiveIntroSource(key);
+        }
+      });
+    });
+
+    const introDiagramCta = document.getElementById('intro-diagram-cta');
+    if (introDiagramCta) {
+      introDiagramCta.addEventListener('click', () => {
+        const target = introDiagramCta.dataset.targetTab || 'explore';
+        switchMainTab(target);
+      });
+    }
+
+    document.querySelectorAll('[data-intro-go-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.introGoTab;
+        if (target) switchMainTab(target);
+      });
+    });
+
+    document.querySelectorAll('[data-intro-track-select]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedIntroTrack = btn.dataset.introTrackSelect || '공무원';
+        document.querySelectorAll('[data-intro-track-select]').forEach((b) => {
+          const active = b.dataset.introTrackSelect === selectedIntroTrack;
+          b.className = active
+            ? 'intro-track-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#002554] transition'
+            : 'intro-track-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-white border border-white/20 hover:bg-white/20 transition';
+        });
+        const previewEl = document.getElementById('intro-track-preview');
+        const labelEl = document.getElementById('intro-track-launch-label');
+        if (previewEl) previewEl.textContent = INTRO_TRACK_META[selectedIntroTrack] || '';
+        if (labelEl) labelEl.textContent = `${selectedIntroTrack} 트랙 탐색하기`;
+      });
+    });
+
+    const introTrackLaunchBtn = document.getElementById('intro-track-launch-btn');
+    if (introTrackLaunchBtn) {
+      introTrackLaunchBtn.addEventListener('click', () => {
+        state.track = selectedIntroTrack;
+        switchMainTab('explore');
+      });
+    }
 
     // 홈 우측 사이드바 위젯 (나의 준비 현황: 나만의 로드맵 섹터 연동 + 다가오는 일정)
     const HOME_PROGRESS_SLOT_KEY = 'gachon_pa_home_progress_slot_v1';
@@ -7610,6 +8744,8 @@
     }
 
     function openGuidebookForCurrentTab() {
+      if (state.activeTab === 'intro') return;
+      if (typeof dismissGuidePrompt === 'function') dismissGuidePrompt(false);
       const currentTab = state.activeTab === 'roadmap' ? 'explore' : (state.activeTab || 'home');
       const tour = GUIDEBOOK_TOURS[currentTab] || GUIDEBOOK_TOURS.home;
       guidebookActiveTour = tour;
@@ -7627,6 +8763,84 @@
     if (topNavGuideBtn) {
       topNavGuideBtn.addEventListener('click', openGuidebookForCurrentTab);
     }
+
+    // 접속 시 가이드북 버튼 유도 말풍선 박스
+    const GUIDE_PROMPT_HIDE_DATE_KEY = 'gachon_pa_guide_prompt_hide_date';
+    const guidePromptBox = document.getElementById('guide-prompt-box');
+    const guidePromptArrow = document.getElementById('guide-prompt-arrow');
+    const guidePromptCloseBtn = document.getElementById('guide-prompt-close-btn');
+    const guidePromptHideToday = document.getElementById('guide-prompt-hide-today');
+    let guidePromptDismissedSession = false;
+
+    function getTodayLocalDateKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function isGuidePromptHiddenToday() {
+      try {
+        return localStorage.getItem(GUIDE_PROMPT_HIDE_DATE_KEY) === getTodayLocalDateKey();
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function positionGuidePromptBox() {
+      if (!guidePromptBox || guidePromptBox.classList.contains('hidden') || !topNavGuideBtn) return;
+      const btnRect = topNavGuideBtn.getBoundingClientRect();
+      if (!btnRect.width && !btnRect.height) return;
+      const vw = window.innerWidth;
+      const boxW = guidePromptBox.offsetWidth || Math.min(288, vw - 24);
+      const btnCenterX = btnRect.left + btnRect.width / 2;
+      const left = Math.max(12, Math.min(vw - boxW - 12, btnCenterX - boxW + 34));
+      const top = btnRect.bottom + 12;
+
+      guidePromptBox.style.left = `${left}px`;
+      guidePromptBox.style.top = `${top}px`;
+
+      if (guidePromptArrow) {
+        const arrowLeft = Math.max(16, Math.min(boxW - 28, btnCenterX - left - 6));
+        guidePromptArrow.style.left = `${arrowLeft}px`;
+      }
+    }
+
+    function dismissGuidePrompt(hideForToday = false) {
+      guidePromptDismissedSession = true;
+      if (hideForToday) {
+        try {
+          localStorage.setItem(GUIDE_PROMPT_HIDE_DATE_KEY, getTodayLocalDateKey());
+        } catch (err) {}
+      }
+      if (guidePromptBox) guidePromptBox.classList.add('hidden');
+    }
+
+    function syncGuidePromptBox() {
+      if (!guidePromptBox) return;
+      if (state.activeTab === 'intro' || guidePromptDismissedSession || isGuidePromptHiddenToday()) {
+        guidePromptBox.classList.add('hidden');
+        return;
+      }
+      guidePromptBox.classList.remove('hidden');
+      window.requestAnimationFrame(positionGuidePromptBox);
+    }
+
+    if (guidePromptCloseBtn) {
+      guidePromptCloseBtn.addEventListener('click', () => {
+        dismissGuidePrompt(Boolean(guidePromptHideToday && guidePromptHideToday.checked));
+      });
+    }
+    if (guidePromptHideToday) {
+      guidePromptHideToday.addEventListener('change', () => {
+        if (guidePromptHideToday.checked) {
+          window.setTimeout(() => dismissGuidePrompt(true), 120);
+        }
+      });
+    }
+    window.addEventListener('resize', positionGuidePromptBox);
+    window.setTimeout(syncGuidePromptBox, 350);
     if (guidebookCloseBtn) guidebookCloseBtn.addEventListener('click', closeGuidebook);
     if (guidebookBackdrop) guidebookBackdrop.addEventListener('click', closeGuidebook);
     if (guidebookPrevBtn) {
@@ -7774,19 +8988,25 @@
     const adminPanelCancelBtn = document.getElementById('admin-panel-cancel-btn');
     const adminEditForm = document.getElementById('admin-edit-form');
     const adminReportsPane = document.getElementById('admin-reports-pane');
+    const adminGradRequestsPane = document.getElementById('admin-grad-requests-pane');
     const adminUsersPane = document.getElementById('admin-users-pane');
     const adminModeEditBtn = document.getElementById('admin-mode-edit-btn');
     const adminModeCreateBtn = document.getElementById('admin-mode-create-btn');
     const adminModeReportsBtn = document.getElementById('admin-mode-reports-btn');
+    const adminModeGradRequestsBtn = document.getElementById('admin-mode-grad-requests-btn');
     const adminModeUsersBtn = document.getElementById('admin-mode-users-btn');
     const adminModeWindBtn = document.getElementById('admin-mode-wind-btn');
     const adminWindPane = document.getElementById('admin-wind-pane');
     const adminWindCloseBtn = document.getElementById('admin-wind-close-btn');
     const adminReportsUnreadBadge = document.getElementById('admin-reports-unread-badge');
+    const adminGradRequestsUnreadBadge = document.getElementById('admin-grad-requests-unread-badge');
     const adminUsersCountBadge = document.getElementById('admin-users-count-badge');
     const adminReportStatusFilters = document.getElementById('admin-report-status-filters');
     const adminReportsList = document.getElementById('admin-reports-list');
     const adminReportsCloseBtn = document.getElementById('admin-reports-close-btn');
+    const adminGradRequestFilters = document.getElementById('admin-grad-request-filters');
+    const adminGradRequestsList = document.getElementById('admin-grad-requests-list');
+    const adminGradRequestsCloseBtn = document.getElementById('admin-grad-requests-close-btn');
     const adminUsersCloseBtn = document.getElementById('admin-users-close-btn');
     const adminUsersTableWrap = document.getElementById('admin-users-table-wrap');
     const adminUsersSummary = document.getElementById('admin-users-summary');
@@ -7818,8 +9038,9 @@
     const adminFormSuccess = document.getElementById('admin-form-success');
     const adminFormSuccessText = document.getElementById('admin-form-success-text');
 
-    let adminPanelMode = 'edit'; // 'edit' | 'create' | 'reports'
-    let adminReportFilter = '전체'; // '전체' | '미처리' | '처리 완료'
+    let adminPanelMode = 'edit'; // 'edit' | 'create' | 'reports' | 'grad-requests' | 'users'
+    let adminReportFilter = '전체'; // '전체' | '미처리' | '처리 완료' | '깨진 링크 신고' | '정보 수정·보완 요청'
+    let adminGradRequestFilter = '전체'; // '전체' | '미처리' | '처리 완료'
 
     const adminInputFields = [
       adminFieldTitle,
@@ -8020,7 +9241,6 @@
       adminDatePicker.value = '';
     }
 
-    const adminModeLabNotesBtn = document.getElementById('lab-notes-open-btn');
     const adminLabNotesPane = document.getElementById('lab-notes-modal');
 
     function setAdminPanelMode(mode, preserveMessage) {
@@ -8036,24 +9256,26 @@
       adminModeCreateBtn.setAttribute('aria-selected', mode === 'create' ? 'true' : 'false');
       adminModeReportsBtn.className = `${mode === 'reports' ? activeTabCls : inactiveTabCls} inline-flex items-center justify-center gap-1`;
       adminModeReportsBtn.setAttribute('aria-selected', mode === 'reports' ? 'true' : 'false');
+      if (adminModeGradRequestsBtn) {
+        adminModeGradRequestsBtn.className = `${mode === 'grad-requests' ? activeTabCls : inactiveTabCls} inline-flex items-center justify-center gap-1`;
+        adminModeGradRequestsBtn.setAttribute('aria-selected', mode === 'grad-requests' ? 'true' : 'false');
+      }
       if (adminModeUsersBtn) {
         adminModeUsersBtn.className = `${mode === 'users' ? activeTabCls : inactiveTabCls} inline-flex items-center justify-center gap-1`;
         adminModeUsersBtn.setAttribute('aria-selected', mode === 'users' ? 'true' : 'false');
-      }
-      if (adminModeLabNotesBtn) {
-        adminModeLabNotesBtn.className = `${mode === 'labnotes' ? activeTabCls : inactiveTabCls} inline-flex items-center justify-center gap-1`;
-        adminModeLabNotesBtn.setAttribute('aria-selected', mode === 'labnotes' ? 'true' : 'false');
       }
       if (adminModeWindBtn) {
         adminModeWindBtn.className = mode === 'wind' ? activeTabCls : inactiveTabCls;
         adminModeWindBtn.setAttribute('aria-selected', mode === 'wind' ? 'true' : 'false');
       }
 
+      if (adminLabNotesPane) adminLabNotesPane.classList.add('hidden');
+
       if (mode === 'wind') {
         adminEditForm.classList.add('hidden');
         adminReportsPane.classList.add('hidden');
+        if (adminGradRequestsPane) adminGradRequestsPane.classList.add('hidden');
         if (adminUsersPane) adminUsersPane.classList.add('hidden');
-        if (adminLabNotesPane) adminLabNotesPane.classList.add('hidden');
         if (adminWindPane) adminWindPane.classList.remove('hidden');
         if (typeof loadAdminWindPrograms === 'function') loadAdminWindPrograms();
         return;
@@ -8062,10 +9284,20 @@
 
       if (mode === 'reports') {
         adminEditForm.classList.add('hidden');
+        if (adminGradRequestsPane) adminGradRequestsPane.classList.add('hidden');
         if (adminUsersPane) adminUsersPane.classList.add('hidden');
-        if (adminLabNotesPane) adminLabNotesPane.classList.add('hidden');
         adminReportsPane.classList.remove('hidden');
         renderAdminReports();
+        if (typeof pullStudentRequests === 'function') pullStudentRequests();
+        return;
+      }
+
+      if (mode === 'grad-requests') {
+        adminEditForm.classList.add('hidden');
+        adminReportsPane.classList.add('hidden');
+        if (adminUsersPane) adminUsersPane.classList.add('hidden');
+        if (adminGradRequestsPane) adminGradRequestsPane.classList.remove('hidden');
+        if (typeof renderAdminGradRequests === 'function') renderAdminGradRequests();
         if (typeof pullStudentRequests === 'function') pullStudentRequests();
         return;
       }
@@ -8073,7 +9305,7 @@
       if (mode === 'users') {
         adminEditForm.classList.add('hidden');
         adminReportsPane.classList.add('hidden');
-        if (adminLabNotesPane) adminLabNotesPane.classList.add('hidden');
+        if (adminGradRequestsPane) adminGradRequestsPane.classList.add('hidden');
         if (adminUsersPane) adminUsersPane.classList.remove('hidden');
         if (typeof loadAdminUsersFromSupabase === 'function') {
           loadAdminUsersFromSupabase(true);
@@ -8083,17 +9315,9 @@
         return;
       }
 
-      if (mode === 'labnotes') {
-        adminEditForm.classList.add('hidden');
-        adminReportsPane.classList.add('hidden');
-        if (adminUsersPane) adminUsersPane.classList.add('hidden');
-        if (adminLabNotesPane) adminLabNotesPane.classList.remove('hidden');
-        return;
-      }
-
       adminReportsPane.classList.add('hidden');
+      if (adminGradRequestsPane) adminGradRequestsPane.classList.add('hidden');
       if (adminUsersPane) adminUsersPane.classList.add('hidden');
-      if (adminLabNotesPane) adminLabNotesPane.classList.add('hidden');
       adminEditForm.classList.remove('hidden');
 
       if (mode === 'create') {
@@ -8203,8 +9427,9 @@
     adminModeEditBtn.addEventListener('click', () => setAdminPanelMode('edit'));
     adminModeCreateBtn.addEventListener('click', () => setAdminPanelMode('create'));
     adminModeReportsBtn.addEventListener('click', () => setAdminPanelMode('reports'));
+    if (adminModeGradRequestsBtn) adminModeGradRequestsBtn.addEventListener('click', () => setAdminPanelMode('grad-requests'));
     if (adminModeUsersBtn) adminModeUsersBtn.addEventListener('click', () => setAdminPanelMode('users'));
-    if (adminModeLabNotesBtn) adminModeLabNotesBtn.addEventListener('click', () => setAdminPanelMode('labnotes'));
+    if (adminGradRequestsCloseBtn) adminGradRequestsCloseBtn.addEventListener('click', closeAdminPanel);
     if (adminModeWindBtn) adminModeWindBtn.addEventListener('click', () => {
       if (!isAdminAuthed) return;
       setAdminPanelMode('wind');
@@ -8919,6 +10144,7 @@
         renderReportHistory();
         updateAdminReportBadge();
         if (adminPanelMode === 'reports' && typeof renderAdminReports === 'function') renderAdminReports();
+        if (adminPanelMode === 'grad-requests' && typeof renderAdminGradRequests === 'function') renderAdminGradRequests();
       } catch (err) {
         console.error('[student_requests] select exception:', err);
       }
@@ -8926,40 +10152,209 @@
 
     pullStudentRequests();
 
+    function isGraduateStoryRequest(r) {
+      return Boolean(r && (r.type === '졸업생 이야기 요청' || r.type === '졸업생 Q&A 신청'));
+    }
+
     function getReportTypeBadgeCls(type) {
       if (type === '깨진 링크 신고') return 'bg-rose-50 text-rose-700 border-rose-200';
       if (type === '신규 프로그램 제보') return 'bg-violet-50 text-violet-700 border-violet-200';
       if (type === '원하는 프로그램') return 'bg-amber-50 text-amber-900 border-amber-200';
-      if (type === '졸업생 Q&A 신청') return 'bg-sky-50 text-sky-900 border-sky-200';
+      if (type === '졸업생 이야기 요청' || type === '졸업생 Q&A 신청') return 'bg-sky-50 text-sky-900 border-sky-200';
       return 'bg-blue-50 text-gachon-700 border-blue-200';
     }
 
     function updateAdminReportBadge() {
-      const pendingCount = studentReports.filter(r => r.status !== '처리 완료').length;
-      if (pendingCount > 0) {
-        adminReportsUnreadBadge.textContent = pendingCount;
+      const pendingErrorCount = studentReports.filter(r => !isGraduateStoryRequest(r) && r.status !== '처리 완료').length;
+      if (pendingErrorCount > 0) {
+        adminReportsUnreadBadge.textContent = pendingErrorCount;
         adminReportsUnreadBadge.classList.remove('hidden');
       } else {
         adminReportsUnreadBadge.textContent = '0';
         adminReportsUnreadBadge.classList.add('hidden');
       }
+      if (adminGradRequestsUnreadBadge) {
+        const pendingGradCount = studentReports.filter(r => isGraduateStoryRequest(r) && r.status !== '처리 완료').length;
+        if (pendingGradCount > 0) {
+          adminGradRequestsUnreadBadge.textContent = pendingGradCount;
+          adminGradRequestsUnreadBadge.classList.remove('hidden');
+        } else {
+          adminGradRequestsUnreadBadge.textContent = '0';
+          adminGradRequestsUnreadBadge.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderAdminGradRequests() {
+      updateAdminReportBadge();
+      if (!adminGradRequestFilters || !adminGradRequestsList) return;
+
+      const gradItems = studentReports.filter(r => isGraduateStoryRequest(r));
+      const totalCount = gradItems.length;
+      const pendingCount = gradItems.filter(r => r.status !== '처리 완료').length;
+      const doneCount = gradItems.filter(r => r.status === '처리 완료').length;
+
+      const filterOptions = [
+        { key: '전체', label: '전체', count: totalCount },
+        { key: '미처리', label: '미처리', count: pendingCount },
+        { key: '처리 완료', label: '처리 완료', count: doneCount }
+      ];
+
+      adminGradRequestFilters.innerHTML = filterOptions.map(opt => {
+        const isActive = adminGradRequestFilter === opt.key;
+        const activeCls = 'bg-gachon-600 text-white border-gachon-600 shadow-sm';
+        const inactiveCls = 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300';
+        return `
+          <button
+            type="button"
+            data-grad-filter="${opt.key}"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition inline-flex items-center gap-1 cursor-pointer ${isActive ? activeCls : inactiveCls}"
+          >
+            <span>${opt.label}</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${opt.count}</span>
+          </button>
+        `;
+      }).join('');
+
+      adminGradRequestFilters.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          adminGradRequestFilter = btn.dataset.gradFilter;
+          renderAdminGradRequests();
+        });
+      });
+
+      const filtered = gradItems.filter(r => {
+        if (adminGradRequestFilter === '미처리') return r.status !== '처리 완료';
+        if (adminGradRequestFilter === '처리 완료') return r.status === '처리 완료';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        adminGradRequestsList.innerHTML = `
+          <div class="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-8 text-center">
+            <p class="text-sm font-bold text-slate-700 mb-1">표시할 졸업자 이야기 요청이 없습니다</p>
+            <p class="text-xs text-slate-600">선택한 상태(${escapeHtml(adminGradRequestFilter)})에 해당하는 요청 내역이 없습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      adminGradRequestsList.innerHTML = filtered.map(r => {
+        const isDone = r.status === '처리 완료';
+        const statusBadgeCls = isDone
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-amber-50 text-amber-800 border-amber-200';
+
+        return `
+          <article class="bg-white rounded-2xl border ${isDone ? 'border-slate-200/80 opacity-85' : 'border-gachon-200/90 shadow-sm'} p-4 space-y-3 transition">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border bg-sky-50 text-sky-900 border-sky-200">
+                  ${escapeHtml(r.itemLabel || '졸업생 이야기 요청')}
+                </span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${statusBadgeCls}">
+                  ${escapeHtml(r.status)}
+                </span>
+                <span class="font-mono text-[11px] font-semibold text-slate-600">
+                  ${escapeHtml(r.reportId)}
+                </span>
+              </div>
+              <span class="text-[11px] font-medium text-slate-600">
+                접수일시: ${escapeHtml(r.submittedAt)}
+              </span>
+            </div>
+
+            <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words">
+              ${escapeHtml(r.detail)}
+            </p>
+
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                data-action="toggle-grad-status"
+                data-report-id="${escapeHtml(r.reportId)}"
+                class="px-3 py-1.5 text-xs font-bold rounded-lg transition cursor-pointer ${
+                  isDone
+                    ? 'text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-200'
+                    : 'text-white bg-gachon-600 hover:bg-gachon-700 shadow-sm'
+                }"
+              >
+                ${isDone ? '미처리로 되돌리기' : '처리 완료로 변경'}
+              </button>
+              <button
+                type="button"
+                data-action="delete-grad-request"
+                data-report-id="${escapeHtml(r.reportId)}"
+                class="px-3 py-1.5 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition cursor-pointer"
+              >
+                삭제
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      adminGradRequestsList.querySelectorAll('button[data-action="toggle-grad-status"]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const targetId = btn.dataset.reportId;
+          const item = studentReports.find(r => r.reportId === targetId);
+          if (!item) return;
+          const nextStatus = item.status === '처리 완료' ? '미처리' : '처리 완료';
+          btn.disabled = true;
+          try {
+            const res = await updateStudentRequestStatusInSupabase(targetId, nextStatus);
+            if (!res.ok) {
+              showAppToast(`상태 변경 실패 (Supabase): ${res.error}`, '⚠️');
+              return;
+            }
+            item.status = nextStatus;
+            saveStudentReports(studentReports);
+            renderReportHistory();
+            renderAdminGradRequests();
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+
+      adminGradRequestsList.querySelectorAll('button[data-action="delete-grad-request"]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const targetId = btn.dataset.reportId;
+          if (!confirm('이 졸업자 이야기 요청을 삭제하시겠습니까?')) return;
+          btn.disabled = true;
+          try {
+            const res = await deleteStudentRequestInSupabase(targetId);
+            if (!res.ok) {
+              showAppToast(`삭제 실패 (Supabase): ${res.error}`, '⚠️');
+              return;
+            }
+            studentReports = studentReports.filter(r => r.reportId !== targetId);
+            saveStudentReports(studentReports);
+            renderReportHistory();
+            renderAdminGradRequests();
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
     }
 
     function renderAdminReports() {
       updateAdminReportBadge();
 
-      const totalCount = studentReports.length;
-      const pendingCount = studentReports.filter(r => r.status !== '처리 완료').length;
-      const doneCount = studentReports.filter(r => r.status === '처리 완료').length;
+      const errorReports = studentReports.filter(r => !isGraduateStoryRequest(r));
+      const totalCount = errorReports.length;
+      const pendingCount = errorReports.filter(r => r.status !== '처리 완료').length;
+      const doneCount = errorReports.filter(r => r.status === '처리 완료').length;
+      const brokenCount = errorReports.filter(r => r.type === '깨진 링크 신고').length;
+      const fixCount = errorReports.filter(r => r.type === '정보 수정·보완 요청').length;
 
-      const demandCount = studentReports.filter(r => r.type === '원하는 프로그램').length;
-      const alumniQnaCount = studentReports.filter(r => r.type === '졸업생 Q&A 신청').length;
       const filterOptions = [
         { key: '전체', label: '전체', count: totalCount },
         { key: '미처리', label: '미처리', count: pendingCount },
         { key: '처리 완료', label: '처리 완료', count: doneCount },
-        { key: '원하는 프로그램', label: '원하는 프로그램', count: demandCount },
-        { key: '졸업생 Q&A 신청', label: '졸업생 Q&A', count: alumniQnaCount }
+        { key: '깨진 링크 신고', label: '깨진 링크', count: brokenCount },
+        { key: '정보 수정·보완 요청', label: '정보 수정', count: fixCount }
       ];
 
       adminReportStatusFilters.innerHTML = filterOptions.map(opt => {
@@ -8985,11 +10380,11 @@
         });
       });
 
-      const filtered = studentReports.filter(r => {
+      const filtered = errorReports.filter(r => {
         if (adminReportFilter === '미처리') return r.status !== '처리 완료';
         if (adminReportFilter === '처리 완료') return r.status === '처리 완료';
-        if (adminReportFilter === '원하는 프로그램') return r.type === '원하는 프로그램';
-        if (adminReportFilter === '졸업생 Q&A 신청') return r.type === '졸업생 Q&A 신청';
+        if (adminReportFilter === '깨진 링크 신고') return r.type === '깨진 링크 신고';
+        if (adminReportFilter === '정보 수정·보완 요청') return r.type === '정보 수정·보완 요청';
         return true;
       });
 
@@ -9130,12 +10525,13 @@
     }
 
     function renderReportHistory() {
-      if (studentReports.length > 0) {
-        reportCountPill.textContent = `접수 ${studentReports.length}건`;
+      const errorReports = studentReports.filter(r => !isGraduateStoryRequest(r));
+      if (errorReports.length > 0) {
+        reportCountPill.textContent = `접수 ${errorReports.length}건`;
         reportCountPill.classList.remove('hidden');
         reportHistoryBox.classList.remove('hidden');
-        reportHistoryCount.textContent = `총 ${studentReports.length}건`;
-        reportHistoryList.innerHTML = studentReports.slice(0, 5).map(r => `
+        reportHistoryCount.textContent = `총 ${errorReports.length}건`;
+        reportHistoryList.innerHTML = errorReports.slice(0, 5).map(r => `
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
@@ -9251,12 +10647,117 @@
       }
     });
 
+    // 졸업생 이야기 요청 모달 연동
+    const openGradRequestModalBtn = document.getElementById('open-grad-request-modal-btn');
+    const gradStoryRequestModal = document.getElementById('grad-story-request-modal');
+    const gradReqCloseBtn = document.getElementById('grad-req-close-btn');
+    const gradReqCancelBtn = document.getElementById('grad-req-cancel-btn');
+    const gradStoryRequestForm = document.getElementById('grad-story-request-form');
+    const gradReqRoleInput = document.getElementById('grad-req-role');
+    const gradReqDetailInput = document.getElementById('grad-req-detail');
+    const gradReqError = document.getElementById('grad-req-error');
+    const gradReqSuccess = document.getElementById('grad-req-success');
+    const gradReqSuccessMeta = document.getElementById('grad-req-success-meta');
+
+    function openGradRequestModal() {
+      if (!gradStoryRequestModal) return;
+      if (gradReqError) gradReqError.classList.add('hidden');
+      if (gradReqSuccess) gradReqSuccess.classList.add('hidden');
+      gradStoryRequestModal.classList.remove('hidden');
+      window.setTimeout(() => { if (gradReqDetailInput) gradReqDetailInput.focus(); }, 50);
+    }
+
+    function closeGradRequestModal() {
+      if (!gradStoryRequestModal) return;
+      gradStoryRequestModal.classList.add('hidden');
+    }
+
+    if (openGradRequestModalBtn) openGradRequestModalBtn.addEventListener('click', openGradRequestModal);
+    if (gradReqCloseBtn) gradReqCloseBtn.addEventListener('click', closeGradRequestModal);
+    if (gradReqCancelBtn) gradReqCancelBtn.addEventListener('click', closeGradRequestModal);
+    if (gradStoryRequestModal) {
+      gradStoryRequestModal.addEventListener('click', (e) => {
+        if (e.target === gradStoryRequestModal) closeGradRequestModal();
+      });
+    }
+
+    if (gradStoryRequestForm) {
+      gradStoryRequestForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (gradReqError) gradReqError.classList.add('hidden');
+        if (gradReqSuccess) gradReqSuccess.classList.add('hidden');
+
+        const trackRadio = gradStoryRequestForm.querySelector('input[name="grad-req-track"]:checked');
+        const track = trackRadio ? trackRadio.value : '공무원';
+        const role = gradReqRoleInput ? gradReqRoleInput.value.trim() : '';
+        const detail = gradReqDetailInput ? gradReqDetailInput.value.trim() : '';
+
+        if (!detail) {
+          if (gradReqError) {
+            gradReqError.textContent = '듣고 싶은 이야기나 궁금한 점을 입력해 주세요.';
+            gradReqError.classList.remove('hidden');
+          }
+          if (gradReqDetailInput) gradReqDetailInput.focus();
+          return;
+        }
+
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const randSuffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+        const reportId = `GRAD-${y}${m}${d}-${randSuffix}`;
+        const submittedAt = `${y}.${m}.${d} ${hh}:${mm}`;
+        const itemLabel = role ? `${track} · ${role}` : track;
+
+        const newGradReq = {
+          reportId,
+          type: '졸업생 이야기 요청',
+          itemId: '',
+          itemLabel,
+          detail,
+          refUrl: '',
+          submittedAt,
+          status: '미처리'
+        };
+
+        const submitBtn = gradStoryRequestForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const pushRes = await pushStudentRequest(newGradReq);
+          if (!pushRes.ok) {
+            if (gradReqError) {
+              gradReqError.textContent = `요청 접수에 실패했습니다 (Supabase): ${pushRes.error}`;
+              gradReqError.classList.remove('hidden');
+            }
+            return;
+          }
+          studentReports.unshift(newGradReq);
+          saveStudentReports(studentReports);
+          updateAdminReportBadge();
+          if (adminPanelMode === 'grad-requests') renderAdminGradRequests();
+
+          if (gradReqSuccessMeta) {
+            gradReqSuccessMeta.textContent = `접수 번호: ${reportId} · 분야: ${itemLabel} · 접수 시각: ${submittedAt} (익명 처리)`;
+          }
+          if (gradReqSuccess) gradReqSuccess.classList.remove('hidden');
+          if (gradReqRoleInput) gradReqRoleInput.value = '';
+          if (gradReqDetailInput) gradReqDetailInput.value = '';
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+
     // ESC 키로 열려있는 모달 닫기
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (!adminAuthModal.classList.contains('hidden')) closeAdminAuthModal();
         if (!adminPanelModal.classList.contains('hidden')) closeAdminPanel();
         if (!studentReportModal.classList.contains('hidden')) closeReportModal();
+        if (gradStoryRequestModal && !gradStoryRequestModal.classList.contains('hidden')) closeGradRequestModal();
       }
     });
 
