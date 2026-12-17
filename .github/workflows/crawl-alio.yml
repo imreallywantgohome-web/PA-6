@@ -2,7 +2,7 @@ name: Daily Gachon ALIO Crawler
 
 on:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '23 21 * * *' # 매일 06:23 KST (21:23 UTC)
   workflow_dispatch:
 
 jobs:
