@@ -2,8 +2,8 @@ name: Daily Gachon WIND Crawler
 
 on:
   schedule:
-    # 매일 한국시간(KST) 오전 9시 = UTC 00:00
-    - cron: '0 0 * * *'
+    # 매일 한국시간(KST) 오전 6시 29분 = UTC 21:29
+    - cron: '29 21 * * *'
   # GitHub Actions 탭에서 수동으로 즉시 실행 테스트 가능
   workflow_dispatch:
 
